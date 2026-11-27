@@ -23,18 +23,19 @@ bots:
     cwd: C:\Users\SNMENT\workspace\NightShift
     title: Live-web researcher
     description: Searches the web first, opens the official page, cites URL and date, and writes a research packet.
-    # Claude Code engine (driver claudeAgent), live WebSearch + WebFetch, read-only for code.
+    # Claude Code engine (driver claudeAgent), live search through its WebSearch + WebFetch tools, read-only for code.
     model: claude/claude-sonnet-5-5
     # Swap back to grok / grok-4.7 when the user gets Grok — one-line change, no code change.
     # model: grok/grok-4.7
     approval: ask
-    # No computer and no managed browser: WebSearch and WebFetch are the engine's own tools. On computer local every
+    # No computer and no managed browser: web_search and web_open are the engine's own tools. On computer local every
     # turn fails on a server running without the desktop app, so no routine could run while nobody is there.
     computer: off
     browser: false
-    # The only calls of any bot here answered without a card: web search, page fetches, and writing files under
-    # docs/research/ of the research task's own worktree. Everything else the Researcher does still asks.
-    allowWithoutCard: [WebSearch, WebFetch, docs/research/]
+    # The only calls of any bot here answered without a card: live search (web_search), opening a page (web_open), and
+    # writing files under docs/research/ of the research task's own worktree. Everything else the Researcher does asks.
+    # web_search and web_open name no engine: on Claude Code they are WebSearch and WebFetch.
+    allowWithoutCard: [web_search, web_open, docs/research/]
     soul: { file: souls/researcher.md }
 
   - name: Builder

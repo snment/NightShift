@@ -66,11 +66,3 @@ export function validateHandoff(text: string): HandoffCheck {
   if (lines > MAX_HANDOFF_LINES) problems.push(`the packet has ${lines} lines (at most ${MAX_HANDOFF_LINES})`);
   return { ok: problems.length === 0, problems };
 }
-
-/** A research packet cites at least one URL and the date it was read. */
-export function validateResearch(text: string): HandoffCheck {
-  const problems: string[] = [];
-  if (!/https?:\/\/\S+/.test(text)) problems.push("the research packet cites no URL");
-  if (!/accessed[^\n]*\d{4}-\d{2}-\d{2}/i.test(text)) problems.push("the research packet gives no date accessed (accessed YYYY-MM-DD)");
-  return { ok: problems.length === 0, problems };
-}

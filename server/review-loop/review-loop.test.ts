@@ -8,7 +8,8 @@ import { removeTempDir } from "../testing/cleanup.ts";
 import { parseCommand } from "../headless/args.ts";
 import { taskAuditRow } from "./audit.ts";
 import { diffGate, diffSha256, gitBinary, localGit, parseNumstat } from "./git.ts";
-import { validateHandoff, validateResearch } from "./handoff.ts";
+import { validateHandoff } from "./handoff.ts";
+import { validateResearchPacket as validateResearch } from "./research-packet.ts";
 import { diffApprovalCard, DIFF_APPROVAL_TOOL } from "./host.ts";
 import { LoopError, ReviewLoop, type LoopActor, type TaskAuditEvent } from "./loop.ts";
 import { slugify, type ReviewRole, type WorkTask } from "./model.ts";
@@ -37,7 +38,7 @@ const HANDOFF = (slug: string) => `# Handoff: ${slug}
 - README.md
 `;
 
-const RESEARCH = "# Research\n\n- https://example.com/spec (accessed 2026-11-20)\n- Claim X: UNVERIFIED\n";
+const RESEARCH = "# Research\n\n## Short answer\n- Use spec v2 [1].\n\n## What changed\n- Spec v2 shipped [1].\n\n## Sources\n- [1] Spec — https://example.com/spec | accessed 2026-11-20 | opened | published 2026-11-20 | rank 1: official spec\n\n## Uncertain / UNVERIFIED\n- Claim X: UNVERIFIED\n\n## What the Developer should use\n- Spec v2 [1].\n\n## What the Developer should NOT use\n- None.\n";
 
 function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
@@ -338,7 +339,7 @@ describe("handoff and research packets", () => {
 
   it("asks a research packet for a URL and the date it was read", () => {
     expect(validateResearch(RESEARCH).ok).toBe(true);
-    expect(validateResearch("no sources").problems).toHaveLength(2);
+    expect(validateResearch("no sources").ok).toBe(false);
   });
 
   it("keeps a task Working when its handoff is missing or incomplete", () => {

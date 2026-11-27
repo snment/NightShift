@@ -22,7 +22,7 @@ import { WorkTaskStore } from "./store.ts";
 const ROLES = { researcher: "bot-res", builder: "bot-build", reviewer: "bot-rev", keeper: "bot-keep" } as const;
 const PERSON: LoopActor = { kind: "person", id: "loopback" };
 const bot = (role: keyof typeof ROLES): LoopActor => ({ kind: "bot", id: ROLES[role] });
-const RESEARCH = "# Research\n\n- https://example.com/spec (accessed 2026-11-23)\n- Claim X: UNVERIFIED\n";
+const RESEARCH = "# Research\n\n## Short answer\n- Use spec v2 [1].\n\n## What changed\n- Spec v2 shipped [1].\n\n## Sources\n- [1] Spec — https://example.com/spec | accessed 2026-11-23 | opened | published 2026-11-20 | rank 1: official spec\n\n## Uncertain / UNVERIFIED\n- Claim X: UNVERIFIED\n\n## What the Developer should use\n- Spec v2 [1].\n\n## What the Developer should NOT use\n- None.\n";
 const MEMORY = "# Team memory\n\n## Conventions\n- Packets live in docs/research/.\n";
 
 let root: string;

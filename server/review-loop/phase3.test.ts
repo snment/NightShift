@@ -24,7 +24,7 @@ import { WorkTaskStore } from "./store.ts";
 
 const ROLES = { researcher: "bot-res", builder: "bot-build", reviewer: "bot-rev", keeper: "bot-keep" } as const;
 const PERSON: LoopActor = { kind: "person", id: "loopback" };
-const RESEARCH = "# Research\n\n- https://example.com/spec (accessed 2026-11-24)\n- Claim X: UNVERIFIED\n";
+const RESEARCH = "# Research\n\n## Short answer\n- Use spec v2 [1].\n\n## What changed\n- Spec v2 shipped [1].\n\n## Sources\n- [1] Spec — https://example.com/spec | accessed 2026-11-24 | opened | published 2026-11-20 | rank 1: official spec\n\n## Uncertain / UNVERIFIED\n- Claim X: UNVERIFIED\n\n## What the Developer should use\n- Spec v2 [1].\n\n## What the Developer should NOT use\n- None.\n";
 const MEMORY = "# Team memory\n\n## Conventions\n- Packets live in docs/research/.\n";
 const ALL_KEYS = Object.values(RESEARCH_ALLOW_KEYS);
 
@@ -101,7 +101,7 @@ describe("the Researcher's allow-list", () => {
     const tree = worktree();
     writeFileSync(join(tree, "docs", "research", "old.md"), "x");
     expect(researchGrant({ tool: "WebSearch" }, ALL_KEYS, null)).toBe("web-search");
-    expect(researchGrant({ tool: "WebFetch" }, ALL_KEYS, null)).toBe("web-fetch");
+    expect(researchGrant({ tool: "WebFetch" }, ALL_KEYS, null)).toBe("web-open");
     expect(researchGrant({ tool: "Write", writes: [join(tree, "docs", "research", "scan-2026-11-24.md")] }, ALL_KEYS, tree)).toBe("research-write");
     expect(researchGrant({ tool: "Edit", writes: [join(tree, "docs", "research", "old.md")] }, ALL_KEYS, tree)).toBe("research-write");
     expect(researchGrant({ tool: "Write", writes: [join(tree, "docs", "research", "sub", "a.md")] }, ALL_KEYS, tree)).toBe("research-write");
@@ -143,13 +143,13 @@ describe("the Researcher's allow-list", () => {
     const tree = worktree();
     const path = join(tree, "docs", "research", "a.md");
     expect(researchGrant({ tool: "WebSearch" }, [], tree)).toBeNull();
-    expect(researchGrant({ tool: "WebFetch" }, [RESEARCH_ALLOW_KEYS.WebSearch], tree)).toBeNull();
-    expect(researchGrant({ tool: "Write", writes: [path] }, [RESEARCH_ALLOW_KEYS.WebSearch, RESEARCH_ALLOW_KEYS.WebFetch], tree)).toBeNull();
+    expect(researchGrant({ tool: "WebFetch" }, [RESEARCH_ALLOW_KEYS.web_search], tree)).toBeNull();
+    expect(researchGrant({ tool: "Write", writes: [path] }, [RESEARCH_ALLOW_KEYS.web_search, RESEARCH_ALLOW_KEYS.web_open], tree)).toBeNull();
     expect(researchGrant({ tool: "Write", writes: [path] }, ALL_KEYS, null)).toBeNull();
   });
 
   it("answers without a card at Ask, and never past the outbound guard, a sandbox widening or a question", () => {
-    expect(autoVerdict("ask", "WebFetch", { researchAllowed: "web-fetch" })).toMatchObject({ source: "research-allowlist", approve: expect.stringContaining("Researcher allow-list") });
+    expect(autoVerdict("ask", "WebFetch", { researchAllowed: "web-open" })).toMatchObject({ source: "research-allowlist", approve: expect.stringContaining("Researcher allow-list") });
     expect(autoVerdict("ask", "WebFetch", { researchAllowed: null })).toEqual({ approve: null, source: "no-grant" });
     expect(autoVerdict("ask", "Write", { researchAllowed: "research-write", requiresExplicitApproval: true }).approve).toBeNull();
     expect(autoVerdict("ask", "AskUserQuestion", { researchAllowed: "web-search" }).approve).toBeNull();
@@ -191,9 +191,9 @@ describe("the allow-list in the team file", () => {
 
   it("reads the Researcher's three allowances, and refuses them on any other bot or an unknown one", () => {
     expect(loadTeamFile(teamFile("  - name: Researcher\n    computer: off\n    allowWithoutCard: [WebSearch, WebFetch, docs/research/]\n")).bots[0]!.allowWithoutCard)
-      .toEqual(["WebSearch", "WebFetch", "docs/research/"]);
+      .toEqual(["web_search", "web_open", "docs/research/"]);
     expect(() => loadTeamFile(teamFile("  - name: Keeper\n    computer: off\n    allowWithoutCard: [WebSearch]\n"))).toThrow(/only the Researcher/);
-    expect(() => loadTeamFile(teamFile("  - name: Researcher\n    computer: off\n    allowWithoutCard: [Bash]\n"))).toThrow(/must be one of WebSearch, WebFetch, docs\/research\//);
+    expect(() => loadTeamFile(teamFile("  - name: Researcher\n    computer: off\n    allowWithoutCard: [Bash]\n"))).toThrow(/must be one of web_search, web_open, docs\/research\//);
     expect(() => loadTeamFile(`${teamFile("  - name: Researcher\n    computer: off\n")}`.replace(/$/, ""))).not.toThrow();
   });
 
@@ -202,16 +202,16 @@ describe("the allow-list in the team file", () => {
     const echo = { name: "Researcher", computer: "off", alwaysAllow: ["cmd:git status"] };
     const { patch, changes } = botPatch(desired, echo, undefined);
     expect(patch.alwaysAllow).toEqual(["cmd:git status", ...ALL_KEYS]);
-    expect(changes).toEqual(["allowed without a card: nothing → WebSearch, WebFetch, docs/research/"]);
+    expect(changes).toEqual(["allowed without a card: nothing → web_search, web_open, docs/research/"]);
     expect(botPatch(desired, { ...echo, alwaysAllow: [...ALL_KEYS].reverse() }, undefined).patch).toEqual({});
     const keeper = loadTeamFile(teamFile("  - name: Keeper\n    computer: off\n")).bots[0]!;
-    expect(botPatch(keeper, { name: "Keeper", computer: "off", alwaysAllow: [RESEARCH_ALLOW_KEYS.WebSearch, "x"] }, undefined).patch).toEqual({ alwaysAllow: ["x"] });
+    expect(botPatch(keeper, { name: "Keeper", computer: "off", alwaysAllow: [RESEARCH_ALLOW_KEYS.web_search, "x"] }, undefined).patch).toEqual({ alwaysAllow: ["x"] });
     expect(botPatch(keeper, { name: "Keeper", computer: "off", alwaysAllow: ["x"] }, undefined).patch).toEqual({});
   });
 
   it("is what the starter team file declares, for the Researcher only", () => {
     const team = loadTeamFile(join(process.cwd(), "nightshift", "team.yaml"));
-    expect(team.bots.filter((one) => one.allowWithoutCard?.length).map((one) => [one.name, one.allowWithoutCard])).toEqual([["Researcher", ["WebSearch", "WebFetch", "docs/research/"]]]);
+    expect(team.bots.filter((one) => one.allowWithoutCard?.length).map((one) => [one.name, one.allowWithoutCard])).toEqual([["Researcher", ["web_search", "web_open", "docs/research/"]]]);
   });
 });
 
@@ -233,7 +233,7 @@ describe("research that finishes with nobody there", () => {
   it("hands Keeper a long packet cut to a bounded size, with CRLF made LF", () => {
     const h = harness();
     const task = h.loop.createForRoutine(routineRun());
-    writeFileSync(join(task.worktree_path!, "docs", "research", `${task.slug}.md`), `${RESEARCH}\n${"x".repeat(20_000)}\n`.replace(/\n/g, "\r\n"));
+    writeFileSync(join(task.worktree_path!, "docs", "research", `${task.slug}.md`), `${RESEARCH}\n## Notes\n${"x".repeat(20_000)}\n`.replace(/\n/g, "\r\n"));
     h.loop.researchTurnEnded(ROLES.researcher);
     const prompt = h.dispatched.at(-1)!.prompt;
     const packet = prompt.slice(prompt.indexOf("<research-packet>\n") + 18, prompt.indexOf("\n</research-packet>"));

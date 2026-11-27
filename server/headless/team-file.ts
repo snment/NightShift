@@ -9,7 +9,7 @@ import { BOT_PROFILE_LIMITS, fitsOnOneLine } from "../../shared/bot-profile.ts";
 import { parseSkillMd } from "../../shared/skill-md.ts";
 import { normalizeCronSchedule } from "../../shared/routine-schedule.ts";
 import { parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
-import { RESEARCH_ALLOWANCES, type ResearchAllowance } from "../review-loop/research-allow.ts";
+import { RESEARCH_ALLOWANCE_ALIASES, RESEARCH_ALLOWANCES, type ResearchAllowance } from "../review-loop/research-allow.ts";
 import { routineResearchPrompt } from "../review-loop/routine-research.ts";
 import { usageError } from "./args.ts";
 
@@ -75,7 +75,8 @@ const teamFileSchema = z.object({
     was: z.string().trim().min(1).max(BOT_PROFILE_LIMITS.name).optional(),
     chief: z.boolean().optional(),
     manages: z.array(z.string().trim().min(1).max(60)).optional(),
-    allowWithoutCard: z.array(z.enum(RESEARCH_ALLOWANCES, { error: `must be one of ${RESEARCH_ALLOWANCES.join(", ")}` })).optional(),
+    allowWithoutCard: z.array(z.string().transform((name) => RESEARCH_ALLOWANCE_ALIASES[name] ?? name)
+      .pipe(z.enum(RESEARCH_ALLOWANCES, { error: `must be one of ${RESEARCH_ALLOWANCES.join(", ")}` }))).optional(),
     ...botFields,
   }).strict()).min(1, "list at least one bot"),
   rooms: z.array(z.object({
