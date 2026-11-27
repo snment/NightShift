@@ -23,6 +23,8 @@ export interface PacketSource {
   opened: boolean | null;
   /** YYYY-MM-DD, "unknown", or null when the line does not say. */
   published: string | null;
+  /** With no publish date: the page's own last-updated or newest-entry date, when the line gives one. */
+  updated?: string | null;
   rank: string | null;
 }
 
@@ -75,7 +77,8 @@ function sourceOf(n: number, rest: string): PacketSource {
   const opened = /\bnot\s+opened\b|\bcould\s+not\s+(?:be\s+)?open/i.test(rest) ? false : /\bopened\b/i.test(rest) ? true : null;
   const published = new RegExp(`published\\s+(${DATE.source}|unknown)`, "i").exec(rest)?.[1]?.toLowerCase() ?? null;
   const rank = /\brank(?:ed)?(?:\s+\d+)?\s*:\s*([^|]*\S)/i.exec(rest)?.[1]?.trim() ?? null;
-  return { n, url, accessed, opened, published, rank };
+  const updated = published === "unknown" ? /published\s+unknown\s*\(([^)|]*)\)/i.exec(rest)?.[1]?.match(DATE)?.[0] ?? null : null;
+  return { n, url, accessed, opened, published, updated, rank };
 }
 
 export function packetSources(text: string): PacketSource[] {
@@ -128,7 +131,7 @@ export function validateResearchPacket(text: string): PacketCheck {
 
 /** Hosts whose pages are the vendor's own docs, release notes or pricing for the engines the team runs on. */
 const OFFICIAL_HOSTS = ["anthropic.com", "claude.com", "claude.ai", "openai.com", "chatgpt.com", "x.ai", "google.dev", "nodejs.org", "pnpm.io", "electronjs.org"];
-const CODE_HOSTS = ["github.com", "gitlab.com", "npmjs.com", "pypi.org", "crates.io"];
+const CODE_HOSTS = ["github.com", "githubusercontent.com", "gitlab.com", "npmjs.com", "pypi.org", "crates.io"];
 const OFFICIAL_PATH = /\/(?:releases?|changelog|release-notes|docs?)(?:\/|$|\?|#)/i;
 
 const hostOf = (url: string): string | null => {
@@ -147,13 +150,15 @@ function authority(url: string | null): { score: number; label: string } {
 const DAY = 86_400_000;
 
 function freshness(source: PacketSource, today: string): { score: number; label: string; age: number | null } {
-  if (!source.published || source.published === "unknown") return { score: 0, label: "publish date unknown", age: null };
-  const age = Math.round((Date.parse(source.accessed ?? today) - Date.parse(source.published)) / DAY);
+  const dated = source.published && source.published !== "unknown" ? source.published : source.updated ?? null;
+  if (!dated) return { score: 0, label: "publish date unknown", age: null };
+  const age = Math.round((Date.parse(source.accessed ?? today) - Date.parse(dated)) / DAY);
+  const of = dated === source.published ? "" : ` (no publish date; updated ${dated})`;
   if (!Number.isFinite(age)) return { score: 0, label: "publish date unreadable", age: null };
-  if (age < 0) return { score: 0, label: `published ${source.published}, after the access date`, age: null };
-  if (age <= 30) return { score: 2, label: `${age} days old`, age };
-  if (age <= 365) return { score: 1, label: `${age} days old`, age };
-  return { score: 0, label: "over a year old", age };
+  if (age < 0) return { score: 0, label: `dated ${dated}, after the access date`, age: null };
+  if (age <= 30) return { score: 2, label: `${age} days old${of}`, age };
+  if (age <= 365) return { score: 1, label: `${age} days old${of}`, age };
+  return { score: -1, label: `over a year old${of}`, age };
 }
 
 export interface RankedSource { source: PacketSource; place: number; reason: string }

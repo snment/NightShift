@@ -120,4 +120,17 @@ describe("the research packet", () => {
     const note = rerankNote(packet([BLOG, OPENED].join("\n")));
     expect(note).toContain("1. [1] https://docs.anthropic.com/en/release-notes: official (docs.anthropic.com); 2 days old; opened. Researcher's reason: official release notes, 2 days old");
   });
+
+  it("dates an undated page by the last-updated date in its line, and ranks an old official page below undated ones", () => {
+    const line = (n: number, url: string, published: string) => `- [${n}] Page — ${url} | accessed 2026-11-27 | opened | published ${published} | rank ${n}: official`;
+    const ranked = rankSources(packetSources(packet([
+      line(1, "https://nodejs.org/blog/announcements/v20-release-announce", "unknown (Last Updated 2023-04-18)"),
+      line(2, "https://raw.githubusercontent.com/nodejs/Release/main/schedule.json", "unknown"),
+      line(3, "https://nodejs.org/blog/announcements/evolving-the-nodejs-release-schedule", "unknown (Last Updated 2026-11-10)"),
+    ].join("\n"))));
+    expect(ranked.map((one) => one.source.n)).toEqual([3, 2, 1]);
+    expect(ranked[0]!.reason).toBe("official (nodejs.org); 17 days old (no publish date; updated 2026-11-10); opened");
+    expect(ranked[1]!.reason).toBe("release notes (raw.githubusercontent.com); publish date unknown; opened");
+    expect(ranked[2]!.reason).toBe("official (nodejs.org); over a year old (no publish date; updated 2023-04-18); opened");
+  });
 });
