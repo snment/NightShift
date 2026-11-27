@@ -22,7 +22,7 @@ Builder, Reviewer and Keeper.
 
 | Task | Goes to | What happens |
 | --- | --- | --- |
-| `To Do` + `research` | Researcher | `Working`. Writes `docs/research/<slug>-YYYY-MM-DD.md` (the date once: a slug that has one keeps it) in the task worktree, cites each URL with "accessed YYYY-MM-DD", marks unverified claims `UNVERIFIED`, and ends its turn. The server then finishes it as `research.done`, recorded as the Researcher, which sets `To Do` + `dev`; no packet, or one the check refuses, sets `Blocked` and tells Keeper ([the Researcher's allow-list](nightshift-routines-memory.md#the-researchers-allow-list)). |
+| `To Do` + `research` | Researcher | `Working`. Writes `docs/research/<slug>-YYYY-MM-DD.md` (the date once: a slug that has one keeps it) in the task worktree, cites every claim by source number, lists each source with its URL, "accessed YYYY-MM-DD", opened / NOT OPENED, publish date and rank reason ([the research packet](nightshift-routines-memory.md#the-research-packet)), marks unverified claims `UNVERIFIED`, and ends its turn. The server then finishes it as `research.done`, recorded as the Researcher, which sets `To Do` + `dev`; no packet, or one the check refuses, sets `Blocked` and tells Keeper ([the Researcher's allow-list](nightshift-routines-memory.md#the-researchers-allow-list)). |
 | `To Do` + `dev` | Builder | `Working` on `feat/<slug>` in its own worktree. Commits `docs/handoffs/<slug>.md`; `build.done` then sets `Needs Review` + `review`. |
 | `Needs Review` + `review` | Reviewer | `review_round` + 1. Reviews the diff only. `review.approve` sets `Done` and tells Keeper. `review.changes` (with `file:line` notes) sends it back to `To Do` + `dev`. In round 3, it sets `Blocked` instead. |
 
@@ -76,8 +76,8 @@ routine-started, redispatched, interrupted.
 A Keeper routine whose prompt starts with `NightShift research:` creates a
 research-only task (tags `research` + `routine`) that ends at `Done` once the
 packet is written, and Keeper reports it. A restart hands a task a bot was
-working on back to it once. A bot's branch may not change `MEMORY.md`; Keeper
-proposes changes as a diff a person approves. See
+working on back to it once. A bot's branch may not change `MEMORY.md` or
+`docs/wiki/`; Keeper proposes changes to both as a diff a person approves. See
 [NightShift routines and team memory](nightshift-routines-memory.md).
 
 ## Token usage

@@ -6,8 +6,9 @@ import { diffGate, diffSha256, type TaskGit } from "./git.ts";
 import { handoffPathFor, validateHandoff } from "./handoff.ts";
 import { memoryProposalPrompt } from "./memory-file.ts";
 import { SOURCE_LINE_EXAMPLE, rerankNote, validateResearchPacket } from "./research-packet.ts";
+
 import {
-  DIFF_ACTIONS, MAX_REVIEW_ROUNDS, REVIEW_ROLES, ROUTINE_TAG, TEAM_MEMORY_FILE, researchPacketPath, routingTag, withTag, isWorkTaskStatus,
+  DIFF_ACTIONS, MAX_REVIEW_ROUNDS, REVIEW_ROLES, ROUTINE_TAG, TEAM_MEMORY_FILE, WIKI_FOLDER, researchPacketPath, routingTag, withTag, isWorkTaskStatus,
   type DiffAction, type DiffApproval, type ReviewRole, type RoleUsage, type TurnUsage, type UsageRole, type WorkTask,
 } from "./model.ts";
 import type { NewWorkTask, WorkTaskStore } from "./store.ts";
@@ -94,7 +95,9 @@ export interface TaskPatch {
 
 const FILE_LINE = /[\w./\\-]+\.[\w]+:\d+/;
 
-const touchesTeamMemory = (paths: readonly string[]) => paths.some((path) => path.replace(/\\/g, "/").replace(/^\.\//, "") === TEAM_MEMORY_FILE);
+const repoPath = (path: string) => path.replace(/\\/g, "/").replace(/^\.\//, "");
+const touchesTeamMemory = (paths: readonly string[]) => paths.some((path) => repoPath(path) === TEAM_MEMORY_FILE);
+const touchesWiki = (paths: readonly string[]) => paths.some((path) => repoPath(path).toLowerCase().startsWith(WIKI_FOLDER));
 
 const PACKET_FOR_KEEPER_CHARS = 12_000;
 
@@ -393,11 +396,16 @@ ${this.promptFor(role, next)}`);
     return next;
   }
 
-  /** Only Keeper proposes changes to the team memory, and only through an approval card: a bot's branch may not touch it. */
+  /** Only Keeper proposes changes to the team memory and the wiki, and only through an approval card: a bot's branch may
+   * not touch them. */
   private refuseTeamMemory(task: WorkTask, actor: LoopActor): void {
     if (actor.kind === "person") return;
-    if (touchesTeamMemory(this.deps.git.diffStat(task.project, task.base_branch, task.branch).paths)) {
+    const paths = this.deps.git.diffStat(task.project, task.base_branch, task.branch).paths;
+    if (touchesTeamMemory(paths)) {
       throw new LoopError(403, `${task.branch} changes ${TEAM_MEMORY_FILE}; only Keeper proposes team memory changes, and a person approves them. Take ${TEAM_MEMORY_FILE} out of the branch.`);
+    }
+    if (touchesWiki(paths)) {
+      throw new LoopError(403, `${task.branch} changes ${WIKI_FOLDER}; only Keeper proposes wiki changes, and a person approves them. Take ${WIKI_FOLDER} out of the branch.`);
     }
   }
 

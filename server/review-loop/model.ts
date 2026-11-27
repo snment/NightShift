@@ -10,6 +10,9 @@ export const ROUTINE_TAG = "routine";
 /** The team memory file at a repository's root. Only Keeper proposes changes to it, and only a person's approval writes it. */
 export const TEAM_MEMORY_FILE = "MEMORY.md";
 
+/** The team wiki folder at a repository's root. Only Keeper proposes its pages, and only a person's approval writes them. */
+export const WIKI_FOLDER = "docs/wiki/";
+
 export const REVIEW_ROLES = ["researcher", "builder", "reviewer", "keeper"] as const;
 export type ReviewRole = typeof REVIEW_ROLES[number];
 export type UsageRole = Exclude<ReviewRole, "keeper">;

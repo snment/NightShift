@@ -14,7 +14,7 @@ import { explain, type HeadlessClient } from "./client.ts";
 import type { VerbContext, VerbOutcome } from "./context.ts";
 import { applyEngine, ENGINE_KINDS, readSecret } from "./engine.ts";
 import { RESEARCH_ALLOWANCES, RESEARCH_ALLOW_KEYS, allowancesIn, isResearchAllowKey } from "../review-loop/research-allow.ts";
-import { parseRoutineResearch } from "../review-loop/routine-research.ts";
+import { parseRoutineResearch, parseRoutineWiki } from "../review-loop/routine-research.ts";
 import { everyTool, loadTeamFile, RESEARCH_ALLOW_BOT, type DesiredBot, type DesiredRoutine, type TeamFile } from "./team-file.ts";
 
 type Rec = Record<string, any>;
@@ -528,12 +528,15 @@ export async function teamExportVerb(ctx: VerbContext): Promise<VerbOutcome> {
     .filter((routine: Rec) => routine.target !== "room-goal" && exportedIds.has(routine.botId) && routine.schedule?.type === "cron")
     .map((routine: Rec) => {
       const research = parseRoutineResearch(String(routine.prompt ?? ""));
+      const wiki = research ? null : parseRoutineWiki(String(routine.prompt ?? ""));
       return {
         name: routine.name, bot: byId.get(routine.botId),
         schedule: { cron: routine.schedule.expression, timeZone: routine.schedule.timeZone },
         ...(research
           ? { research: { title: research.title, ...(research.description ? { description: clean(research.description, `routine "${routine.name}" description`) } : {}), ...(research.base ? { base: research.base } : {}) } }
-          : { prompt: clean(String(routine.prompt ?? ""), `routine "${routine.name}" prompt`) }),
+          : wiki
+            ? { wiki: { title: wiki.title, ...(wiki.description ? { description: clean(wiki.description, `routine "${routine.name}" description`) } : {}) } }
+            : { prompt: clean(String(routine.prompt ?? ""), `routine "${routine.name}" prompt`) }),
         enabled: Boolean(routine.enabled),
       };
     });

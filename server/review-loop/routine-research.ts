@@ -21,3 +21,22 @@ export function parseRoutineResearch(prompt: string): RoutineResearchSpec | null
   if (base) rest = rest.slice(1);
   return { title, description: rest.join("\n").trim(), ...(base ? { base } : {}) };
 }
+
+/** A routine of Keeper's whose prompt starts with this line runs the nightly wiki pass: NightShift gathers the finished
+ * work since the last pass into a fresh Keeper conversation, and Keeper proposes wiki pages there. An optional
+ * description follows. */
+export const ROUTINE_WIKI_MARK = "NightShift wiki:";
+
+export interface RoutineWikiSpec { title: string; description: string }
+
+export function routineWikiPrompt(spec: RoutineWikiSpec): string {
+  return [`${ROUTINE_WIKI_MARK} ${spec.title.trim()}`, "", spec.description.trim()].join("\n").trimEnd();
+}
+
+export function parseRoutineWiki(prompt: string): RoutineWikiSpec | null {
+  const lines = prompt.replace(/\r\n?/g, "\n").split("\n");
+  const first = lines[0] ?? "";
+  if (!first.startsWith(ROUTINE_WIKI_MARK)) return null;
+  const title = first.slice(ROUTINE_WIKI_MARK.length).trim();
+  return title ? { title, description: lines.slice(1).join("\n").trim() } : null;
+}

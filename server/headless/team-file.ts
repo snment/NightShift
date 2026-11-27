@@ -10,7 +10,7 @@ import { parseSkillMd } from "../../shared/skill-md.ts";
 import { normalizeCronSchedule } from "../../shared/routine-schedule.ts";
 import { parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
 import { RESEARCH_ALLOWANCE_ALIASES, RESEARCH_ALLOWANCES, type ResearchAllowance } from "../review-loop/research-allow.ts";
-import { routineResearchPrompt } from "../review-loop/routine-research.ts";
+import { routineResearchPrompt, routineWikiPrompt } from "../review-loop/routine-research.ts";
 import { usageError } from "./args.ts";
 
 export const TEAM_BRIEF_MAX_BYTES = 24_000;
@@ -95,6 +95,10 @@ const teamFileSchema = z.object({
       title: oneLine("a title", 120).pipe(z.string().trim().min(1, "must not be empty")),
       description: textOrFile.optional(),
       base: z.string().trim().regex(/^[\w./-]+$/, "must be a branch name").optional(),
+    }).strict().optional(),
+    wiki: z.object({
+      title: oneLine("a title", 120).pipe(z.string().trim().min(1, "must not be empty")),
+      description: textOrFile.optional(),
     }).strict().optional(),
     enabled: z.boolean().optional(),
   }).strict()).optional(),
@@ -309,8 +313,9 @@ export function checkTeamFile(input: TeamFileInput, file: string, dir: string): 
     if (routineSeen.has(key(routine.name))) throw usageError(`routines: "${routine.name}" is listed twice`);
     routineSeen.add(key(routine.name));
     if (!seen.has(key(routine.bot))) throw usageError(`${where}: bot "${routine.bot}" is not in the file`);
-    if ((routine.prompt === undefined) === (routine.research === undefined)) throw usageError(`${where}: give it a prompt or a research block, not both`);
+    if ([routine.prompt, routine.research, routine.wiki].filter((one) => one !== undefined).length !== 1) throw usageError(`${where}: give it one of a prompt, a research block or a wiki block`);
     if (routine.research && key(routine.bot) !== key(RESEARCH_ROUTINE_BOT)) throw usageError(`${where}: a research routine belongs to ${RESEARCH_ROUTINE_BOT}, who hands the task to the Researcher`);
+    if (routine.wiki && key(routine.bot) !== key(RESEARCH_ROUTINE_BOT)) throw usageError(`${where}: a wiki routine belongs to ${RESEARCH_ROUTINE_BOT}, who proposes the wiki pages`);
     let schedule: DesiredRoutine["schedule"];
     try {
       const normal = normalizeCronSchedule({ type: "cron", expression: routine.schedule.cron, timeZone: routine.schedule.timeZone });
@@ -320,7 +325,9 @@ export function checkTeamFile(input: TeamFileInput, file: string, dir: string): 
     }
     const prompt = routine.research
       ? routineResearchPrompt({ title: routine.research.title, description: text(dir, routine.research.description, `${where} description`) ?? "", ...(routine.research.base ? { base: routine.research.base } : {}) })
-      : (text(dir, routine.prompt, `${where} prompt`) ?? "").trimEnd();
+      : routine.wiki
+        ? routineWikiPrompt({ title: routine.wiki.title, description: text(dir, routine.wiki.description, `${where} description`) ?? "" })
+        : (text(dir, routine.prompt, `${where} prompt`) ?? "").trimEnd();
     if (!prompt.trim()) throw usageError(`${where}: its prompt is empty`);
     if (prompt.length > ROUTINE_PROMPT_MAX_CHARS) throw usageError(`${where}: its prompt is over ${ROUTINE_PROMPT_MAX_CHARS} characters`);
     if (kept(prompt, `${where}: its prompt`) === undefined) throw usageError(`${where}: its prompt has a secret taken out («redacted …»); write the prompt again`);

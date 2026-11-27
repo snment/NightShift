@@ -329,9 +329,9 @@ describe("the starter team file", () => {
     expect(team.bots.map((one) => one.name)).toEqual([DEFAULT_BOT_NAME, "Researcher", "Builder", "Reviewer", "Keeper"]);
     expect(team.bots.filter((one) => one.approval !== "ask").map((one) => `${one.name}: ${one.approval ?? "not set"}`)).toEqual([]);
     expect(team.bots.find((one) => one.name === "Researcher")).toMatchObject({ computer: "off", browser: { enabled: false }, model: { instanceId: "claude", model: "claude-sonnet-5-5" } });
-    expect(team.routines).toHaveLength(1);
+    expect(team.routines).toHaveLength(2);
     const [routine] = team.routines;
-    expect(routine).toMatchObject({ bot: "Keeper", enabled: true, schedule: { type: "cron", timeZone: "UTC" } });
+    expect(routine).toMatchObject({ name: "Weekly agent tooling scan", bot: "Keeper", enabled: true, schedule: { type: "cron", expression: "0 6 * * MON", timeZone: "UTC" } });
     expect(parseRoutineResearch(routine!.prompt)).toMatchObject({ title: "Agent tooling scan", base: "nightshift/phase0" });
     expect(readFileSync(path, "utf8")).toContain("# model: grok/grok-4.7");
   });

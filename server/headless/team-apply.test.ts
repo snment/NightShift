@@ -439,7 +439,7 @@ describe("team routines", () => {
         schedule: { type: "cron", expression: expect.stringMatching(/^0 7 \* \* mon$/i), timeZone: "Europe/Berlin" } }]);
       expect(() => loadTeamFile(write("  - name: W\n    bot: Researcher\n    schedule: { cron: \"0 7 * * 1\", timeZone: UTC }\n    research: { title: T }\n"))).toThrow(/belongs to Keeper/);
       expect(() => loadTeamFile(write("  - name: W\n    bot: Keeper\n    schedule: { cron: \"0 7 31 2 *\", timeZone: UTC }\n    prompt: Hi\n"))).toThrow(/schedule/);
-      expect(() => loadTeamFile(write("  - name: W\n    bot: Keeper\n    schedule: { cron: \"0 7 * * 1\", timeZone: UTC }\n"))).toThrow(/a prompt or a research block/);
+      expect(() => loadTeamFile(write("  - name: W\n    bot: Keeper\n    schedule: { cron: \"0 7 * * 1\", timeZone: UTC }\n"))).toThrow(/one of a prompt, a research block or a wiki block/);
       expect(() => loadTeamFile(write("  - name: W\n    bot: Nobody\n    schedule: { cron: \"0 7 * * 1\", timeZone: UTC }\n    prompt: Hi\n"))).toThrow(/not in the file/);
     } finally {
       await removeTempDir(dir);

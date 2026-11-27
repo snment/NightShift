@@ -96,10 +96,17 @@ without one, so a research run finishes with nobody there:
   - name: Researcher
     computer: off
     browser: false
-    allowWithoutCard: [WebSearch, WebFetch, docs/research/]
+    allowWithoutCard: [web_search, web_open, docs/research/]
 ```
 
-- `WebSearch` and `WebFetch`: the engine's own web search and page fetch.
+- `web_search` and `web_open`: the engine's own live search and the tool that
+  opens and reads a page. They name no engine: each engine's own tool names map
+  onto them (`LIVE_SEARCH_TOOL_NAMES` in `server/review-loop/research-allow.ts`:
+  `WebSearch` / `WebFetch` on Claude Code, `web_search` on Codex CLI, and the
+  generic `web_fetch` / `web_open`). A team file may still say `WebSearch` and
+  `WebFetch`; they load as the new names, and the stored grant keys did not
+  change. The Grok CLI's tool names are not verified; add them to that list when
+  the Researcher moves to Grok.
 - `docs/research/`: Claude's `Write`, `Edit` and `MultiEdit` of a file under
   `docs/research/` of the worktree of the research task the Researcher is
   working on now. Each path must be absolute and, with every link followed,
@@ -126,6 +133,28 @@ app.
 
 A routine owned by any other bot, or whose prompt does not start with that
 line, runs as an ordinary routine.
+
+### The research packet
+
+The server checks a packet before it finishes the task
+(`server/review-loop/research-packet.ts`). It needs the sections Short answer,
+What changed, Sources, Uncertain / UNVERIFIED, What the Developer should use,
+and What the Developer should NOT use, and one numbered line per source:
+
+```text
+- [1] Title — https://example.com/page | accessed 2026-11-27 | opened | published 2026-11-20 | rank 1: official release notes, 7 days old
+```
+
+A page that could not be opened stays in the list as `NOT OPENED (why)`; an
+unknown publish date is `published unknown`. Every claim (a bullet, or a
+paragraph) in the answer sections cites an opened source by number, like `[1]`,
+or says `UNVERIFIED`; at least one page must have been opened. A packet that
+fails the check blocks the task and Keeper is told why.
+
+Keeper's report message carries the packet and NightShift's own rerank of its
+sources: opened pages first, then authority (the vendor's own docs and release
+notes, then code hosts, then other sites), then freshness (days between the
+publish and access dates), each with its reason.
 
 ### Events
 
@@ -190,12 +219,70 @@ REST: `GET`, `POST /api/team-memory/proposals`,
 `GET /api/team-memory/proposals/:id`,
 `POST /api/team-memory/proposals/:id/decide` (`decision`, `proposed_sha256`).
 
+## The team wiki: diff before save
+
+The wiki is `docs/wiki/` at the repository root: one topic per page
+(`docs/wiki/<slug>.md`) and an index, `docs/wiki/index.md`, with one line per
+page. Keeper owns it the same way it owns `MEMORY.md`
+(`server/review-loop/wiki.ts`):
+
+- Keeper ends a reply with one block per page it adds or changes (at most
+  three), the whole page without a change log:
+
+  ```text
+  <nightshift-wiki page="model-ids" title="Model ids" summary="one line">
+  …the page, with a ## Sources section…
+  </nightshift-wiki>
+  ```
+
+  Each source is a URL with "accessed YYYY-MM-DD", or a repository file such
+  as `docs/research/<packet>.md`. A page without sources is refused.
+- NightShift adds the change log entry (date, summary, approval id; earlier
+  entries are kept, and a change log Keeper writes is dropped), adds or
+  replaces the page's index line, and shows the exact diff of both files on an
+  approval card in Keeper's chat. Keeper calls no tool and stays at Ask.
+- Nothing is written until a person approves that exact change: the card, or
+  `POST /api/team-wiki/proposals/<id>/decide` with its `proposed_sha256`. A
+  page or index that changed after the diff was shown makes it stale.
+- A line that looks like a key, token or password is refused before any card.
+- Only Keeper's reply in its own chat or in a wiki-pass conversation becomes a
+  proposal; any other bot is refused, a bot branch that changes `docs/wiki/`
+  is refused like one that changes `MEMORY.md`, and the Researcher's write
+  allowance covers only `docs/research/`. `docs/wiki/` may not be a link.
+- Who may approve is the same as for `MEMORY.md` (below).
+
+### The nightly wiki pass
+
+A Keeper routine with a `wiki:` block runs the pass:
+
+```yaml
+  - name: Nightly wiki pass
+    bot: Keeper
+    schedule: { cron: "0 7 * * *", timeZone: UTC }
+    wiki:
+      title: Wiki pass
+      description: Keep it to facts the team will still need next month.
+    enabled: false
+```
+
+Its prompt starts with `NightShift wiki:`. Each run gathers, since the last
+pass (a week back the first time): the research packets of tasks that ended
+Done (each cut at 4,000 characters, 16,000 in all), the other finished tasks
+(title, branch, packet paths, review notes), Keeper's own reports in its chat
+(6,000 characters), and the current wiki index and pages (12,000). It hands
+them to Keeper in a fresh conversation, so neither Keeper's own chat nor one
+pass's context grows from night to night, and Keeper's page blocks there
+become cards as above. In the starter file it is off: 07:00 UTC is 02:00 in
+Toronto in winter (EST) and 03:00 in summer (EDT), an hour after the weekly
+scan.
+
 ### Who may approve
 
 A bot's shell reaches the server as loopback, the same as the person's own
 terminal, and a loopback call without `as_bot` counts as the person. So an
-approval of a `MEMORY.md` change or of a diff (`team-memory decide`,
-`task approve-diff`, or Allow on either card) is held to
+approval of a `MEMORY.md` or wiki change or of a diff (`team-memory decide`,
+`/api/team-wiki/proposals/<id>/decide`, `task approve-diff`, or Allow on any of
+their cards) is held to
 `server/review-loop/human-approval.ts`. NightShift runs with
 `OMB_LOOPBACK_TRUST=service` (below), where:
 

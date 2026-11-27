@@ -1,20 +1,28 @@
-import { mkdirSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 
 import type { AdminActionRow } from "../admin-activity.ts";
+import { OwnedFile } from "../atomic.ts";
 import type { DecisionRow } from "../decision-log.ts";
 import type { MausColor, Message, OptionCardData } from "../store.ts";
-import { memoryAuditRow, taskAuditRow } from "./audit.ts";
+import { memoryAuditRow, taskAuditRow, wikiAuditRow } from "./audit.ts";
 import { localGit, type TaskGit } from "./git.ts";
 import { LoopError, ReviewLoop, type RoutineResearch } from "./loop.ts";
 import { RESEARCH_DIR, researchGrant, type ResearchGrant } from "./research-allow.ts";
-import { parseRoutineResearch } from "./routine-research.ts";
+import { parseRoutineResearch, parseRoutineWiki } from "./routine-research.ts";
 import { MEMORY_APPROVAL_TOOL, MEMORY_PROPOSALS_FILE, TeamMemory, type MemoryProposal } from "./memory.ts";
 import { memoryBlockIn } from "./memory-file.ts";
+import { TeamWiki, WIKI_APPROVAL_TOOL, WIKI_PROPOSALS_FILE, wikiBlocksIn, type WikiProposal } from "./wiki.ts";
+import { wikiPassPrompt } from "./wiki-pass.ts";
 import { ROUTINE_TAG, routingTag, TEAM_MEMORY_FILE, type DiffApproval, type ReviewRole, type TurnUsage, type WorkTask } from "./model.ts";
 import { WorkTaskStore } from "./store.ts";
 
 export const WORK_TASKS_FILE = "work-tasks.json";
+export const WIKI_PASSES_FILE = "wiki-passes.json";
+/** A first wiki pass looks back this far. */
+const FIRST_PASS_LOOKBACK_MS = 7 * 86_400_000;
+/** The wiki-pass conversations whose Keeper replies may propose pages; older ones are forgotten. */
+const KEPT_PASS_THREADS = 20;
 export const DIFF_APPROVAL_TOOL = "nightshift_diff_approval";
 
 /** The starter team's bot names (nightshift/team.yaml), by role. */
@@ -29,6 +37,8 @@ export interface LoopStore {
   bot(id: string): { id: string; name: string; threadId: string; alwaysAllow?: string[] } | null | undefined;
   group(id: string): { threadId: string } | null | undefined;
   appendMessage(threadId: string, message: Omit<Message, "id" | "at">): Message;
+  /** The newest messages of a thread, for Keeper's own reports in the wiki pass. */
+  messagesTail?(threadId: string, limit: number): { messages: ReadonlyArray<Pick<Message, "role" | "text" | "at" | "kind">> };
 }
 
 export interface NightShiftLoopDeps {
@@ -77,9 +87,49 @@ export function memoryApprovalCard(proposal: MemoryProposal): { text: string; ca
   };
 }
 
+export function wikiApprovalCard(proposal: WikiProposal): { text: string; card: OptionCardData } {
+  const shown = proposal.diff.length > CARD_DIFF_CHARS ? `${proposal.diff.slice(0, CARD_DIFF_CHARS)}\n… (${proposal.diff.length - CARD_DIFF_CHARS} more characters; GET /api/team-wiki/proposals/${proposal.id})` : proposal.diff;
+  return {
+    text: `Keeper proposes this change to ${proposal.path} and the wiki index in ${proposal.project} (sha256 ${proposal.proposed_sha256}):${proposal.summary ? `\n${proposal.summary}` : ""}\n\n\`\`\`diff\n${shown}\n\`\`\``,
+    card: {
+      title: `Save this change to ${proposal.path}?`,
+      subtitle: `Nothing is written until you approve. sha256 ${proposal.proposed_sha256.slice(0, 16)}.`,
+      options: ["Approve", "Deny"],
+      requestId: proposal.id,
+      requestType: "permission",
+      tool: WIKI_APPROVAL_TOOL,
+      fixedOptions: true,
+    },
+  };
+}
+
+interface WikiPasses { last_pass_at: number | null; threads: string[] }
+
+function wikiPasses(file: string) {
+  const store = new OwnedFile(file, { mode: 0o600 });
+  let state: WikiPasses = { last_pass_at: null, threads: [] };
+  if (existsSync(file)) {
+    const text = readFileSync(file, "utf8");
+    try {
+      const parsed = JSON.parse(text) as Partial<WikiPasses>;
+      state = { last_pass_at: typeof parsed.last_pass_at === "number" ? parsed.last_pass_at : null, threads: Array.isArray(parsed.threads) ? parsed.threads.filter((one): one is string => typeof one === "string") : [] };
+      store.loaded(text);
+    } catch { /* an unreadable file starts over: the next pass looks back a week */ }
+  }
+  return {
+    state: () => ({ ...state, threads: [...state.threads] }),
+    started(at: number, threadId: string | null) {
+      state = { last_pass_at: at, threads: threadId ? [...state.threads.filter((one) => one !== threadId), threadId].slice(-KEPT_PASS_THREADS) : state.threads };
+      store.write(JSON.stringify(state, null, 2));
+    },
+  };
+}
+
 export interface NightShift {
   loop: ReviewLoop;
   memory: TeamMemory;
+  /** Keeper's proposed docs/wiki/ pages, each saved only on a person's approval of its exact diff. */
+  wiki: TeamWiki;
   /** An answer to one of the loop's or memory's cards, or null for any other card. */
   resolveCard(threadId: string, requestId: string, behavior: string, person: string, refusal?: string | null): { status: number; body: unknown } | null;
   /** A routine run's turn: a research routine of Keeper's starts a review-loop task and gets a one-line prompt back;
@@ -87,8 +137,9 @@ export interface NightShift {
   routineTurn(run: { id: string; routineId: string; routineName: string; botId: string }, prompt: string): string | null;
   /** The Researcher's allow-list answer to one permission ask in its own chat, or null when a person must answer. */
   researchGrant(botId: string, threadId: string, ask: { tool: string; writes?: readonly string[] }): ResearchGrant | null;
-  /** A turn in a bot's own chat ended well: the Researcher's packet, if it wrote one, finishes its task, and a
-   * MEMORY.md block at the end of Keeper's reply becomes a proposal on an approval card. */
+  /** A turn in a bot's own chat ended well: the Researcher's packet, if it wrote one, finishes its task, a MEMORY.md
+   * block at the end of Keeper's reply in its own chat becomes a proposal on an approval card, and so does each wiki
+   * page block in Keeper's own chat or in a wiki-pass conversation. */
   turnEnded(botId: string, threadId: string, reply: string): void;
   /** A turn in a bot's own chat failed or could not start: the task it worked on is Blocked and Keeper is told. */
   turnFailed(botId: string, threadId: string, cause: string): void;
@@ -119,15 +170,51 @@ export function createNightShift(deps: NightShiftLoopDeps & { cwdOf(botId: strin
     },
     post: (proposal, text) => { if (proposal.thread_id) deps.store.appendMessage(proposal.thread_id, { role: "bot", kind: "text", text, ...from() }); },
   });
+  const wiki = new TeamWiki({
+    file: join(deps.dataDir, WIKI_PROPOSALS_FILE),
+    keeper: () => keeper()?.id,
+    audit: (event) => deps.audit(wikiAuditRow(event)),
+    card: (proposal) => {
+      const k = keeper();
+      if (!k?.threadId) return null;
+      const shown = wikiApprovalCard(proposal);
+      deps.store.appendMessage(k.threadId, { role: "bot", kind: "options", text: shown.text, card: shown.card, ...from() });
+      deps.decide({ threadId: k.threadId, requestId: proposal.id, botId: k.id, botName: k.name, tool: WIKI_APPROVAL_TOOL, summary: shown.card.title, decision: "card-shown", source: "question" });
+      return k.threadId;
+    },
+    post: (proposal, text) => { if (proposal.thread_id) deps.store.appendMessage(proposal.thread_id, { role: "bot", kind: "text", text, ...from() }); },
+  });
+  const passes = wikiPasses(join(deps.dataDir, WIKI_PASSES_FILE));
+  /** Keeper's own report texts in its own chat since `since`, newest first. */
+  const keeperReports = (since: number): string[] => {
+    const k = keeper();
+    const tail = k && deps.store.messagesTail ? deps.store.messagesTail(k.threadId, 60).messages : [];
+    return tail.filter((one) => one.role === "bot" && one.kind !== "options" && typeof one.text === "string" && one.at >= since).map((one) => one.text!).reverse();
+  };
+  const proposeWikiPages = (botId: string, threadId: string, reply: string) => {
+    const project = deps.cwdOf(botId);
+    if (!project) return;
+    for (const block of wikiBlocksIn(reply)) {
+      try {
+        wiki.propose({ project, page: block.page, text: block.text, ...(block.title ? { title: block.title } : {}), ...(block.summary ? { summary: block.summary } : {}) }, { kind: "bot", id: botId });
+      } catch (error) {
+        const reason = error instanceof LoopError ? error.message : String(error);
+        deps.store.appendMessage(threadId, { role: "bot", kind: "text", text: `NightShift did not propose that change to docs/wiki/${block.page}.md: ${reason}`, ...from() });
+      }
+    }
+  };
   return {
     loop,
     memory,
+    wiki,
     resolveCard: (threadId, requestId, behavior, person, refusal = null) =>
-      memory.resolveCard(threadId, requestId, behavior, person, refusal) ?? loop.resolveCard(threadId, requestId, behavior, person, refusal),
+      memory.resolveCard(threadId, requestId, behavior, person, refusal) ?? wiki.resolveCard(threadId, requestId, behavior, person, refusal) ?? loop.resolveCard(threadId, requestId, behavior, person, refusal),
     turnEnded: (botId, threadId, reply) => {
       if (workChat(botId, threadId)) guarded("finish the Researcher's task", () => loop.researchTurnEnded(botId));
+      const isKeeper = botId === keeper()?.id;
+      if (isKeeper && (deps.store.bot(botId)?.threadId === threadId || passes.state().threads.includes(threadId))) proposeWikiPages(botId, threadId, reply);
       if (deps.store.bot(botId)?.threadId !== threadId) return;
-      const block = botId === keeper()?.id ? memoryBlockIn(reply) : null;
+      const block = isKeeper ? memoryBlockIn(reply) : null;
       const project = block ? deps.cwdOf(botId) : undefined;
       if (!block || !project) return;
       try {
@@ -147,6 +234,27 @@ export function createNightShift(deps: NightShiftLoopDeps & { cwdOf(botId: strin
       return researchGrant(ask, deps.store.bot(botId)?.alwaysAllow ?? [], task?.worktree_path ?? null);
     },
     routineTurn: (run, prompt) => {
+      const wikiSpec = parseRoutineWiki(prompt);
+      const k = keeper();
+      if (wikiSpec && k && run.botId === k.id) {
+        const now = Date.now();
+        const since = passes.state().last_pass_at ?? now - FIRST_PASS_LOOKBACK_MS;
+        const project = deps.cwdOf(run.botId) ?? "";
+        try {
+          const pass = wikiPassPrompt({ project, since, tasks: loop.list(), reports: keeperReports(since), description: wikiSpec.description });
+          const threadId = deps.openThread?.(k.id, `${wikiSpec.title} ${new Date(now).toISOString().slice(0, 10)}`) ?? null;
+          passes.started(now, threadId);
+          deps.send(k.id, threadId ?? k.threadId, pass.prompt).catch((error: unknown) => {
+            console.warn(`[review-loop] could not start the wiki pass: ${error instanceof Error ? error.message : String(error)}`);
+          });
+          const { packets, tasks, reports, pages } = pass.counts;
+          return `The routine "${run.routineName}" started the wiki pass in its own conversation with ${packets} research packet(s), ${tasks} finished task(s), ${reports} of your reports and ${pages} current page(s). Say so in one line in this chat and do nothing else.`;
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error);
+          console.warn(`[review-loop] routine ${run.routineId} could not start its wiki pass: ${reason}`);
+          return `The routine "${run.routineName}" could not start its wiki pass: ${reason}. Tell the person in one line and do nothing else.`;
+        }
+      }
       const spec = parseRoutineResearch(prompt);
       if (!spec || run.botId !== keeper()?.id) return null;
       const input: RoutineResearch = {

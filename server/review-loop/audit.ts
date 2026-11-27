@@ -1,6 +1,7 @@
 import type { AdminActionRow, AdminActor } from "../admin-activity.ts";
 import type { TaskAuditEvent } from "./loop.ts";
 import type { MemoryAuditEvent } from "./memory.ts";
+import type { WikiAuditEvent } from "./wiki.ts";
 
 /** One review-loop event as an admin-activity row (category "task"): who, when, what, on which task. */
 export function taskAuditRow(event: TaskAuditEvent): Omit<AdminActionRow, "at"> {
@@ -40,6 +41,22 @@ export function memoryAuditRow(event: MemoryAuditEvent): Omit<AdminActionRow, "a
     after: {
       by: actor.kind === "bot" ? `bot:${actor.id}` : actor.kind === "system" ? "review-loop" : actor.id,
       ...(proposal ? { project: proposal.project, decision: proposal.decision, baseSha256: proposal.base_sha256, proposedSha256: proposal.proposed_sha256 } : {}),
+      ...detail,
+    },
+    actor: personActor(actor.kind === "person" ? actor.id : null),
+  };
+}
+
+/** One team-wiki event as an admin-activity row (category "memory"). It names the page and the hash, never its text. */
+export function wikiAuditRow(event: WikiAuditEvent): Omit<AdminActionRow, "at"> {
+  const { proposal, actor, detail } = event;
+  return {
+    category: "memory",
+    action: event.action,
+    target: { kind: "memory", id: proposal?.id ?? "docs/wiki/", name: proposal?.path ?? "docs/wiki/" },
+    after: {
+      by: actor.kind === "bot" ? `bot:${actor.id}` : actor.kind === "system" ? "review-loop" : actor.id,
+      ...(proposal ? { project: proposal.project, path: proposal.path, decision: proposal.decision, proposedSha256: proposal.proposed_sha256 } : {}),
       ...detail,
     },
     actor: personActor(actor.kind === "person" ? actor.id : null),

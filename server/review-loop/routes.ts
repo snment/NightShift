@@ -2,16 +2,18 @@ import type { RequestAuth } from "../request-auth.ts";
 import { PASS, type RouteHandler } from "../routes/table.ts";
 import { LoopError, type LoopActor, type ReviewLoop, type TransitionEvent } from "./loop.ts";
 import type { TeamMemory } from "./memory.ts";
+import type { TeamWiki } from "./wiki.ts";
 import type { DiffAction } from "./model.ts";
 import { SERVICE_PERSON_REFUSAL, serviceCaller } from "./human-approval.ts";
 
 export interface WorkTaskRouteDeps {
   loop: ReviewLoop;
   memory?: TeamMemory;
+  wiki?: TeamWiki;
   botExists(id: string): boolean;
   /** The person behind a request, for the audit log. */
   person(auth: RequestAuth): string;
-  /** Why this request may not approve a MEMORY.md change or a diff (human-approval.ts), or null. */
+  /** Why this request may not approve a MEMORY.md or wiki change or a diff (human-approval.ts), or null. */
   approvalRefusal?(auth: RequestAuth): string | null;
 }
 
@@ -21,6 +23,8 @@ const REQUEST_APPROVAL = /^\/api\/tasks\/([\w-]+)\/request-approval$/;
 const APPROVE_DIFF = /^\/api\/tasks\/([\w-]+)\/approve-diff$/;
 const PROPOSAL = /^\/api\/team-memory\/proposals\/([\w-]+)$/;
 const DECIDE = /^\/api\/team-memory\/proposals\/([\w-]+)\/decide$/;
+const WIKI_PROPOSAL = /^\/api\/team-wiki\/proposals\/([\w-]+)$/;
+const WIKI_DECIDE = /^\/api\/team-wiki\/proposals\/([\w-]+)\/decide$/;
 
 const text = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined);
 
@@ -42,8 +46,35 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
   };
   return async ({ req, res, path, method, auth, json, readBody }) => {
     const memoryPath = path === "/api/team-memory/proposals" || path.startsWith("/api/team-memory/proposals/");
-    if (path !== "/api/tasks" && !path.startsWith("/api/tasks/") && !(memoryPath && deps.memory)) return PASS;
+    const wikiPath = path === "/api/team-wiki/proposals" || path.startsWith("/api/team-wiki/proposals/");
+    if (path !== "/api/tasks" && !path.startsWith("/api/tasks/") && !(memoryPath && deps.memory) && !(wikiPath && deps.wiki)) return PASS;
     try {
+      if (wikiPath && deps.wiki) {
+        const wiki = deps.wiki;
+        if (path === "/api/team-wiki/proposals" && method === "GET") return json(res, 200, { proposals: wiki.list() });
+        if (path === "/api/team-wiki/proposals" && method === "POST") {
+          const body = (await readBody(req)) as Record<string, unknown>;
+          const proposal = wiki.propose({
+            project: text(body.project) ?? "", page: text(body.page) ?? "", text: text(body.text) ?? "",
+            ...(text(body.title) ? { title: text(body.title)! } : {}), ...(text(body.summary) ? { summary: text(body.summary)! } : {}),
+          }, actorOf(auth, body));
+          return json(res, 201, { proposal });
+        }
+        let found = WIKI_PROPOSAL.exec(path);
+        if (found && method === "GET") return json(res, 200, { proposal: wiki.get(found[1]!) });
+        found = WIKI_DECIDE.exec(path);
+        if (found && method === "POST") {
+          const body = (await readBody(req)) as Record<string, unknown>;
+          const decision = body.decision === "approved" || body.decision === "denied" ? body.decision : null;
+          if (!decision) return json(res, 400, { error: "decision must be approved or denied" });
+          const sha = text(body.proposed_sha256);
+          if (!sha) return json(res, 400, { error: "proposed_sha256 is required: approve the exact change you read" });
+          const refused = decision === "approved" ? deps.approvalRefusal?.(auth) : null;
+          if (refused) return json(res, 403, { error: refused });
+          return json(res, 200, { proposal: wiki.decide(found[1]!, decision, sha, actorOf(auth, body, decision === "denied")) });
+        }
+        return json(res, 405, { error: `${method} ${path} is not a team wiki route` });
+      }
       if (memoryPath && deps.memory) {
         const memory = deps.memory;
         if (path === "/api/team-memory/proposals" && method === "GET") return json(res, 200, { proposals: memory.list() });
