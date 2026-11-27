@@ -193,7 +193,7 @@ export class ReviewLoop {
   /** After a restart: a task a bot was working on gets its turn again, told that it was cut off, once. A second
    * restart on the same hand-over blocks it as interrupted, so nothing loops and nothing is silently lost. A task
    * the restart caught between being saved and being handed out is handed out. */
-  recoverAfterRestart(busy: (botId: string) => boolean): RestartedTask[] {
+  recoverAfterRestart(busy: (botId: string, threadId: string | undefined) => boolean): RestartedTask[] {
     const found: RestartedTask[] = [];
     for (const task of this.deps.store.list()) {
       if (isUnrouted(task)) {
@@ -205,7 +205,7 @@ export class ReviewLoop {
       if (!working) continue;
       const role = this.roleOf(task);
       if (!role || this.deps.roles()[role] !== task.owner_bot_id) continue;
-      if (busy(task.owner_bot_id!)) continue;
+      if (busy(task.owner_bot_id!, this.taskThreadOf(task))) continue;
       const handover = `${role}:${task.owner_bot_id}:${task.status}:${task.review_round}`;
       if (task.restart_handover === handover) {
         const next = this.block(task, "interrupted by a second NightShift restart before the bot finished; a person resumes it");
@@ -496,9 +496,19 @@ ${this.promptFor(role, next)}`);
 
   /** The conversation a bot works its current task in: a routine task's own Researcher conversation, or undefined for
    * the bot's own chat. */
-  taskThreadOf(botId: string): string | undefined {
-    const task = this.deps.store.list().find((one) => one.owner_bot_id === botId && this.roleOf(one) !== null);
-    return (task && this.roleOf(task) === "researcher" && task.research_thread_id) || undefined;
+  taskThreadOf(task: WorkTask): string | undefined {
+    return (this.roleOf(task) === "researcher" && task.research_thread_id) || undefined;
+  }
+
+  /** The task this bot works in this conversation, among all the tasks it holds: a routine task in its own Researcher
+   * conversation, any other task in the bot's own chat. */
+  taskInThread(botId: string, threadId: string, ownThreadId: string | undefined): WorkTask | undefined {
+    return this.deps.store.list().find((one) => one.owner_bot_id === botId && this.roleOf(one) !== null && (this.taskThreadOf(one) ?? ownThreadId) === threadId);
+  }
+
+  /** Whether the bot holds any task the loop hands it turns on. */
+  holdsTask(botId: string): boolean {
+    return this.deps.store.list().some((one) => one.owner_bot_id === botId && this.roleOf(one) !== null);
   }
 
   /** The task whose own Researcher conversation this is, whatever its status. */
@@ -636,9 +646,9 @@ ${this.promptFor(role, next)}`);
   /** The Researcher's turn in its own chat ended. A packet it wrote under docs/research/ finishes its research task as
    * `research.done` would, recorded as the Researcher, so it never needs a shell; a turn that ends with no packet, or
    * one the check refuses, blocks the task and tells Keeper, so nothing sits at Working unseen. */
-  researchTurnEnded(botId: string): WorkTask | null {
+  researchTurnEnded(botId: string, taskId?: string): WorkTask | null {
     if (this.deps.roles().researcher !== botId) return null;
-    const task = this.deps.store.list().find((one) => one.owner_bot_id === botId && one.status === "Working" && routingTag(one) === "research");
+    const task = this.deps.store.list().find((one) => one.owner_bot_id === botId && one.status === "Working" && routingTag(one) === "research" && (!taskId || one.id === taskId));
     if (!task) return null;
     const path = this.packetIn(task);
     if (!path) return this.blockAndTell(task, `the Researcher's turn ended without writing ${researchPacketPath(task.slug, today())} in ${task.worktree_path ?? task.project}`);
@@ -663,8 +673,8 @@ ${this.promptFor(role, next)}`);
   }
 
   /** A bot's turn on a task failed or could not start: the task is Blocked with the cause, and Keeper is told. */
-  turnFailed(botId: string, cause: string): WorkTask | null {
-    const task = this.deps.store.list().find((one) => one.owner_bot_id === botId && this.roleOf(one) !== null);
+  turnFailed(botId: string, cause: string, taskId?: string): WorkTask | null {
+    const task = this.deps.store.list().find((one) => one.owner_bot_id === botId && this.roleOf(one) !== null && (!taskId || one.id === taskId));
     const role = task ? this.roleOf(task) : null;
     if (!task || !role || this.deps.roles()[role] !== botId) return null;
     const next = this.blockAndTell(task, `the ${role}'s turn failed: ${cause.split("\n")[0]!.slice(0, 300)}`);

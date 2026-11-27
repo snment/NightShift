@@ -591,4 +591,34 @@ describe("a fresh Researcher conversation for each routine research task", () =>
     expect(after.sent.at(-1)).toMatchObject({ botId: "id-Researcher", threadId: task!.research_thread_id });
     expect(after.sent.at(-1)!.text).toMatch(/NightShift restarted while you worked on this task/);
   });
+
+  it("does not hand back a task whose own conversation is still busy, and asks about that conversation", () => {
+    const dataDir = join(root, "data");
+    const { store } = fakeStore(); const h = host(store, dataDir);
+    h.ns.routineTurn(run("run-1"), prompt);
+    const [task] = h.ns.loop.list();
+    const asked: Array<string | undefined> = [];
+    expect(host(store, dataDir).ns.loop.recoverAfterRestart((_botId, threadId) => { asked.push(threadId); return threadId === task!.research_thread_id; })).toEqual([]);
+    expect(asked).toEqual([task!.research_thread_id]);
+    expect(h.ns.loop.get(task!.id).restart_handover ?? null).toBeNull();
+  });
+
+  it("keeps two routine research tasks apart: each conversation gets its own grants and finishes its own task", () => {
+    const { store } = fakeStore({ Researcher: ALL_KEYS }); const h = host(store);
+    h.ns.routineTurn(run("run-1"), prompt);
+    h.ns.routineTurn({ id: "run-2", routineId: "r-2", routineName: "Probe", botId: "id-Keeper" }, routineResearchPrompt({ title: "Freshness probe", description: "y" }));
+    const [a, b] = ["t-id-Researcher-task-1", "t-id-Researcher-task-2"].map((thread) => h.ns.loop.list().find((one) => one.research_thread_id === thread)!);
+    expect(a!.status).toBe("Working"); expect(b!.status).toBe("Working");
+    for (const task of [a!, b!]) {
+      const thread = task.research_thread_id!;
+      expect(h.ns.researchGrant("id-Researcher", thread, { tool: "WebSearch" })).toBe("web-search");
+      expect(h.ns.researchGrant("id-Researcher", thread, { tool: "Write", writes: [join(task.worktree_path!, "docs", "research", `${task.slug}.md`)] })).toBe("research-write");
+    }
+    expect(h.ns.researchGrant("id-Researcher", b!.research_thread_id!, { tool: "Write", writes: [join(a!.worktree_path!, "docs", "research", `${a!.slug}.md`)] })).toBeNull();
+    expect(h.ns.researchGrant("id-Researcher", "t-Researcher", { tool: "WebSearch" })).toBeNull();
+    writeFileSync(join(b!.worktree_path!, "docs", "research", `${b!.slug}.md`), RESEARCH);
+    h.ns.turnEnded("id-Researcher", b!.research_thread_id!, "Packet written.");
+    expect(h.ns.loop.get(b!.id).status).toBe("Done");
+    expect(h.ns.loop.get(a!.id).status).toBe("Working");
+  });
 });

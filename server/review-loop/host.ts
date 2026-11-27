@@ -147,10 +147,12 @@ export interface NightShift {
 
 export function createNightShift(deps: NightShiftLoopDeps & { cwdOf(botId: string): string | undefined }): NightShift {
   const loop = createNightShiftLoop(deps);
-  /** Where the loop hands this bot its turns now: its current task's own conversation, else its own chat. */
+  /** The task the loop hands this bot its turns on in this conversation. */
+  const workTask = (botId: string, threadId: string) => loop.taskInThread(botId, threadId, deps.store.bot(botId)?.threadId);
+  /** Where the loop hands this bot its turns: a conversation one of its tasks lives in, else its own chat while it holds none. */
   const workChat = (botId: string, threadId: string) => {
     const bot = deps.store.bot(botId);
-    return Boolean(bot) && threadId === (loop.taskThreadOf(botId) ?? bot!.threadId);
+    return Boolean(bot) && (Boolean(workTask(botId, threadId)) || (threadId === bot!.threadId && !loop.holdsTask(botId)));
   };
   const keeper = () => deps.store.bots.find((bot) => bot.name === ROLE_BOT_NAMES.keeper);
   const from = () => { const k = keeper(); return k ? { from: { botId: k.id, name: k.name, color: k.color } } : {}; };
@@ -210,7 +212,7 @@ export function createNightShift(deps: NightShiftLoopDeps & { cwdOf(botId: strin
     resolveCard: (threadId, requestId, behavior, person, refusal = null) =>
       memory.resolveCard(threadId, requestId, behavior, person, refusal) ?? wiki.resolveCard(threadId, requestId, behavior, person, refusal) ?? loop.resolveCard(threadId, requestId, behavior, person, refusal),
     turnEnded: (botId, threadId, reply) => {
-      if (workChat(botId, threadId)) guarded("finish the Researcher's task", () => loop.researchTurnEnded(botId));
+      if (workChat(botId, threadId)) guarded("finish the Researcher's task", () => loop.researchTurnEnded(botId, workTask(botId, threadId)?.id));
       const isKeeper = botId === keeper()?.id;
       if (isKeeper && (deps.store.bot(botId)?.threadId === threadId || passes.state().threads.includes(threadId))) proposeWikiPages(botId, threadId, reply);
       if (deps.store.bot(botId)?.threadId !== threadId) return;
@@ -225,12 +227,13 @@ export function createNightShift(deps: NightShiftLoopDeps & { cwdOf(botId: strin
       }
     },
     turnFailed: (botId, threadId, cause) => {
-      if (workChat(botId, threadId)) guarded("block the task of a failed turn", () => loop.turnFailed(botId, cause));
+      if (workChat(botId, threadId)) guarded("block the task of a failed turn", () => loop.turnFailed(botId, cause, workTask(botId, threadId)?.id));
     },
     researchGrant: (botId, threadId, ask) => {
       const researcher = deps.store.bots.find((bot) => bot.name === ROLE_BOT_NAMES.researcher);
       if (!researcher || researcher.id !== botId || !workChat(botId, threadId)) return null;
-      const task = loop.list().find((one) => one.owner_bot_id === botId && one.status === "Working" && routingTag(one) === "research");
+      const held = workTask(botId, threadId);
+      const task = held?.status === "Working" && routingTag(held) === "research" ? held : undefined;
       return researchGrant(ask, deps.store.bot(botId)?.alwaysAllow ?? [], task?.worktree_path ?? null);
     },
     routineTurn: (run, prompt) => {
