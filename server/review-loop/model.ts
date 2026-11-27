@@ -100,6 +100,8 @@ export interface WorkTask {
   /** A routine task's own Researcher conversation, opened when the task is first handed out; kept on disk, so a
    * restart hands the task back to the same conversation. Absent: the Researcher's own chat. */
   research_thread_id?: string | null;
+  /** How many times a refused research packet went back to the Researcher to fix. */
+  packet_returns?: number;
   created_by: string;
   created_at: number;
   updated_at: number;

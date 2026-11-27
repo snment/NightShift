@@ -17,12 +17,15 @@ export type LoopActor = { kind: "person"; id: string } | { kind: "bot"; id: stri
 
 const SYSTEM: LoopActor = { kind: "system", id: "review-loop" };
 
+const PACKET_REJECTED = "research packet rejected";
+const MAX_PACKET_RETURNS = 1;
+
 export type TaskAuditAction =
   | "task.created" | "task.updated" | "task.assigned" | "task.branch-created" | "task.research-written" | "task.handoff-written"
   | "task.review-started" | "task.review-approved" | "task.review-changes" | "task.review-cap" | "task.split-flagged"
   | "task.blocked" | "task.resumed" | "task.reassigned" | "task.usage"
   | "task.diff-approval-requested" | "task.diff-approval-decided" | "task.deleted"
-  | "task.routine-started" | "task.routine-still-open" | "task.redispatched" | "task.interrupted" | "task.turn-failed";
+  | "task.routine-started" | "task.routine-still-open" | "task.redispatched" | "task.interrupted" | "task.turn-failed" | "task.packet-returned";
 
 export interface TaskAuditEvent {
   action: TaskAuditAction;
@@ -344,7 +347,7 @@ ${this.promptFor(role, next)}`);
     const text = this.deps.git.readFile(task.project, task.branch, task.worktree_path, path) ?? this.readWorkspace(task, path);
     if (text === null) throw new LoopError(400, `research packet ${path} was not found`);
     const check = validateResearchPacket(text);
-    if (!check.ok) throw new LoopError(400, `research packet rejected: ${check.problems.join("; ")}`);
+    if (!check.ok) throw new LoopError(400, `${PACKET_REJECTED}: ${check.problems.join("; ")}`);
     this.refuseTeamMemory(task, actor);
     if (task.tags.includes(ROUTINE_TAG)) return this.finishRoutineResearch(task, path, text, actor);
     const next = this.update(task, (t) => {
@@ -642,9 +645,21 @@ ${this.promptFor(role, next)}`);
     try {
       return this.submitResearch(task, path, { kind: "bot", id: botId });
     } catch (error) {
-      if (error instanceof LoopError) return this.blockAndTell(task, error.message);
-      throw error;
+      if (!(error instanceof LoopError)) throw error;
+      if (error.message.startsWith(PACKET_REJECTED) && (task.packet_returns ?? 0) < MAX_PACKET_RETURNS) return this.returnPacket(task, botId, path, error.message);
+      return this.blockAndTell(task, error.message);
     }
+  }
+
+  /** A packet the check refused goes back once to the same Researcher conversation with the problems, so a format slip
+   * does not block an unattended routine; a second refusal blocks the task. */
+  private returnPacket(task: WorkTask, botId: string, path: string, reason: string): WorkTask {
+    const next = this.update(task, (t) => { t.packet_returns = (t.packet_returns ?? 0) + 1; }, null);
+    this.audit("task.packet-returned", next, SYSTEM, { researchPath: path, reason });
+    this.post(next, `NightShift returned the packet ${path} of "${next.title}" to the Researcher to fix: ${reason}`);
+    const problems = reason.slice(PACKET_REJECTED.length).replace(/^:\s*/, "").split("; ").map((one) => `- ${one}`).join("\n");
+    this.handOver("researcher", botId, next, `NightShift checked ${path} and refused it. Fix only these problems in the same file, then end your turn; this is the one chance before the task is blocked.\n${problems}\nEvery bullet or paragraph in Short answer, What changed and both What the Developer sections cites an opened source like [1] in its own text, or says UNVERIFIED.`);
+    return next;
   }
 
   /** A bot's turn on a task failed or could not start: the task is Blocked with the cause, and Keeper is told. */
@@ -705,7 +720,7 @@ ${this.promptFor(role, next)}`);
     if (role === "researcher") {
       const packet = researchPacketPath(task.slug, date);
       const where = task.worktree_path ?? task.project;
-      return `${head}\nYou are the Researcher. Research first: search the live web (web_search) before you answer, then open each page you rely on (web_open) and read it; a search snippet is not a source. Write the packet with the Write tool to ${join(where, packet)} (the task's worktree, never the base checkout) with these sections: Short answer, What changed, Sources, Uncertain / UNVERIFIED, What the Developer should use, What the Developer should NOT use.\nSources: one numbered line per source, opened pages ranked first by authority (the vendor's own docs and release notes) and freshness (newest publish date), with "accessed ${date}", for example:\n${SOURCE_LINE_EXAMPLE}\nA page you could not open stays in the list marked NOT OPENED with why, and you say so plainly. Every claim in the other sections cites an opened source by number, like [1]; a claim with no opened source is marked UNVERIFIED. Do not edit code. Search again yourself; do not copy an earlier packet.\nYour live-search tools (web_search and web_open: WebSearch and WebFetch on Claude Code) and Write into ${join(where, "docs", "research")} run with nobody there, and any other tool (a shell, a read, a write anywhere else) waits for a person who may be away.\nWhen the packet is written, end your turn: NightShift checks it and finishes the task.`;
+      return `${head}\nYou are the Researcher. Research first: search the live web (web_search) before you answer, then open each page you rely on (web_open) and read it; a search snippet is not a source. Write the packet with the Write tool to ${join(where, packet)} (the task's worktree, never the base checkout) with these sections: Short answer, What changed, Sources, Uncertain / UNVERIFIED, What the Developer should use, What the Developer should NOT use.\nSources: one numbered line per source, opened pages ranked first by authority (the vendor's own docs and release notes) and freshness (newest publish date), with "accessed ${date}", for example:\n${SOURCE_LINE_EXAMPLE}\nA page you could not open stays in the list marked NOT OPENED with why, and you say so plainly. Every claim in the other sections cites an opened source by number in its own bullet or paragraph, like [1] (a number on a heading does not cover the bullets under it); a claim with no opened source is marked UNVERIFIED. Do not edit code. Search again yourself; do not copy an earlier packet.\nYour live-search tools (web_search and web_open: WebSearch and WebFetch on Claude Code) and Write into ${join(where, "docs", "research")} run with nobody there, and any other tool (a shell, a read, a write anywhere else) waits for a person who may be away.\nWhen the packet is written, end your turn: NightShift checks it and finishes the task.`;
     }
     if (role === "builder") {
       const notes = task.review_round > 0 && task.review_notes ? `\nReview round ${task.review_round} asked for these changes; fix only these:\n${task.review_notes}\n` : "";

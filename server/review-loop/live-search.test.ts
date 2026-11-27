@@ -93,6 +93,7 @@ describe("the research packet", () => {
     expect(problems).toMatch(/source \[1\] lacks a URL, accessed YYYY-MM-DD, published YYYY-MM-DD \(or published unknown\), rank N: reason/);
     expect(validateResearchPacket(packet(OPENED.replace(" | opened", ""))).problems.join("\n")).toMatch(/lacks opened or NOT OPENED/);
     expect(validateResearchPacket(packet(OPENED.replace(/ \| rank 1: .*$/, ""))).problems.join("\n")).toMatch(/lacks rank N: reason/);
+    expect(validateResearchPacket(packet(`${OPENED}\n${SNIPPET.replace(/ \| rank 4: .*$/, " | rank n/a")}`)).ok).toBe(true);
   });
 
   it("refuses a claim with no source, a claim citing an unlisted source, and a claim resting only on a page that was not opened", () => {

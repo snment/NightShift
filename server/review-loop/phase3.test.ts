@@ -252,8 +252,24 @@ describe("research that finishes with nobody there", () => {
     const other = harness(join(root, "data2"));
     const second = other.loop.createForRoutine({ ...routineRun("run-2"), routineId: "routine-2", title: "Pricing check 2026-11-24" });
     writeFileSync(join(second.worktree_path!, "docs", "research", `${second.slug}.md`), "# No sources here\n");
+    const returned = other.loop.researchTurnEnded(ROLES.researcher)!;
+    expect(returned).toMatchObject({ status: "Working", owner_bot_id: ROLES.researcher, packet_returns: 1 });
+    expect(other.dispatched.at(-1)).toMatchObject({ role: "researcher", prompt: expect.stringContaining("- missing section: Short answer") });
+    expect(other.audit.at(-1)!.action).toBe("task.packet-returned");
     expect(other.loop.researchTurnEnded(ROLES.researcher)).toMatchObject({ status: "Blocked", blocked_reason: expect.stringContaining("research packet rejected") });
+    expect(other.dispatched.at(-1)).toMatchObject({ role: "keeper", prompt: expect.stringContaining("is Blocked") });
     expect(task.status).toBe("Working");
+  });
+
+  it("returns a refused packet once to the Researcher, and finishes the task when the fixed packet passes", () => {
+    const h = harness();
+    const task = h.loop.createForRoutine(routineRun());
+    const file = join(task.worktree_path!, "docs", "research", `${task.slug}.md`);
+    writeFileSync(file, RESEARCH.replace(/\[\d+\]/g, ""));
+    expect(h.loop.researchTurnEnded(ROLES.researcher)).toMatchObject({ status: "Working", packet_returns: 1 });
+    expect(h.dispatched.at(-1)!.prompt).toMatch(/cites no source/);
+    writeFileSync(file, RESEARCH);
+    expect(h.loop.researchTurnEnded(ROLES.researcher)).toMatchObject({ status: "Done", research_path: `docs/research/${task.slug}.md` });
   });
 
   it("blocks the task of a bot whose turn failed or could not start, and tells Keeper", () => {

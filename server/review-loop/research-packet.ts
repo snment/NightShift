@@ -105,7 +105,7 @@ export function validateResearchPacket(text: string): PacketCheck {
       !source.accessed && "accessed YYYY-MM-DD",
       source.opened === null && "opened or NOT OPENED",
       !source.published && "published YYYY-MM-DD (or published unknown)",
-      !source.rank && "rank N: reason",
+      !source.rank && source.opened !== false && "rank N: reason",
     ].filter(Boolean);
     if (missing.length) problems.push(`source [${source.n}] lacks ${missing.join(", ")}`);
   }
