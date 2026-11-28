@@ -18,6 +18,7 @@ import { recordEvents, type EventRecorder } from "../testing/events.ts";
 import { publishedMessages, replyProblems } from "../harness/text-items.testkit.ts";
 import { caseTokens, LIVE_REPLY_CASES, liveReplyScripts } from "../testing/live-reply-cases.ts";
 import { CodexDriver, codexNativeIncomingLogMessage, codexUpdateCommand } from "./codex.ts";
+import { researchGrant, RESEARCH_ALLOW_KEYS } from "../review-loop/research-allow.ts";
 import { codexCliOverrides } from "./codex-process.ts";
 import { codexReleaseUpdate } from "./codex-update.ts";
 import { parseToml } from "../toml-lite.ts";
@@ -867,6 +868,29 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     const fourth = await send("split-4.json", "fourth", "Memory: moved to Toronto.", "codex-thread-1", true);
     expect(turnText(fourth)).toContain("Memory: moved to Toronto.");
     expect(turnText(fourth)).toContain("fourth");
+  });
+
+  it.each(["packet", "outside", "missing", "foreign-thread", "foreign-turn", "missing-thread", "missing-turn", "delete", "move", "relative", "grant-root"])("carries only verified Codex patch paths into the research allowance: %s", async (scenario) => {
+    await create({ mode: "approval" });
+    const tree = join(scratch, "tree");
+    mkdirSync(join(tree, "docs", "research"), { recursive: true });
+    const path = scenario === "outside" ? join(tree, "README.md") : scenario === "relative" ? "packet.md" : join(tree, "docs", "research", "packet.md");
+    process.env.FAKE_CODEX_REVIEW_EVENTS = JSON.stringify(scenario === "missing" ? [] : [{ method: "item/started", params: {
+      threadId: scenario === "missing-thread" ? undefined : scenario === "foreign-thread" ? "helper" : "codex-thread-1",
+      turnId: scenario === "missing-turn" ? undefined : scenario === "foreign-turn" ? "other-turn" : "turn-1",
+      item: { id: "patch-1", type: "fileChange", changes: [{ path, kind: scenario === "delete" ? { type: "delete" } : scenario === "move" ? { type: "update", movePath: join(tree, "README.md") } : { type: "add" }, diff: "packet" }] },
+    } }]);
+    process.env.FAKE_CODEX_APPROVAL_REQUEST = JSON.stringify({ method: "item/fileChange/requestApproval", params: {
+      threadId: "codex-thread-1", turnId: "turn-1", itemId: "patch-1", grantRoot: scenario === "grant-root" ? tree : null,
+    } });
+    await instance.adapter.sendTurn({ threadId: "t-packet-write", text: "write the packet", approvalMode: "ask" });
+    const opened = await recorder.until((event) => event.type === "request.opened");
+    if (opened.type !== "request.opened" || !opened.requestId) throw new Error("expected a permission request");
+    const pathsKnown = scenario === "packet" || scenario === "outside";
+    expect(opened.writes).toEqual(pathsKnown ? [path] : undefined);
+    expect(researchGrant(opened, Object.values(RESEARCH_ALLOW_KEYS), tree)).toBe(scenario === "packet" ? "research-write" : null);
+    await instance.adapter.respondToRequest("t-packet-write", opened.requestId, { behavior: "deny" });
+    await recorder.until((event) => event.type === "turn.completed");
   });
 
   it("ignores requests received after turn completion", async () => {

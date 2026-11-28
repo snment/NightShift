@@ -13,9 +13,9 @@ teams:
     brief: { file: souls/team-brief.md }
 
 bots:
-  # The server's own chief bot, made at its first start with Full access. Listed only to hold it at Ask; its team,
-  # folder, model and computer stay as they are.
+  # The server's own chief bot starts with Full access. Hold it at Ask and use Codex; its team, folder and computer stay as they are.
   - name: NightShift
+    model: codex/gpt-6.1-sol
     approval: ask
 
   - name: Researcher
@@ -23,8 +23,8 @@ bots:
     cwd: C:\Users\SNMENT\workspace\NightShift
     title: Live-web researcher
     description: Searches the web first, opens the official page, cites URL and date, and writes a research packet.
-    # Claude Code engine (driver claudeAgent), live search through its WebSearch + WebFetch tools, read-only for code.
-    model: claude/claude-sonnet-5-5
+    # Codex native search and page reads; hosted searches do not expose a local permission hook.
+    model: codex/gpt-6.1-sol
     # Swap back to grok / grok-4.7 when the user gets Grok — one-line change, no code change.
     # model: grok/grok-4.7
     approval: ask
@@ -43,7 +43,7 @@ bots:
     cwd: C:\Users\SNMENT\workspace\NightShift
     title: Builder on its own feat branch
     description: Builds from a task and its research packet on feat/<task-slug>, then writes a handoff packet.
-    model: claude/claude-opus-5-5
+    model: codex/gpt-6.1-sol
     approval: ask
     computer: off
     browser: false
@@ -65,7 +65,7 @@ bots:
     cwd: C:\Users\SNMENT\workspace\NightShift
     title: Memory, queue and reports
     description: Owns MEMORY.md, the task queue, status questions and the Done report to the user.
-    model: claude/claude-sonnet-5-5
+    model: codex/gpt-6.1-sol
     approval: ask
     computer: off
     browser: false

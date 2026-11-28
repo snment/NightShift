@@ -41,7 +41,7 @@ export const RESEARCH_ALLOW_KEYS: Record<ResearchAllowance, string> = {
 
 export const RESEARCH_DIR = ["docs", "research"] as const;
 
-const WRITE_TOOLS: ReadonlySet<string> = new Set(WRITE_TOOL_NAMES);
+const WRITE_TOOLS: ReadonlySet<string> = new Set([...WRITE_TOOL_NAMES, "edit"]);
 
 /** One plain name: no `..`, no Windows stream (`file.md:x`), no device or hidden trick. */
 const PLAIN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
