@@ -2823,7 +2823,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     for (const mode of ["edits", "auto", "full"] as const) expect(await denied(`t-sub-${mode}`, mode), mode).not.toContain("Agent");
   });
 
-  it("asks for every WebFetch at Ask, so a preapproved documentation host still reaches the permission tool", async () => {
+  it("asks for every WebFetch and WebSearch at Ask, so native web tools always reach the permission tool", async () => {
     const dump = join(scratch, "ask-rules.json");
     await create(undefined, { FAKE_CLAUDE_DUMP: dump });
     const askRules = async (threadId: string, approvalMode: SendTurnInput["approvalMode"]) => {
@@ -2831,7 +2831,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
       await recorder.until((event) => event.type === "turn.completed" && event.threadId === threadId);
       return JSON.parse(readFileSync(dump, "utf8")).settings?.permissions?.ask ?? [];
     };
-    expect(await askRules("t-askrule-ask", "ask")).toEqual(["WebFetch"]);
+    expect(await askRules("t-askrule-ask", "ask")).toEqual(["WebFetch", "WebSearch"]);
     for (const mode of ["edits", "auto", "full"] as const) expect(await askRules(`t-askrule-${mode}`, mode), mode).toEqual([]);
   });
 
