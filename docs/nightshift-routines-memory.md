@@ -251,14 +251,14 @@ page. Keeper owns it the same way it owns `MEMORY.md`
   allowance covers only `docs/research/`. `docs/wiki/` may not be a link.
 - Who may approve is the same as for `MEMORY.md` (below).
 
-### The nightly wiki pass
+### The weekly wiki pass
 
 A Keeper routine with a `wiki:` block runs the pass:
 
 ```yaml
-  - name: Nightly wiki pass
+  - name: Weekly wiki pass
     bot: Keeper
-    schedule: { cron: "0 7 * * *", timeZone: UTC }
+    schedule: { cron: "0 7 * * MON", timeZone: UTC }
     wiki:
       title: Wiki pass
       description: Keep it to facts the team will still need next month.
@@ -271,8 +271,8 @@ Done (each cut at 4,000 characters, 16,000 in all), the other finished tasks
 (title, branch, packet paths, review notes), Keeper's own reports in its chat
 (6,000 characters), and the current wiki index and pages (12,000). It hands
 them to Keeper in a fresh conversation, so neither Keeper's own chat nor one
-pass's context grows from night to night, and Keeper's page blocks there
-become cards as above. In the starter file it is off: 07:00 UTC is 02:00 in
+pass's context grows from week to week, and Keeper's page blocks there
+become cards as above. In the starter file it is off: Mondays 07:00 UTC is 02:00 in
 Toronto in winter (EST) and 03:00 in summer (EDT), an hour after the weekly
 scan.
 

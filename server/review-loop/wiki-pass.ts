@@ -46,7 +46,7 @@ function pagesOf(project: string): Array<{ file: string; text: string }> {
   });
 }
 
-/** Keeper's nightly wiki pass: the durable facts in the team's finished work, proposed as wiki pages. */
+/** Keeper's weekly wiki pass: the durable facts in the team's finished work, proposed as wiki pages. */
 export function wikiPassPrompt(input: WikiPassInput): WikiPass {
   const done = input.tasks.filter((task) => task.status === "Done" && task.updated_at >= input.since).sort((a, b) => b.updated_at - a.updated_at).slice(0, WIKI_PASS_LIMITS.tasks);
   const packets: string[] = [];

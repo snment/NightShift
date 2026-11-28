@@ -262,7 +262,7 @@ describe("who may approve a wiki card", () => {
   });
 });
 
-describe("the nightly wiki pass", () => {
+describe("the weekly wiki pass", () => {
   const done = (over: Partial<WorkTask>): WorkTask => ({
     id: "t1", slug: "agent-tooling-scan-2026-11-23", title: "Agent tooling scan 2026-11-23", description: "", project: repo, room_id: null, owner_bot_id: null,
     status: "Done", tags: ["routine"], research_path: "docs/research/agent-tooling-scan-2026-11-23.md", handoff_path: null, branch: "feat/x", base_branch: "nightshift/phase0",
@@ -291,12 +291,12 @@ describe("the nightly wiki pass", () => {
     expect(pass.prompt.length).toBeLessThan(WIKI_PASS_LIMITS.packets + WIKI_PASS_LIMITS.reports + WIKI_PASS_LIMITS.pages + 4_000);
   });
 
-  it("runs in a fresh Keeper conversation each night, leaves Keeper's own chat alone, and takes page blocks from that conversation", () => {
+  it("runs in a fresh Keeper conversation each run, leaves Keeper's own chat alone, and takes page blocks from that conversation", () => {
     const { ns, sent } = host([{ role: "bot", text: "Weekly scan reported.", at: Date.now() }]);
     const prompt = routineWikiPrompt({ title: "Wiki pass", description: "Facts only." });
     expect(parseRoutineWiki(prompt)).toEqual({ title: "Wiki pass", description: "Facts only." });
-    expect(ns.routineTurn({ id: "run-1", routineId: "r-w", routineName: "Nightly wiki pass", botId: "id-Researcher" }, prompt)).toBeNull();
-    const line = ns.routineTurn({ id: "run-1", routineId: "r-w", routineName: "Nightly wiki pass", botId: "id-Keeper" }, prompt)!;
+    expect(ns.routineTurn({ id: "run-1", routineId: "r-w", routineName: "Weekly wiki pass", botId: "id-Researcher" }, prompt)).toBeNull();
+    const line = ns.routineTurn({ id: "run-1", routineId: "r-w", routineName: "Weekly wiki pass", botId: "id-Keeper" }, prompt)!;
     expect(line).toMatch(/started the wiki pass in its own conversation with 0 research packet\(s\), 0 finished task\(s\), 1 of your reports/);
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ botId: "id-Keeper", threadId: "t-pass-1" });
@@ -304,7 +304,7 @@ describe("the nightly wiki pass", () => {
     expect(sent.some((one) => one.threadId === "t-Keeper")).toBe(false);
     ns.turnEnded("id-Keeper", "t-pass-1", `<nightshift-wiki page="model-ids" title="Model ids">\n${PAGE}</nightshift-wiki>`);
     expect(ns.wiki.list()).toHaveLength(1);
-    ns.routineTurn({ id: "run-2", routineId: "r-w", routineName: "Nightly wiki pass", botId: "id-Keeper" }, prompt);
+    ns.routineTurn({ id: "run-2", routineId: "r-w", routineName: "Weekly wiki pass", botId: "id-Keeper" }, prompt);
     expect(sent[1]!.threadId).toBe("t-pass-2");
     expect(sent[1]!.text).not.toContain("Weekly scan reported.");
     expect(ns.memory.list()).toEqual([]);
@@ -317,9 +317,10 @@ describe("the nightly wiki pass", () => {
     expect(team.bots.filter((one) => one.allowWithoutCard?.length).map((one) => one.name)).toEqual(["Researcher"]);
     const weekly = team.routines.find((one) => one.name === "Weekly agent tooling scan")!;
     expect(weekly).toMatchObject({ enabled: true, schedule: { expression: "0 6 * * MON", timeZone: "UTC" } });
-    const nightly = team.routines.find((one) => one.name === "Nightly wiki pass")!;
-    expect(nightly).toMatchObject({ bot: "Keeper", enabled: false, schedule: { type: "cron", expression: "0 7 * * *", timeZone: "UTC" } });
-    expect(parseRoutineWiki(nightly.prompt)).toMatchObject({ title: "Wiki pass" });
+    const wikiPass = team.routines.find((one) => one.name === "Weekly wiki pass")!;
+    expect(wikiPass).toMatchObject({ bot: "Keeper", enabled: false, schedule: { type: "cron", expression: "0 7 * * MON", timeZone: "UTC" } });
+    expect(team.routines.map((one) => one.name)).not.toContain("Nightly wiki pass");
+    expect(parseRoutineWiki(wikiPass.prompt)).toMatchObject({ title: "Wiki pass" });
     expect(readFileSync(path, "utf8")).toContain("# model: grok/grok-4.7");
   });
 

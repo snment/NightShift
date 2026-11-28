@@ -87,13 +87,14 @@ routines:
         Say what the Builder should and should not use. Keep it short.
     enabled: true
 
-  # Keeper's nightly wiki pass: NightShift hands Keeper, in a fresh conversation, the research packets, finished tasks
+  # Keeper's weekly wiki pass: NightShift hands Keeper, in a fresh conversation, the research packets, finished tasks
   # and Keeper's own reports since the last pass, with the current docs/wiki/ pages; Keeper proposes pages (one topic
-  # each), shown as a diff and saved only after approval. 07:00 UTC is 02:00 in Toronto in winter (EST, UTC-5) and
-  # 03:00 in summer (EDT, UTC-4), an hour after the weekly scan. Off until the user approves the time.
-  - name: Nightly wiki pass
+  # each), shown as a diff and saved only after approval. Weekly, Mondays 07:00 UTC: 02:00 in Toronto in winter (EST,
+  # UTC-5) and 03:00 in summer (EDT, UTC-4), an hour after the weekly scan, the only source of new material for now.
+  # Off until the user approves it.
+  - name: Weekly wiki pass
     bot: Keeper
-    schedule: { cron: "0 7 * * *", timeZone: UTC }
+    schedule: { cron: "0 7 * * MON", timeZone: UTC }
     wiki:
       title: Wiki pass
       description: Keep it to facts the team will still need next month.
