@@ -731,6 +731,20 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(owner.calls.find((call) => call.method === "turn/start")?.params).not.toHaveProperty("environments");
   });
 
+  it("launches a turn at Ask without Codex's subagent tools, and leaves them to other levels", async () => {
+    await create();
+    const dump = join(scratch, "subagents.json");
+    process.env.FAKE_CODEX_DUMP = dump;
+    const argv = async (threadId: string, approvalMode: "ask" | "full") => {
+      await instance.adapter.sendTurn({ threadId, text: "ls", system: "You are Testy.", model: "gpt-5.6-sol", approvalMode });
+      await recorder.until((e) => e.type === "turn.completed" && e.threadId === threadId);
+      return (JSON.parse(readFileSync(dump, "utf8")) as { argv: string[] }).argv;
+    };
+    const ask = await argv("t-sub-ask", "ask");
+    for (const override of ["features.multi_agent=false", "features.multi_agent_v2=false"]) expect(ask[ask.indexOf(override) - 1], override).toBe("-c");
+    expect(await argv("t-sub-full", "full")).not.toContain("features.multi_agent=false");
+  });
+
   it("refuses a guest's turn when Codex did not take the shell-off overrides", async () => {
     await create({ environment: { FAKE_CODEX_IGNORE_FEATURES: "1" } });
     const dump = join(scratch, "dump.json");

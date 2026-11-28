@@ -2810,6 +2810,19 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(JSON.parse(readFileSync(inherited, "utf8")).argv).not.toContain("--disallowedTools");
   });
 
+  it("launches a turn at Ask without the Agent tool, so no subagent starts without a card", async () => {
+    const dump = join(scratch, "subagents.json");
+    await create(undefined, { FAKE_CLAUDE_DUMP: dump });
+    const denied = async (threadId: string, approvalMode: SendTurnInput["approvalMode"]) => {
+      await instance.adapter.sendTurn({ threadId, text: "hi", approvalMode });
+      await recorder.until((event) => event.type === "turn.completed" && event.threadId === threadId);
+      const argv: string[] = JSON.parse(readFileSync(dump, "utf8")).argv;
+      return argv.includes("--disallowedTools") ? argv[argv.indexOf("--disallowedTools") + 1]!.split(",") : [];
+    };
+    expect(await denied("t-sub-ask", "ask")).toEqual(expect.arrayContaining(["Agent", "Task"]));
+    for (const mode of ["edits", "auto", "full"] as const) expect(await denied(`t-sub-${mode}`, mode), mode).not.toContain("Agent");
+  });
+
   it("denies the native skills this bot switched off, and only for that bot", async () => {
     const { setNativeSkillEnabled } = await import("../native-skill-choices.ts");
     setNativeSkillEnabled("bot-skills-off", "pdf", false);

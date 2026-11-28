@@ -42,7 +42,8 @@ export type DecisionSource =
   | "outside-write"
   | "app-settings"
   | "auto-review"
-  | "auto-review-shadow";
+  | "auto-review-shadow"
+  | "subagent-refused";
 
 /** Who answered a card: a signed-in session (a portal session's id is its membership grant and is never written), `loopback`, or `worker`. */
 export type DecisionActor =

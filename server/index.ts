@@ -63,6 +63,7 @@ import {
 import * as checkpoints from "./checkpoints.ts";
 import { commandReceipt } from "./commands.ts"; import { moveSavedGrants } from "./mcp-grant-spec.ts";
 import { buildTurnDigest, coverageForDriver, digestPromptLine, renderDigest, toolEvidence } from "./digest.ts";
+import { subagentRefusalRow } from "./subagent-tools.ts";
 import { appendDecision, bindDecisionRetention, decisionRetentionDays, flushDecisionLog, pruneDecisions, withDecisionActor, type DecisionActor, type DecisionVia } from "./decision-log.ts";
 import { folderToFollow, inMyFolderCwd, validateBotCwd } from "./bot-cwd.ts";
 import { ATTACHMENTS_DIR, attachmentExists, deleteAttachment, keptAttachmentNames, offerAttachmentClear, saveAudio, saveImage } from "./attachments.ts";
@@ -6450,6 +6451,9 @@ bus.subscribe((event: RuntimeEvent) => {
           turnId: liveTurnId,
         });
         if (event.itemId) toolMessageByItem.set(`${event.threadId}:${event.itemId}`, message.id);
+        const runner = bot ?? (speaker ? store.bot(speaker.botId) : undefined);
+        const refused = runner && !replayed && event.title ? subagentRefusalRow({ threadId: event.threadId, requestId: event.itemId, botId: runner.id, botName: runner.name, tool: event.title, mode: liveApprovalMode(runner, event.threadId, isInternalTurn(event.threadId)) }) : null;
+        if (refused) appendDecision(DATA_DIR, refused);
       }
       break;
     case "request.opened": {

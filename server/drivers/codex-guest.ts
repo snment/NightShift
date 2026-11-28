@@ -2,8 +2,10 @@ import { statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+import type { ApprovalMode } from "../../shared/approval-mode.ts";
 import { codexSkillRoots } from "../imported-skills.ts";
 import { deniedNativeSkills } from "../native-skill-choices.ts";
+import { codexRefusedSubagentArgs } from "../subagent-tools.ts";
 
 const plainRecord = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === "object" && !Array.isArray(value)
@@ -43,9 +45,10 @@ export function codexDisabledNativeSkillArgs(botId: string | undefined, env: Rec
 }
 
 /** Guest confinement and per-bot native skill disables for one Codex turn. */
-export function codexTurnConfigArgs(turn: { guestConfined?: boolean; botId?: string }, env: Record<string, string | undefined>): string[] {
+export function codexTurnConfigArgs(turn: { guestConfined?: boolean; botId?: string; approvalMode?: ApprovalMode }, env: Record<string, string | undefined>): string[] {
   return [
     ...(turn.guestConfined ? GUEST_CONFINED_CODEX_ARGS : []),
+    ...codexRefusedSubagentArgs(turn.approvalMode),
     ...codexDisabledNativeSkillArgs(turn.botId, env),
   ];
 }
