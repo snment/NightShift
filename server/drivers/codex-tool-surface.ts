@@ -1,6 +1,8 @@
 // Child-process-only overrides (the standalone Codex install stays untouched). The desktop-app browser is
-// not available in Codex CLI, so its tool is off; native web search stays governed by the user's config.
+// not available in Codex CLI, so its tool is off. Hosted search bypasses local permission hooks and stays off too.
 // https://developers.openai.com/codex/browser
+export const CODEX_SEARCH_GATEWAY_REQUIRED = "Research is paused: Codex native search is disabled, and NightShift's permission-gated search gateway is not configured.";
+
 export function codexToolSurfaceArgs(): string[] {
   return [
     "-c", "features.browser_use=false",
@@ -11,6 +13,6 @@ export function codexToolSurfaceArgs(): string[] {
     "-c", "features.plugins=false",
     // An inline table: some CLIs read quoted dotted keys literally.
     "-c", 'plugins={ "browser@openai-bundled" = { enabled = false }, "computer-use@openai-bundled" = { enabled = false }, "unified-computer-use@openai-bundled" = { enabled = false } }',
-    // Native web search needs no desktop browser connection; keep the user's/provider's mode.
+    "-c", 'web_search="disabled"',
   ];
 }

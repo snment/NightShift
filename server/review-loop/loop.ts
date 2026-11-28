@@ -46,6 +46,8 @@ export interface ReviewLoopDeps {
   post?(task: WorkTask, text: string): void;
   /** Hands the bot its next turn. */
   dispatch?(role: ReviewRole, botId: string, task: WorkTask, prompt: string): void;
+  /** A missing capability that blocks the task before its next bot turn starts. */
+  handoverRefusal?(role: ReviewRole, botId: string): string | null;
   /** Shows the exact diff to a person as an approval card; returns the thread the card is in. */
   card?(task: WorkTask, approval: DiffApproval, diff: string): string | null;
 }
@@ -215,12 +217,13 @@ export class ReviewLoop {
         continue;
       }
       const next = this.update(task, (t) => { t.restart_handover = handover; }, null);
-      this.audit("task.redispatched", next, SYSTEM, { role, botId: next.owner_bot_id });
-      this.post(next, `NightShift restarted while ${role} worked on "${next.title}"; handed it its turn again.`);
-      this.handOver(role, next.owner_bot_id!, next, `NightShift restarted while you worked on this task. Check what you already did before doing it again.
+      const resumed = this.handOver(role, next.owner_bot_id!, next, `NightShift restarted while you worked on this task. Check what you already did before doing it again.
 
 ${this.promptFor(role, next)}`);
-      found.push({ task: next, outcome: "redispatched" });
+      if (resumed.status === "Blocked") { found.push({ task: resumed, outcome: "interrupted" }); continue; }
+      this.audit("task.redispatched", resumed, SYSTEM, { role, botId: resumed.owner_bot_id });
+      this.post(resumed, `NightShift restarted while ${role} worked on "${resumed.title}"; handed it its turn again.`);
+      found.push({ task: resumed, outcome: "redispatched" });
     }
     return found;
   }
@@ -490,8 +493,7 @@ ${this.promptFor(role, next)}`);
       t.owner_bot_id = botId;
     }, null);
     this.audit("task.reassigned", next, actor, { from: task.owner_bot_id, to: botId, role: role ?? null });
-    if (role) this.handOver(role, botId, next, this.promptFor(role, next));
-    return next;
+    return role ? this.handOver(role, botId, next, this.promptFor(role, next)) : next;
   }
 
   /** The conversation a bot works its current task in: a routine task's own Researcher conversation, or undefined for
@@ -629,11 +631,12 @@ ${this.promptFor(role, next)}`);
       if (t.status === "To Do") t.status = "Working";
     }, null);
     this.audit("task.assigned", next, SYSTEM, { role, botId });
-    this.handOver(role, botId, next, this.promptFor(role, next, reviewedBefore));
-    return next;
+    return this.handOver(role, botId, next, this.promptFor(role, next, reviewedBefore));
   }
 
-  private handOver(role: ReviewRole, botId: string, task: WorkTask, prompt: string): void {
+  private handOver(role: ReviewRole, botId: string, task: WorkTask, prompt: string): WorkTask {
+    const refusal = this.deps.handoverRefusal?.(role, botId);
+    if (refusal) return this.blockAndTell(task, refusal);
     if (isUsageRole(role)) {
       for (const other of this.deps.store.list()) {
         if (other.id !== task.id && other.turn_owners?.[botId]) this.update(other, (t) => { delete t.turn_owners![botId]; }, null);
@@ -641,6 +644,7 @@ ${this.promptFor(role, next)}`);
       this.update(task, (t) => { t.turn_owners = { ...t.turn_owners, [botId]: role }; }, null);
     }
     this.deps.dispatch?.(role, botId, task, prompt);
+    return task;
   }
 
   /** The Researcher's turn in its own chat ended. A packet it wrote under docs/research/ finishes its research task as
@@ -668,8 +672,7 @@ ${this.promptFor(role, next)}`);
     this.audit("task.packet-returned", next, SYSTEM, { researchPath: path, reason });
     this.post(next, `NightShift returned the packet ${path} of "${next.title}" to the Researcher to fix: ${reason}`);
     const problems = reason.slice(PACKET_REJECTED.length).replace(/^:\s*/, "").split("; ").map((one) => `- ${one}`).join("\n");
-    this.handOver("researcher", botId, next, `NightShift checked ${path} and refused it. Fix only these problems in the same file, then end your turn; this is the one chance before the task is blocked.\n${problems}\nEvery bullet or paragraph in Short answer, What changed and both What the Developer sections cites an opened source like [1] in its own text, or says UNVERIFIED.`);
-    return next;
+    return this.handOver("researcher", botId, next, `NightShift checked ${path} and refused it. Fix only these problems in the same file, then end your turn; this is the one chance before the task is blocked.\n${problems}\nEvery bullet or paragraph in Short answer, What changed and both What the Developer sections cites an opened source like [1] in its own text, or says UNVERIFIED.`);
   }
 
   /** A bot's turn on a task failed or could not start: the task is Blocked with the cause, and Keeper is told. */

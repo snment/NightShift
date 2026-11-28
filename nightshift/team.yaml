@@ -23,7 +23,7 @@ bots:
     cwd: C:\Users\SNMENT\workspace\NightShift
     title: Live-web researcher
     description: Searches the web first, opens the official page, cites URL and date, and writes a research packet.
-    # Codex native search and page reads; hosted searches do not expose a local permission hook.
+    # Codex research waits for NightShift's permission-gated search gateway.
     model: codex/gpt-6.1-sol
     # Swap back to grok / grok-4.7 when the user gets Grok — one-line change, no code change.
     # model: grok/grok-4.7

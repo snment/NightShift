@@ -92,6 +92,12 @@ Every bot runs at Ask, so every tool call that the engine leaves for a person
 is an approval card. For the Researcher only, three kinds of call are answered
 without one, so a research run finishes with nobody there:
 
+Codex hosted search is disabled in NightShift bot processes because it bypasses
+local permission hooks. Codex research tasks are blocked before a Researcher
+turn starts until a NightShift-controlled search gateway is configured. This
+also applies to restart recovery and packet-repair turns. The weekly schedule
+is retained; it reports the blocked capability rather than starting research.
+
 ```yaml
   - name: Researcher
     computer: off
@@ -107,7 +113,8 @@ without one, so a research run finishes with nobody there:
   `WebFetch`; they load as the new names, and the stored grant keys did not
   change. The Grok CLI's tool names are not verified; add them to that list when
   the Researcher moves to Grok.
-- `docs/research/`: Claude's `Write`, `Edit` and `MultiEdit` of a file under
+- `docs/research/`: Claude's `Write`, `Edit` and `MultiEdit`, or Codex's native
+  patch approval with verified target paths, for a file under
   `docs/research/` of the worktree of the research task the Researcher is
   working on now. Each path must be absolute and, with every link followed,
   stay inside that folder: no `..`, no other folder, no junction or symbolic
@@ -117,8 +124,10 @@ without one, so a research run finishes with nobody there:
   task: a routine task's own conversation while that task is Working there,
   else the Researcher's own chat. Its other chats never get it, nor does
   the Researcher's own chat while a routine task is being worked elsewhere.
-- Everything else stays a card: a shell, a read, a write anywhere else, a
-  question. No other bot may list `allowWithoutCard` (a usage error), and
+- Every other permission request stays a card. A tool the engine executes
+  without a permission request does not reach this allow-list or its decision
+  log; this list is not an engine sandbox. No other bot may list
+  `allowWithoutCard` (a usage error), and
   `team apply` takes these grants off any other bot that has them.
 
 `team apply` stores the three as entries of the Researcher's "Always allow"
@@ -149,7 +158,8 @@ A page that could not be opened stays in the list as `NOT OPENED (why)`; an
 unknown publish date is `published unknown`. Every claim (a bullet, or a
 paragraph) in the answer sections cites an opened source by number, like `[1]`,
 or says `UNVERIFIED`; at least one page must have been opened. A packet that
-fails the check blocks the task and Keeper is told why.
+fails the check is returned once for repair. A second refusal blocks the task
+and Keeper is told why.
 
 Keeper's report message carries the packet and NightShift's own rerank of its
 sources: opened pages first, then authority (the vendor's own docs and release

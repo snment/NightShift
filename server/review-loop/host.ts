@@ -53,6 +53,8 @@ export interface NightShiftLoopDeps {
   /** Whether this conversation of the bot's still exists. */
   hasThread?(botId: string, threadId: string): boolean;
   git?: TaskGit;
+  /** Why the Researcher cannot search under the current permission policy, or null when it can. */
+  researchUnavailable?(botId: string): string | null;
 }
 
 export function diffApprovalCard(task: WorkTask, approval: DiffApproval, diff: string): { text: string; card: OptionCardData } {
@@ -326,6 +328,7 @@ export function createNightShiftLoop(deps: NightShiftLoopDeps): ReviewLoop {
       return roles;
     },
     audit: (event) => deps.audit(taskAuditRow(event)),
+    handoverRefusal: (role, botId) => role === "researcher" ? deps.researchUnavailable?.(botId) ?? null : null,
     post: (task, text) => {
       const room = task.room_id ? bots.group(task.room_id) : undefined;
       if (room) bots.appendMessage(room.threadId, { role: "bot", kind: "text", text, ...as() });

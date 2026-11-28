@@ -11,7 +11,8 @@ import { reportUnsupportedCalls, rolloutMark, type RolloutMark } from "./codex-u
 // `turn/completed`, approvals arrive as server→client requests, resumeCursor is the codex thread id.
 import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { join } from "node:path";
+import { additionalPermissionSummary, grantedPermissions, patchWritePaths } from "./codex-permission-details.ts";
 import { homedir } from "node:os";
 import { codexConfigMcp, codexConfigRunsServer, codexMcpDisableArgs, mountedMcpServerName } from "./codex-mcp-names.ts";
 
@@ -118,22 +119,6 @@ interface CodexApprovalParams {
   fallback?: Omit<CodexApprovalParams, "fallback">;
 }
 
-/** RequestPermissionProfile uses null for permission families that were not
- * requested; GrantedPermissionProfile requires those keys to be absent. */
-function grantedPermissions(raw: unknown): Record<string, unknown> {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  return Object.fromEntries(
-    Object.entries(raw as Record<string, unknown>).filter(([, value]) => value !== null && value !== undefined),
-  );
-}
-
-function additionalPermissionSummary(permissions: unknown, reason: unknown): string {
-  const requested = grantedPermissions(permissions);
-  const exact = JSON.stringify(requested);
-  const prefix = typeof reason === "string" && reason.trim() ? `${reason.trim()} — ` : "";
-  return `${prefix}Requested permissions: ${exact}`;
-}
-
 /** Thread-config overrides adding `patterns` to the person's shell exclusions. Codex keeps two
  * representations, the `exclude`/`include_only` lists and the `filters` table, and a higher layer
  * that writes one drops the other below it (codex-cli 0.160, which reports unset fields as null). */
@@ -155,20 +140,6 @@ function extendShellExclusions(policy: Record<string, unknown>, patterns: readon
     ...Object.entries(table).filter(([pattern]) => !ours.has(pattern.toLowerCase())),
     ...patterns.map(pattern => [pattern, "exclude"]),
   ]) };
-}
-
-function patchWritePaths(changes: unknown): string[] | undefined {
-  if (!Array.isArray(changes) || !changes.length) return undefined;
-  const paths: string[] = [];
-  const entries: unknown[] = changes;
-  for (const change of entries) {
-    if (!change || typeof change !== "object" || !("path" in change) || typeof change.path !== "string" || !isAbsolute(change.path) || !("kind" in change)) return undefined;
-    const kind = change.kind;
-    if (!kind || typeof kind !== "object" || !("type" in kind) || (kind.type !== "add" && kind.type !== "update")) return undefined;
-    if ("movePath" in kind && kind.movePath != null) return undefined;
-    paths.push(change.path);
-  }
-  return paths;
 }
 
 /** Codex persists these on its native thread, so they are explicit on start, resume and every turn.

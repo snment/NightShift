@@ -64,6 +64,8 @@ import * as checkpoints from "./checkpoints.ts";
 import { commandReceipt } from "./commands.ts"; import { moveSavedGrants } from "./mcp-grant-spec.ts";
 import { buildTurnDigest, coverageForDriver, digestPromptLine, renderDigest, toolEvidence } from "./digest.ts";
 import { subagentRefusalRow } from "./subagent-tools.ts";
+import { CODEX_SEARCH_GATEWAY_REQUIRED } from "./drivers/codex-tool-surface.ts";
+import { ComputerWaitParked, DirectTurnSetupCancelled, createDirectTurnSetup, type DirectTurnDispatchClaim } from "./host/direct-turn-setup.ts";
 import { appendDecision, bindDecisionRetention, decisionRetentionDays, flushDecisionLog, pruneDecisions, withDecisionActor, type DecisionActor, type DecisionVia } from "./decision-log.ts";
 import { folderToFollow, inMyFolderCwd, validateBotCwd } from "./bot-cwd.ts";
 import { ATTACHMENTS_DIR, attachmentExists, deleteAttachment, keptAttachmentNames, offerAttachmentClear, saveAudio, saveImage } from "./attachments.ts";
@@ -1849,28 +1851,7 @@ function hooksIntegration(botId: string, threadId: string, generation: string): 
   return { url: `http://127.0.0.1:${PORT}`, token };
 }
 
-type DirectTurnDispatchClaim = {
-  id: string;
-  botId: string;
-  threadId: string;
-  phase: "setup" | "dispatching";
-};
-class DirectTurnSetupCancelled extends Error {}
-class ComputerWaitParked extends Error {
-  readonly resource: string;
-  readonly generation: string;
-  constructor(message: string, resource: string, generation: string) {
-    super(message);
-    this.resource = resource;
-    this.generation = generation;
-  }
-}
-function clearFailedAutoPin(botId: string, threadId: string, place: Surface): boolean {
-  const pinned = store.taskByThread(botId, threadId);
-  if (pinned?.surface !== place || pinned.surfaceSource !== "auto") return false;
-  store.patchTask(botId, threadId, { surface: undefined, surfaceSource: undefined });
-  return true;
-}
+const { clearFailedAutoPin } = createDirectTurnSetup({ store: () => store });
 
 async function asPlaceFailure(
   error: unknown, place: Surface, source: PlaceSource, bot: { id: string; name: string }, backend: "box" | "vps" = "box",
@@ -12069,7 +12050,7 @@ ROUTES.push(createBotMessageRoutes({
   goals: oneOnOneGoals, inboxReply: teamMessages.replyIn, typedCardAnswer: askCards.typed, ...(CLOUD_TEAM ? { teamAiOwnerName: () => teamAiOwner(teamOwners.people?.list() ?? [], teamHost.personName)?.name ?? "" } : {}),
   relayedReaction: (threadId, messageId, person, emoji) => void store.setReaction(threadId, messageId, relayedPersonKey(person),
     { emoji, name: person.name ?? person.email, at: Date.now() }),
-})); const nightShift = createNightShift({ dataDir: DATA_DIR, store, cwdOf: (botId) => store.bot(botId)?.cwd ?? undefined, audit: (row) => appendAdminAction(DATA_DIR, row), decide: (row) => appendDecision(DATA_DIR, row), send: (botId, threadId, text) => acceptDirectSend({ botId, threadId, text, trigger: { kind: "bot" }, personPresent: false }), openThread: (botId, title) => store.createTask(botId, title, false)?.threadId ?? null, hasThread: (botId, threadId) => Boolean(store.taskByThread(botId, threadId)) }); const reviewLoop = nightShift.loop; nightShiftRoutineTurn = nightShift.routineTurn; nightShiftResearchGrant = nightShift.researchGrant; nightShiftTurnEnded = nightShift.turnEnded; nightShiftTurnFailed = nightShift.turnFailed; setTimeout(() => { try { nightShift.loop.recoverAfterRestart((botId, threadId) => { const bot = store.bot(botId); return Boolean(bot && threadBusy(botId, threadId ?? bot.threadId)); }); } catch (error) { console.warn(`[review-loop] restart recovery failed: ${error instanceof Error ? error.message : String(error)}`); } }, 60_000).unref(); ROUTES.push(createWorkTaskRoutes({ loop: reviewLoop, memory: nightShift.memory, wiki: nightShift.wiki, botExists: (id) => Boolean(store.bot(id)), person: (auth) => (auth.kind === "session" ? auth.session.email ?? auth.session.label : "loopback"), approvalRefusal: nightShiftApprovalRefusal })); bookReviewLoopTurn = (row) => { bookTaskTurnUsage(reviewLoop, store, row); };
+})); const nightShift = createNightShift({ dataDir: DATA_DIR, store, researchUnavailable: (botId) => { const bot = store.bot(botId); return bot && registry.get(bot.modelSelection.instanceId)?.driverKind === "codex" ? CODEX_SEARCH_GATEWAY_REQUIRED : null; }, cwdOf: (botId) => store.bot(botId)?.cwd ?? undefined, audit: (row) => appendAdminAction(DATA_DIR, row), decide: (row) => appendDecision(DATA_DIR, row), send: (botId, threadId, text) => acceptDirectSend({ botId, threadId, text, trigger: { kind: "bot" }, personPresent: false }), openThread: (botId, title) => store.createTask(botId, title, false)?.threadId ?? null, hasThread: (botId, threadId) => Boolean(store.taskByThread(botId, threadId)) }); const reviewLoop = nightShift.loop; nightShiftRoutineTurn = nightShift.routineTurn; nightShiftResearchGrant = nightShift.researchGrant; nightShiftTurnEnded = nightShift.turnEnded; nightShiftTurnFailed = nightShift.turnFailed; setTimeout(() => { try { nightShift.loop.recoverAfterRestart((botId, threadId) => { const bot = store.bot(botId); return Boolean(bot && threadBusy(botId, threadId ?? bot.threadId)); }); } catch (error) { console.warn(`[review-loop] restart recovery failed: ${error instanceof Error ? error.message : String(error)}`); } }, 60_000).unref(); ROUTES.push(createWorkTaskRoutes({ loop: reviewLoop, memory: nightShift.memory, wiki: nightShift.wiki, botExists: (id) => Boolean(store.bot(id)), person: (auth) => (auth.kind === "session" ? auth.session.email ?? auth.session.label : "loopback"), approvalRefusal: nightShiftApprovalRefusal })); bookReviewLoopTurn = (row) => { bookTaskTurnUsage(reviewLoop, store, row); };
 const liveRoots = (threadId: string, botId: string | undefined) => { const bot = botId ? store.bot(botId) : store.botByThread(threadId); return bot ? messageFileRootsForThread(bot.id, threadId).filter((root) => root !== ATTACHMENTS_DIR) : null; }; const chatApps = createChatApps({ store, dataDir: DATA_DIR, liveRows: liveAppRows, liveRoots, paused: () => workspaceMaintenance.active || moveFreeze.frozen() });
 const chatAppsMcp = createChatAppsMcp({ store, apps: chatApps, dataDir: DATA_DIR, keys: mcpKeys, storedServers: () => cfg.mcpServers ?? {}, mountedServers: (bot) => teamConnections.engineMcp(bot), personMcp: teamConnections.personMcp, probeAs: (server) => mcpServersHost.probeAs(server), oauth: mcpOAuth });
 ROUTES.push(createChatAppRoutes({ store, apps: chatApps, threadRefusal: cloudThreadRefusal, mcpRpc: chatAppsMcp.rpc, threadVisible: (auth, threadId) => (auth.kind !== "session" || sessions.isLive(auth.session.id)) && visibleTo(viewerFor(auth)).thread(threadId) }));

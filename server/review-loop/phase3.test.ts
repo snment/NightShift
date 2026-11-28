@@ -85,6 +85,59 @@ beforeEach(() => {
   repo = makeRepo();
 });
 
+describe("research without a permission-gated search provider", () => {
+  function unavailableHarness(why: () => string | null) {
+    const { store } = fakeStore();
+    const sent: string[] = [];
+    const deps = { dataDir: join(root, "gateway-data"), store, git: localGit, cwdOf: () => repo,
+      audit: () => undefined, decide: () => undefined, send: async (botId: string) => { sent.push(botId); }, researchUnavailable: why };
+    return { deps, sent, ns: createNightShift(deps) };
+  }
+
+  it("blocks a new research task and tells Keeper without starting the Researcher", () => {
+    const h = unavailableHarness(() => "Search gateway is not configured");
+    const task = h.ns.loop.createForRoutine(routineRun());
+    expect(task).toMatchObject({ status: "Blocked", blocked_reason: "Search gateway is not configured" });
+    expect(h.ns.loop.get(task.id).status).toBe("Blocked");
+    expect(h.sent).not.toContain("id-Researcher");
+    expect(h.sent).toContain("id-Keeper");
+  });
+
+  it("blocks a restored research task instead of redispatching it without search", () => {
+    const h = unavailableHarness(() => null);
+    const task = h.ns.loop.createForRoutine(routineRun());
+    const restored = createNightShift({ ...h.deps, researchUnavailable: () => "Search gateway is not configured" });
+    h.sent.length = 0;
+    const recovered = restored.loop.recoverAfterRestart(() => false);
+    expect(recovered).toMatchObject([{ outcome: "interrupted", task: { status: "Blocked" } }]);
+    expect(restored.loop.get(task.id).blocked_reason).toBe("Search gateway is not configured");
+    expect(h.sent).not.toContain("id-Researcher");
+  });
+
+    it("returns the blocked state when research is reassigned without search", () => {
+      let reason: string | null = null;
+      const h = unavailableHarness(() => reason);
+      const task = h.ns.loop.createForRoutine(routineRun());
+      h.sent.length = 0;
+      reason = "Search gateway is not configured";
+      const reassigned = h.ns.loop.transition(task.id, { event: "reassign", bot_id: "id-Researcher", role: "researcher" }, { kind: "person", id: "fixture" });
+      expect(reassigned).toMatchObject({ status: "Blocked", blocked_reason: reason });
+      expect(h.sent).not.toContain("id-Researcher");
+    });
+
+  it("does not start a packet-repair turn after the search provider becomes unavailable", () => {
+    let reason: string | null = null;
+    const h = unavailableHarness(() => reason);
+    const task = h.ns.loop.createForRoutine(routineRun());
+    writeFileSync(join(task.worktree_path!, researchPacketPath(task.slug, "2026-11-28")), "invalid packet");
+    h.sent.length = 0;
+    reason = "Search gateway is not configured";
+    h.ns.turnEnded("id-Researcher", "t-Researcher", "finished");
+    expect(h.ns.loop.get(task.id).status).toBe("Blocked");
+    expect(h.sent).not.toContain("id-Researcher");
+  });
+});
+
 afterEach(() => {
   try { git(repo, "worktree", "prune"); } catch { /* best effort */ }
   removeTempDir(root);
