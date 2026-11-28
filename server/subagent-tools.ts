@@ -49,3 +49,12 @@ export function subagentRefusalRow(input: { threadId: string; botId: string; bot
     rule: input.tool,
   };
 }
+
+/** Security invariant: at Ask every page open goes through the permission prompt tool. Claude Code (2.1.325) fetches
+ * from its own list of preapproved documentation hosts (nodejs.org, docs.python.org, code.claude.com, …) without calling
+ * it, so those opens raised no card and wrote no decision row; an `ask` rule overrides that list. */
+export const CLAUDE_ASK_AT_ASK = ["WebFetch"] as const;
+
+export function claudeAskRules(mode: ApprovalMode | undefined): string[] {
+  return mode === "ask" ? [...CLAUDE_ASK_AT_ASK] : [];
+}
