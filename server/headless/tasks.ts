@@ -24,6 +24,7 @@ function detail(task: Rec): string[] {
     ...(task.blocked_reason ? [`  blocked: ${task.blocked_reason}`] : []),
     ...(task.review_notes ? [`  review notes: ${task.review_notes}`] : []),
     ...(usage.length ? [`  tokens: ${usage.join("; ")}`] : []),
+    ...(task.search_usage ? [`  search: ${task.search_usage.calls} ${task.search_usage.backend} calls; estimated $${Number(task.search_usage.estimatedUsd).toFixed(4)}`] : []),
     ...(task.approvals ?? []).map((a: Rec) => `  ${a.action} approval ${a.request_id}: ${a.decision} (sha256 ${a.diff_sha256})`),
   ];
 }

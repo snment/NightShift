@@ -4,6 +4,7 @@ import type { ServerTextParams } from "../shared/server-text.ts";
 // included), and fire-and-forget: an audit log must never take down the decision it audits.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readdirSync, readFileSync } from "node:fs";
+import { open } from "node:fs/promises";
 import { appendFile, mkdir, readdir, stat, unlink } from "node:fs/promises";
 import { basename, join } from "node:path";
 
@@ -143,6 +144,22 @@ export function appendDecision(dataDir: string, row: Omit<DecisionRow, "at">): v
 
 export async function flushDecisionLog(dataDir: string): Promise<void> {
   await writeQueues.get(dataDir);
+}
+
+/** Security boundary: gateway traffic requires a persisted, fsynced decision. Failure propagates to the caller. */
+export async function appendDecisionDurable(dataDir: string, row: Omit<DecisionRow, "at">): Promise<void> {
+  const at = new Date();
+  const record = redactSecrets({ ...row, at: at.toISOString() });
+  const queued = (writeQueues.get(dataDir) ?? Promise.resolve()).then(async () => {
+    await mkdir(join(dataDir, DIR), { recursive: true, mode: 0o700 });
+    const file = await open(decisionFileFor(dataDir, at), "a", 0o600);
+    try { await file.writeFile(JSON.stringify(record) + "\n"); await file.sync(); }
+    finally { await file.close(); }
+  });
+  const settled = queued.catch(() => {});
+  writeQueues.set(dataDir, settled);
+  try { await queued; }
+  finally { if (writeQueues.get(dataDir) === settled) writeQueues.delete(dataDir); }
 }
 
 /** Deletes month and legacy files the window no longer covers; never throws. */

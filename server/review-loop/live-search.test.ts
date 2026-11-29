@@ -49,7 +49,7 @@ describe("one live-search entry point for any engine", () => {
     const store: LoopStore = { bots, bot: (id) => bots.find((one) => one.id === id), group: () => undefined, appendMessage: (_t, m) => ({ ...m, id: "m", at: 0 }) as never };
     const ns = createNightShift({ dataDir: join(root, "data"), store, cwdOf: () => root, audit: () => undefined, decide: () => undefined, send: async () => undefined });
     for (const tool of ["WebSearch", "web_search", "WebFetch", "web_fetch", "web_open"]) {
-      expect(ns.researchGrant("id-Researcher", "t-Researcher", { tool }), tool).not.toBeNull();
+      expect(ns.researchGrant("id-Researcher", "t-Researcher", { tool }), tool).toBeNull();
       expect(ns.researchGrant("id-Researcher", "t-elsewhere", { tool }), tool).toBeNull();
       for (const other of ["Builder", "Reviewer", "Keeper", "NightShift"]) expect(ns.researchGrant(`id-${other}`, `t-${other}`, { tool }), `${other} ${tool}`).toBeNull();
     }

@@ -36,6 +36,7 @@ export interface TaskAuditEvent {
 
 export interface ReviewLoopDeps {
   store: WorkTaskStore;
+  packetProvenance?(taskId: string, sources: readonly import("./research-packet.ts").PacketSource[]): string[];
   git: TaskGit;
   /** The bot that plays each role now, by id. */
   roles(): Partial<Record<ReviewRole, string>>;
@@ -350,7 +351,8 @@ ${this.promptFor(role, next)}`);
     const text = this.deps.git.readFile(task.project, task.branch, task.worktree_path, path) ?? this.readWorkspace(task, path);
     if (text === null) throw new LoopError(400, `research packet ${path} was not found`);
     const check = validateResearchPacket(text);
-    if (!check.ok) throw new LoopError(400, `${PACKET_REJECTED}: ${check.problems.join("; ")}`);
+    check.problems.push(...(this.deps.packetProvenance?.(task.id, check.sources) ?? []));
+    if (check.problems.length) throw new LoopError(400, `${PACKET_REJECTED}: ${check.problems.join("; ")}`);
     this.refuseTeamMemory(task, actor);
     if (task.tags.includes(ROUTINE_TAG)) return this.finishRoutineResearch(task, path, text, actor);
     const next = this.update(task, (t) => {
@@ -516,6 +518,13 @@ ${this.promptFor(role, next)}`);
   /** The task whose own Researcher conversation this is, whatever its status. */
   taskOfThread(threadId: string): WorkTask | undefined {
     return this.deps.store.list().find((one) => one.research_thread_id === threadId);
+  }
+
+  noteSearchUsage(id: string, backend: string, calls: number, estimatedUsd: number): void {
+    this.update(this.get(id), (task) => {
+      const prior = task.search_usage ?? { backend, calls: 0, estimatedUsd: 0 };
+      task.search_usage = { backend, calls: prior.calls + calls, estimatedUsd: prior.estimatedUsd + estimatedUsd };
+    }, null);
   }
 
   setResearchThread(id: string, threadId: string): WorkTask {
@@ -733,7 +742,7 @@ ${this.promptFor(role, next)}`);
     if (role === "researcher") {
       const packet = researchPacketPath(task.slug, date);
       const where = task.worktree_path ?? task.project;
-      return `${head}\nYou are the Researcher. Research first: search the live web (web_search) before you answer, then open each page you rely on (web_open) and read it; a search snippet is not a source. Write the packet with the Write tool to ${join(where, packet)} (the task's worktree, never the base checkout) with these sections: Short answer, What changed, Sources, Uncertain / UNVERIFIED, What the Developer should use, What the Developer should NOT use.\nSources: one numbered line per source, opened pages ranked first by authority (the vendor's own docs and release notes) and freshness (newest publish date), with "accessed ${date}", for example:\n${SOURCE_LINE_EXAMPLE}\nA page you could not open stays in the list marked NOT OPENED with why, and you say so plainly. Every claim in the other sections cites an opened source by number in its own bullet or paragraph, like [1] (a number on a heading does not cover the bullets under it); a claim with no opened source is marked UNVERIFIED. Do not edit code. Search again yourself; do not copy an earlier packet.\nYour live-search tools (web_search and web_open: WebSearch and WebFetch on Claude Code) and Write into ${join(where, "docs", "research")} run with nobody there, and any other tool (a shell, a read, a write anywhere else) waits for a person who may be away. Never use a subagent (the Agent or Task tool): run every search and open every page yourself in this conversation; a subagent is refused.\nWhen the packet is written, end your turn: NightShift checks it and finishes the task.`;
+      return `${head}\nYou are the Researcher. Research first: search the live web (web_search) before you answer, then open each page you rely on (web_open) and read it; a search snippet is not a source. Write the packet with the Write tool to ${join(where, packet)} (the task's worktree, never the base checkout) with these sections: Short answer, What changed, Sources, Uncertain / UNVERIFIED, What the Developer should use, What the Developer should NOT use.\nSources: one numbered line per source, opened pages ranked first by authority (the vendor's own docs and release notes) and freshness (newest publish date), with "accessed ${date}", for example:\n${SOURCE_LINE_EXAMPLE}\nA page you could not open stays in the list marked NOT OPENED with why, and you say so plainly. Every claim in the other sections cites an opened source by number in its own bullet or paragraph, like [1] (a number on a heading does not cover the bullets under it); a claim with no opened source is marked UNVERIFIED. Do not edit code. Search again yourself; do not copy an earlier packet.\nYour live-search tools (web_search and web_open through the NightShift agents integration; native search stays disabled) and Write into ${join(where, "docs", "research")} run with nobody there, and any other tool (a shell, a read, a write anywhere else) waits for a person who may be away. Never use a subagent (the Agent or Task tool): run every search and open every page yourself in this conversation; a subagent is refused.\nWhen the packet is written, end your turn: NightShift checks it and finishes the task.`;
     }
     if (role === "builder") {
       const notes = task.review_round > 0 && task.review_notes ? `\nReview round ${task.review_round} asked for these changes; fix only these:\n${task.review_notes}\n` : "";

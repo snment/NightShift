@@ -53,6 +53,7 @@ export interface NightShiftLoopDeps {
   /** Whether this conversation of the bot's still exists. */
   hasThread?(botId: string, threadId: string): boolean;
   git?: TaskGit;
+  packetProvenance?(taskId: string, sources: readonly import("./research-packet.ts").PacketSource[]): string[];
   /** Why the Researcher cannot search under the current permission policy, or null when it can. */
   researchUnavailable?(botId: string): string | null;
 }
@@ -236,7 +237,8 @@ export function createNightShift(deps: NightShiftLoopDeps & { cwdOf(botId: strin
       if (!researcher || researcher.id !== botId || !workChat(botId, threadId)) return null;
       const held = workTask(botId, threadId);
       const task = held?.status === "Working" && routingTag(held) === "research" ? held : undefined;
-      return researchGrant(ask, deps.store.bot(botId)?.alwaysAllow ?? [], task?.worktree_path ?? null);
+      if (!task) return null;
+      return researchGrant(ask, deps.store.bot(botId)?.alwaysAllow ?? [], task.worktree_path);
     },
     routineTurn: (run, prompt) => {
       const wikiSpec = parseRoutineWiki(prompt);
@@ -318,6 +320,7 @@ export function createNightShiftLoop(deps: NightShiftLoopDeps): ReviewLoop {
   const loop: ReviewLoop = new ReviewLoop({
     store,
     git: deps.git ?? localGit,
+    packetProvenance: deps.packetProvenance,
     worktreeRoot: join(deps.dataDir, "worktrees"),
     roles: () => {
       const roles: Partial<Record<ReviewRole, string>> = {};

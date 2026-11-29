@@ -1,8 +1,8 @@
 NightShift is a small persistent team working on the NightShift fork of OpenMausBot.
 
 Bots and engines:
-- Researcher: Claude Sonnet 5.5 with live search (`web_search` to search, `web_open` to open and read the page), read-only for code. Grok 4.7 is a one-line swap back in `nightshift/team.yaml` once the user has Grok.
-- Builder: Claude Opus 5.5. Reviewer: GPT-6.1 Sol (Codex). Keeper: Claude Sonnet 5.5.
+- All five roles use Codex GPT-6.1 Sol at Ask.
+- Researcher alone uses NightShift gateway `web_search` and `web_open` during its active research task. It is read-only for code. Native hosted search remains disabled for every bot. Backend errors block research and go to Keeper.
 
 Rules for every bot:
 - Approval level is Ask. Sending on your behalf is Ask every time.

@@ -1,69 +1,123 @@
 # Controlled research search
 
-## Current state
+NightShift supplies `web_search` and `web_open` through its existing agents
+MCP integration, on Codex and other engines. Codex native hosted search stays
+disabled in bot processes. There is no native-search or paid-backend fallback.
 
-Codex hosted search bypasses local tool permission hooks. NightShift disables
-it in bot processes with `web_search="disabled"`. This also removes its hosted
-page-reading path. The standalone Codex installation is unchanged.
+## Authorization and records
 
-The gateway is not implemented or configured. Codex research tasks become
-Blocked before the Researcher receives a turn, including after a restart or
-when a packet needs repair. Keeper receives the reason. This prevents a
-missing search tool from becoming an apparently researched packet.
+The agents proxy calls `/api/internal/nightshift/search`. The existing opaque
+turn capability supplies bot and conversation identity. The server requires
+an active agents capability, a Working research task in that conversation,
+the Researcher role, and that tool's exact Researcher allowance. Extra caller
+fields and suffix MCP names are refused. Other bots receive no gateway grant.
+No permission card is auto-answered for this endpoint.
 
-## Gateway contract
+Every request gets a server ID. Before backend or page traffic, the gateway
+appends and fsyncs its allow/deny decision in the monthly decision log. Failed
+persistence fails closed. Phase records in `<data>/search-gateway.ndjson` are
+also fsynced under that ID. Phases are started, backend-started, success,
+failed, or denied. Several records describe one request. There is no automatic
+retry; a new invocation gets a new ID and decision.
 
-The gateway needs a configured search backend and a page reader. It must
-provide search results with titles, URLs and snippets, and return fetched
-page text with the final URL and access time. Search snippets alone do not
-count as opened pages.
+The result log records bot, thread, task, backend, status and successful open
+URL/access time. It holds no query, page text, API key or upstream error body.
+Search attempts and estimates are saved as task `search_usage` alongside
+`token_usage`, before sending the request. Failed upstream attempts count.
+SearXNG costs $0 per call. Brave's estimate is $0.005 per call, without assuming
+free credits. Keeper token turns retain their existing ledger-only treatment.
 
-NightShift must authorize each request before calling either backend:
+Search results contain title, URL, snippet, backend publication date when
+provided, an updated-date field, server access time, and the existing
+authority/freshness rank with its reason. Snippets are never opened proof.
+`web_open` returns bounded text, final URL, server access time and request ID.
+The existing numbered packet citation format remains. Every source marked
+opened additionally requires a successful gateway open for the same task,
+final URL and access date. This proof survives restart.
 
-1. Bind the caller to its bot, conversation, turn and active research task
-   using the server's existing bot capability. A caller cannot supply another
-   bot's identity or obtain another task's grants.
-2. Check the existing `web_search` or `web_open` allowance. Only the Researcher
-   in its active work conversation receives unattended approval.
-3. Append the authorization decision before network access. Refused calls
-   contact no backend. A missing or failing decision-log write must fail the
-   gateway call closed.
-4. Give each request an ID that connects its permission decision, backend
-   result and the packet's source record. Record failures as failures.
+Missing keys, unreachable services, HTTP errors including 429, malformed or
+empty results, empty page content and partial SearXNG upstream failures block
+the task and tell Keeper. Partial failures name the pinned engine and classify
+rate limit, timeout or engine error. They cannot become silent empty successes.
 
-The tools must be served by NightShift's own authenticated integration. An
-unrelated MCP server with the same tool names must not receive these grants.
-Do not add suffix matching to the existing tool-name allow-list.
+## Default service on Windows
 
-The page reader must accept only HTTP(S), reject credentials in URLs, and
-deny loopback, link-local, metadata and private-network addresses. Recheck
-DNS and every redirect target. Bound redirects, response bytes, processing
-time and extracted text. Keep backend credentials outside model-visible
-arguments, outputs and logs.
+The user-approved default is a separate, unmodified SearXNG container.
+`nightshift/search/compose.yaml` pins the official image digest retrieved from
+Docker Hub on 2026-11-29, publishes only `127.0.0.1:8888`, and mounts settings
+read-only. SearXNG remains a separate AGPL-3.0 service; its code is not embedded
+or modified.
 
-The Researcher must not gain a general shell, an unrestricted fetch proxy or
-broader file access to work around the gateway. Packet writes retain their
-existing `docs/research/` checks. Native hosted search stays disabled after
-the gateway is available.
+The settings keep only **brave, duckduckgo and bing**, explicitly enable all
+three, and enable JSON output. Every query sends the same engine set.
+SearXNG requires a random service secret, held only in the launching shell:
 
-## Required proof
+```powershell
+$env:SEARXNG_SECRET = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+docker compose -f nightshift/search/compose.yaml up -d
+```
 
-- Permission checks precede search and page-fetch traffic. Denied, stale,
-  foreign-task and unauthorized requests produce no network call.
-- Every allowed request has a corresponding decision and result record.
-  Retry behavior preserves those request IDs without duplicating decisions.
-- All packet sources marked opened refer to successful gateway fetch records
-  for that task. A model-written `opened` label is not sufficient evidence.
-- At least three scheduled runs use fresh conversations and finish without
-  an agent answering a card, sending a message as the user or signing in as
-  the owner. Verify URL/access-date citations and per-run usage.
-- Missing backend configuration blocks research before a model turn. Backend
-  failures remain visible and do not trigger an unlogged fallback.
+The server defaults to `NIGHTSHIFT_SEARCH_BACKEND=searxng` and
+`NIGHTSHIFT_SEARXNG_URL=http://127.0.0.1:8888`. Another local port can be set in
+the server environment and compose mapping. The backend URL must be a loopback
+HTTP origin without credentials, a path or query.
 
-## Configuration decision
+Docker Desktop's Linux engine must already work. This step does not install
+or enable privileged prerequisites. Container startup, the digest and the
+settings still require verification with a working Docker engine.
 
-Choose an existing search API or authenticated MCP search service before
-implementing its adapter. Confirm its endpoint, response schema, quotas and
-credential storage. The current Codex subscription is not a credential for
-a separate HTTP search API. No new paid service or credential is selected
-by this design.
+## Explicit Brave fallback
+
+Select Brave only in the server environment:
+
+```text
+NIGHTSHIFT_SEARCH_BACKEND=brave
+BRAVE_SEARCH_API_KEY=<provided through the server process environment>
+```
+
+Keep keys out of team.yaml, packets, memory, logs and chat. A missing key blocks
+before a model turn. Setting a key alone does not select Brave. No account is
+created and no spending occurs unless Brave is selected with an existing key.
+Switching needs no code change. The adapter uses Brave Web Search. Page opens
+use the same bounded reader. LLM Context and optional tier-2 readers are not
+implemented in this step.
+
+## Public page reader
+
+The reader accepts public HTTP(S) on standard ports, without URL credentials.
+It rejects private, loopback, link-local, metadata, multicast, reserved,
+mapped IPv6 and local names. Every target is resolved; mixed public/private
+DNS answers are refused. The validated IP is pinned into the connection lookup
+while TLS certificates and the original Host/SNI remain checked. Every redirect
+repeats URL and DNS validation; at most three redirects are followed. No
+cookies, login headers or backend keys go to pages. There is no access-control
+bypass.
+
+A shared 15-second signal covers DNS, redirects and body reads. The response
+cap is 1,000,000 bytes and the extracted-text cap is 20,000 characters. Only
+plain text and HTML with identity encoding are accepted. Empty/JS-only content
+fails visibly. No shell or general fetch permission is added.
+
+## Verification
+
+Focused tests cover decision persistence before traffic, denied roles, stale
+and forged calls, active-task grants, persisted provenance, backend schemas,
+partial errors, explicit backend selection, and reader network protections:
+
+```text
+pnpm exec vitest run server/review-loop/search-gateway.test.ts
+```
+
+Three unattended live Codex research runs require an available SearXNG
+container. Synthetic tests are not live trials. Service-trust `team apply
+--check` requires an owner token and stays untested if absent; do not read,
+mint or pair one for verification. Use isolated fixtures per
+`docs/verification/README.md`, never the user's data.
+
+Official references verified on 2026-11-29:
+
+- [SearXNG search API](https://docs.searxng.org/dev/search_api.html)
+- [SearXNG engine settings](https://docs.searxng.org/admin/settings/settings_engines.html)
+- [SearXNG container installation](https://docs.searxng.org/admin/installation-docker.html)
+- [Official image metadata](https://hub.docker.com/v2/repositories/searxng/searxng/tags/latest)
+- [Brave Web Search API](https://api-dashboard.search.brave.com/app/documentation/web-search/get-started)

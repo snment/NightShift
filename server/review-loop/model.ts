@@ -89,6 +89,8 @@ export interface WorkTask {
   diff_override: boolean;
   blocked_reason: string | null;
   token_usage: Partial<Record<UsageRole, RoleUsage>>;
+  /** Search attempts, including failed upstream calls; estimate at the selected backend list rate. */
+  search_usage?: { backend: string; calls: number; estimatedUsd: number };
   approvals: DiffApproval[];
   /** The routine run that started this task; absent on tasks a person or bot made. */
   routine_run_id?: string | null;

@@ -1,6 +1,6 @@
 # Codex browser routing
 
-Codex bot processes use NightShift's selected browser/desktop bridge. Process-local overrides disable the bundled desktop-only browser/computer plugins and, with `features.plugins=false`, the plugins the signed-in ChatGPT account installed. Hosted web search is also disabled because it bypasses local permission hooks. These overrides do not change the standalone Codex installation or the user's configuration. Research tasks remain blocked until a permission-gated search gateway is configured.
+Codex bot processes use NightShift's selected browser/desktop bridge. Process-local overrides disable the bundled desktop-only browser/computer plugins and, with `features.plugins=false`, the plugins the signed-in ChatGPT account installed. Hosted web search is also disabled because it bypasses local permission hooks. These overrides do not change the standalone Codex installation or the user's configuration. Research uses the authenticated NightShift gateway; backend failures block the task and tell Keeper.
 
 ## Regression checks
 
@@ -28,6 +28,6 @@ node --experimental-strip-types scripts/verify-codex-browser-acceptance.ts
 
 The browser check gives goal-only prompts to open Google Calendar and read the public project page. It independently observes the active browser URL and saves screenshots. Calendar's public landing page or sign-in page proves navigation only, not authenticated calendar access. It approves only the fixture's navigation/observation tools; shell, login and unrelated requests remain blocked. Report-writing failures still run fixture cleanup.
 
-The earlier `verify-codex-search-acceptance.ts` checks native search, which is now disabled in bot processes. It is not an acceptance check for the current research policy. The replacement gateway must meet [the controlled-search requirements](../nightshift-search-gateway.md).
+The earlier `verify-codex-search-acceptance.ts` checks native search, which is now disabled in bot processes. It is not an acceptance check for the current research policy. The gateway implements [the controlled-search requirements](../nightshift-search-gateway.md).
 
 Inspect `acceptance.json` including failures and final responses. Website redirects, network errors and model variability remain possible; do not replace a failed run's evidence with a later success.

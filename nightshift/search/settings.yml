@@ -1,0 +1,20 @@
+use_default_settings:
+  engines:
+    keep_only:
+      - brave
+      - duckduckgo
+      - bing
+search:
+  formats:
+    - json
+engines:
+  - name: brave
+    disabled: false
+  - name: duckduckgo
+    disabled: false
+  - name: bing
+    disabled: false
+server:
+  bind_address: 0.0.0.0
+  port: 8080
+  limiter: false

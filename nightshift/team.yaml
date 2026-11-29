@@ -23,18 +23,17 @@ bots:
     cwd: C:\Users\SNMENT\workspace\NightShift
     title: Live-web researcher
     description: Searches the web first, opens the official page, cites URL and date, and writes a research packet.
-    # Codex research waits for NightShift's permission-gated search gateway.
+    # Search uses NightShift's authenticated gateway; native hosted search stays disabled.
     model: codex/gpt-6.1-sol
     # Swap back to grok / grok-4.7 when the user gets Grok — one-line change, no code change.
     # model: grok/grok-4.7
     approval: ask
-    # No computer and no managed browser: web_search and web_open are the engine's own tools. On computer local every
-    # turn fails on a server running without the desktop app, so no routine could run while nobody is there.
+    # The gateway fetches public pages server-side without a computer or browser.
     computer: off
     browser: false
     # The only calls of any bot here answered without a card: live search (web_search), opening a page (web_open), and
     # writing files under docs/research/ of the research task's own worktree. Everything else the Researcher does asks.
-    # web_search and web_open name no engine: on Claude Code they are WebSearch and WebFetch.
+    # These exact gateway names work through the agents integration on every engine.
     allowWithoutCard: [web_search, web_open, docs/research/]
     soul: { file: souls/researcher.md }
 

@@ -212,7 +212,7 @@ describe("the Researcher's allow-list", () => {
   it("is the Researcher's alone, only in its own chat, and writes only into the worktree of the task it works on", () => {
     const { store } = fakeStore({ Researcher: ALL_KEYS, Keeper: ALL_KEYS, Builder: ALL_KEYS });
     const ns = createNightShift({ dataDir: join(root, "data"), store, git: localGit, cwdOf: () => repo, audit: () => undefined, decide: () => undefined, send: async () => undefined });
-    expect(ns.researchGrant("id-Researcher", "t-Researcher", { tool: "WebSearch" })).toBe("web-search");
+    expect(ns.researchGrant("id-Researcher", "t-Researcher", { tool: "WebSearch" })).toBeNull();
     expect(ns.researchGrant("id-Keeper", "t-Keeper", { tool: "WebSearch" })).toBeNull();
     expect(ns.researchGrant("id-Builder", "t-Builder", { tool: "WebFetch" })).toBeNull();
     expect(ns.researchGrant("id-Researcher", "t-other-chat", { tool: "WebFetch" })).toBeNull();
@@ -585,7 +585,7 @@ describe("a fresh Researcher conversation for each routine research task", () =>
     expect(h.ns.researchGrant("id-Keeper", chat, { tool: "WebSearch" })).toBeNull();
     finish(h.ns, chat);
     expect(h.ns.researchGrant("id-Researcher", chat, { tool: "WebSearch" })).toBeNull();
-    expect(h.ns.researchGrant("id-Researcher", "t-Researcher", { tool: "WebSearch" })).toBe("web-search");
+    expect(h.ns.researchGrant("id-Researcher", "t-Researcher", { tool: "WebSearch" })).toBeNull();
   });
 
   it("finishes the task as the Researcher only when the turn in its conversation ends, and hands Keeper the report in Keeper's chat", () => {
