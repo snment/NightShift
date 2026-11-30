@@ -2,6 +2,22 @@
 
 ## Current repository handoff
 
+### Work session: 2026-11-30, Codex reconnect verified
+
+Owner: Developer, this agent. The user reported logging out and back in to
+the isolated acceptance profile. A fresh production-driver smoke completed
+with the exact reply NIGHTSHIFT_ISOLATED_OK, zero tool requests, and no runtime
+errors. Authentication remained present after driver recreation. Evidence:
+[reconnect report](docs/verification/evidence/codex-gateway-live/2026-11-30-reconnect.json).
+
+The signed-out interval was not observed, so sign-out persistence remains
+unverified. Real token refresh also remains unverified; reconnect is not proof
+of refresh. Phase 3 remains 9/15 Done. No live app data was used.
+Next action: full-suite failure triage; the Codex-home task remains Blocked
+on the outstanding authentication checks. This evidence is local, not pushed
+or deployed.
+
+
 ### Work session: 2026-11-30, real Codex gateway acceptance passed
 
 User-operated sign-in was confirmed in the separate acceptance home. A real

@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-30T23:25:23.203Z",
+  "scope": "Real Codex driver smoke in designated acceptance home",
+  "realSignInVerified": true,
+  "realRefreshVerified": false,
+  "turnCompleted": true,
+  "stopReason": null,
+  "errors": [],
+  "reply": "NIGHTSHIFT_ISOLATED_OK",
+  "toolsRequested": 0,
+  "authenticatedAfterDriverRestart": true,
+  "userReportedLogoutAndLogin": true,
+  "signedOutStateObserved": false,
+  "signOutPersistenceVerified": false,
+  "sourceCommit": "f225cf68f"
+}

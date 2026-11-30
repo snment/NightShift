@@ -85,3 +85,12 @@ Keeper transition. No user messages or owner approvals are needed during trials.
 Afterward, remove only the named verification compose project using the gateway
 recipe. Keep the designated acceptance home until user-operated sign-out and
 reconnection checks are complete. Do not delete signed-in data as fixture cleanup.
+
+## Reconnect check
+
+On 2026-11-30 the user reported logout followed by login in the same isolated
+acceptance home. A new production-driver turn returned NIGHTSHIFT_ISOLATED_OK,
+with zero tool requests and no runtime errors. Authentication remained present
+after driver recreation. See the [reconnect evidence](evidence/codex-gateway-live/2026-11-30-reconnect.json).
+The intermediate signed-out state was not observed. This verifies post-login
+use and driver recreation, not sign-out persistence or real token refresh.
