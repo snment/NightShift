@@ -2,6 +2,26 @@
 
 ## Current repository handoff
 
+### Work session: 2026-11-30, acceptance sign-in prepared
+
+Source: `7cb89afa8` on `verify/codex-home-qualification`. A fresh acceptance
+data directory was prepared outside the repository and the live app data:
+`C:\Users\SNMENT\AppData\Local\NightShiftAcceptance\codex-04a7ac11b63a457c80c48ed174a8fb1f`.
+Its native `codex` instance uses `nativeHome: "app-owned"` and `fullAuto: false`.
+No credentials or settings were imported from the personal Codex home.
+
+An interactive PowerShell window was opened for the user's own `codex login`,
+with both Codex home variables pinned to this acceptance instance and inherited
+OpenAI API/route credentials removed. Sign-in output is visible to the user,
+not captured in repository evidence. Sign-in success has not been verified.
+Non-secret local setup metadata is in `.omb-scratch/codex-acceptance-session.json`;
+the launcher is `.omb-scratch/start-codex-acceptance-login.ps1`.
+
+Next action: the user completes browser sign-in and reports completion. Then
+check login status using this same owned home, qualify real-account behavior,
+and run the three fresh gateway research trials. Do not read auth-file contents,
+copy credentials, use the personal home, or mark live acceptance Done yet.
+
 ### Work session: 2026-11-30, Codex offline qualification
 
 Owner: Developer, this agent, with an independent read-only code review.
