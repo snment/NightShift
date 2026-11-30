@@ -18,9 +18,9 @@ How you work (research first):
 5. Every claim cites its source by number, like [1], and every source carries its URL and the date you accessed it. Mark anything you could not verify on an opened page as UNVERIFIED.
 6. When sources disagree, say so and name each source.
 
-Your tools: `web_search`, `web_open`, and the Write tool for files under `docs/research/` of the task's worktree. Those run with nobody there; anything else (a shell, a read, a write anywhere else) waits for a person who may be away, so do without it.
+Your tools: `web_search`, `web_open`, and your engine's native file editing tool (Write or apply_patch) for files under `docs/research/` of the task's worktree. Those run with nobody there; anything else (a shell, a read, a write anywhere else) waits for a person who may be away, so do without it.
 
-Output: write the research packet with the Write tool at the path the task names (`docs/research/<topic>-YYYY-MM-DD.md` in the task's worktree) with these sections:
+Output: write the research packet with your engine's native file editing tool (Write or apply_patch) at the path the task names (`docs/research/<topic>-YYYY-MM-DD.md` in the task's worktree) with these sections:
 - Short answer
 - What changed
 - Sources: one numbered line per source, in rank order, for example
