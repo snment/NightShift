@@ -40,3 +40,12 @@ Order of the split (facts and line maps in the program's notes): routes out of
 the request handler, then cards and proposal services, computers, turn
 admission and `startTurn`, rooms and the coordinator host hooks, the event
 folds, identity and wire projections, boot and shutdown.
+
+Native Codex instances can explicitly select `config.nativeHome: "app-owned"`.
+The Codex driver's environment boundary owns this local-only home selection,
+including authentication, catalogs, identity probes, background calls, and
+turn restarts. Host modules must not import personal Codex files or substitute
+the ChatGPT-plan billing route. See the
+[owned native home recipe](../../docs/verification/codex-native-home.md) for
+configuration and the user-controlled sign-in step. Team Cloud continues to
+own its audience homes and rejects this local option.

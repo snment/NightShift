@@ -1,4 +1,6 @@
-import { decodeRoutedCodexConfig, managedCodexArgs, endpointCodexArgs, type CodexEndpointConfig } from "./codex-endpoint-config.ts";
+import { decodeConfig, type CodexConfig } from "./codex-config.ts";
+export type { CodexConfig } from "./codex-config.ts";
+import { managedCodexArgs, endpointCodexArgs } from "./codex-endpoint-config.ts";
 export { managedCodexArgs, endpointCodexArgs } from "./codex-endpoint-config.ts";
 import { codexActionFailure } from "./codex-action-notice.ts";
 import { codexToolSurfaceArgs } from "./codex-tool-surface.ts";
@@ -56,6 +58,7 @@ import type { ApprovalMode } from "../../shared/approval-mode.ts";
 import { CodexDeviceAuthController } from "./codex-device-auth.ts"; import { messageItem } from "../harness/text-items.ts";
 import { codexAccountEmail, codexHome } from "./codex-identity.ts";
 import { keepChatsOutOfCodexHistory, linkSharedCodexHome } from "./codex-shared-home.ts";
+import { ownedNativeCodexEnv } from "./codex-owned-home.ts";
 import { containsControlCharacter, mcpAppApprovalForm, mcpAppApprovalText, mcpElicitationDeclined, plainRecord } from "./codex-app-approval.ts";
 import { archivedNativeCodexThread, CODEX_MISSING_CREDENTIALS, codexProviderMismatch, CODEX_SIGN_IN_EXPIRED, codexLimitFacts, codexNotSignedIn, CodexRpcError, codexSignInExpired, codexPlanModelRefused, codexSignInRefused, codexUserError, codexUserFailure, missingNativeCodexThread, type CodexRoute } from "./codex-errors.ts";
 import { codexLoginCheck, readCodexLogin, storedCodexLogin } from "./codex-login.ts";
@@ -75,28 +78,6 @@ import { CALL_TOOL, DESCRIBE_TOOL, SEARCH_TOOL, directoryCallTarget } from "../m
 export { decodeCodexSelection, readCodexModelCatalog, STATIC_CODEX_MODELS } from "./codex-catalog.ts";
 
 const DRIVER_KIND = "codex";
-
-export interface CodexConfig {
-  cli: string;
-  fullAuto: boolean;
-  authMode?: "chatgpt-plan";
-  managed?: CodexEndpointConfig;
-  endpoint?: CodexEndpointConfig;
-}
-
-function decodeConfig(raw: unknown): CodexConfig {
-  const o = (raw ?? {}) as Record<string, unknown>;
-  if (o.authMode !== undefined && o.authMode !== "chatgpt-plan") throw new Error("Unknown Codex sign-in mode.");
-  if (o.authMode && o.managed) throw new Error("ChatGPT plan and Company billing cannot be combined.");
-  if (o.endpoint && (o.authMode || o.managed)) throw new Error("Direct API, ChatGPT plan and Company billing cannot be combined.");
-  return {
-    cli: typeof o.cli === "string" ? o.cli : "codex",
-    fullAuto: o.fullAuto === true,
-    ...(o.authMode === "chatgpt-plan" ? { authMode: "chatgpt-plan" as const } : {}),
-    ...(o.endpoint ? { endpoint: decodeRoutedCodexConfig(o.endpoint as object, "Direct API") } : {}),
-    ...(o.managed && typeof o.managed === "object" ? { managed: decodeRoutedCodexConfig(o.managed) } : {}),
-  };
-}
 
 const PRIVATE_ENV_FAMILIES = ["OMB_GATE_CONFIG_", "OMB_REMOTE_MCP_CONFIG_"];
 const PROXY_LITERAL_ENV = ["NODE_USE_ENV_PROXY", "NO_PROXY", "no_proxy"];
@@ -312,6 +293,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
 
   async create(input: DriverCreateInput<CodexConfig>): Promise<ProviderInstance> {
     const { instanceId, config } = input;
+    const modelCacheId = config.nativeHome === "app-owned" ? `codex-native-${createHash("sha256").update(instanceId).digest("hex")}` : instanceId;
     const routed = config.endpoint ?? config.managed;
     const routedProvider = config.endpoint ? "openmaus_endpoint" : "openmaus_company";
     const plan = config.authMode === "chatgpt-plan";
@@ -337,6 +319,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         env.CODEX_HOME = input.environment.CODEX_HOME;
       }
       if (plan) env.CODEX_HOME = join(planDirectory, "codex");
+      if (config.nativeHome === "app-owned") ownedNativeCodexEnv(env, instanceId);
       return env;
     };
     const catalogEnv = childEnv();
@@ -349,6 +332,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
     let models = plan ? { default: "", options: [] } : routed ? { default: routed.models[0], options: routed.models.map(id => ({ id, label: id, ...(config.endpoint ? { custom: true } : {}) })) } : STATIC_CODEX_MODELS;
     const refreshModels = async (preserveExisting = false) => {
       if (routed) return;
+      if (config.nativeHome === "app-owned") ownedNativeCodexEnv(catalogEnv, instanceId);
       if (planAuth) {
         const generation = planGeneration;
         const kept = preserveExisting && models.options.length > 0 ? models : null;
@@ -367,7 +351,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           if (resolved.options.length) models = resolved; else unconfirmedModelCatalog(models);
         } catch { unconfirmedModelCatalog(models); }
       }
-      try { writeStartupModelCache(instanceId, models); } catch {}
+      try { writeStartupModelCache(modelCacheId, models); } catch {}
     };
     // Only ChatGPT's refusal of a model for this account hides it from the account's list; other errors never do.
     const hidePlanRefusedModel = (model: string | undefined, raw: string, route: CodexRoute) => {
@@ -383,7 +367,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       await refreshModels();
     } else {
       startupModelRefresh = (await openStartupModelCatalog({
-        instanceId,
+        instanceId: modelCacheId,
         use: (catalog) => { models = catalog; },
         current: () => models,
         refresh: async () => {
