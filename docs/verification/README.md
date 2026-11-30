@@ -346,6 +346,9 @@ desktop routing, cancellation, and computer authority cleanup.
 The [NightShift gateway acceptance recipe](nightshift-gateway.md) records
 isolated fake-engine smoke checks, a real SearXNG/public-page probe with
 synthetic callers, and the separate gate for unattended Codex research trials.
+The [real Codex gateway record](codex-gateway-live.md) records three passing
+fresh-conversation trials, packet provenance, service-trust setup, and the
+remaining real-account qualification limits.
 
 The [Gemini speech fixture](gemini-speech.md) checks write-only credentials,
 voice selection and WAV synthesis against an offline provider in an isolated

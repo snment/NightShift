@@ -41,6 +41,22 @@ filesystem replacement after a check.
 
 ## Complete sign-in yourself
 
+On native Windows, configure a supported Windows sandbox in this owned home's
+`config.toml` before running acceptance turns. The isolated acceptance profile
+on this machine used:
+
+```toml
+[windows]
+sandbox = "unelevated"
+```
+
+The installed CLI `0.172.0` returned a read-only session for a workspace-write
+request until that setting was supplied; the driver correctly refused to send
+the prompt. With it, the session resolved to workspace-write with network
+disabled and Ask approvals. This setting was applied only to acceptance data.
+See the [existing sandbox verification recipe](codex-instructions.md#sandbox-consistency)
+and [Windows sandbox documentation](https://learn.chatgpt.com/docs/windows/windows-sandbox).
+
 Restart NightShift with the reviewed code and the intended data directory.
 Open Settings, then the native Codex provider's **Connect ChatGPT** control.
 Complete the displayed sign-in yourself. The existing native controller runs

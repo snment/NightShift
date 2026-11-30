@@ -1,0 +1,636 @@
+{
+  "startedAt": "2026-11-30T22:56:43.155Z",
+  "url": "http://127.0.0.1:21873",
+  "pid": 36720,
+  "project": "C:\\Users\\SNMENT\\AppData\\Local\\NightShiftAcceptance\\codex-04a7ac11b63a457c80c48ed174a8fb1f\\research-fixture-1796079402562",
+  "logPath": "C:\\Users\\SNMENT\\AppData\\Local\\NightShiftAcceptance\\codex-04a7ac11b63a457c80c48ed174a8fb1f\\gateway-acceptance-1796079402562.log",
+  "model": "gpt-6.1-sol",
+  "serviceTrust": true,
+  "ownerSignIns": 0,
+  "operatorUserMessages": 0,
+  "ownerCardsAnswered": 0,
+  "cases": [
+    {
+      "taskId": "wt-24948666-4ca3-4354-92a3-aa7c38b3e403",
+      "startedAt": "2026-11-30T22:56:53.378Z",
+      "status": "Done",
+      "blockedReason": null,
+      "threadId": "8e5a591e-030e-4cd1-ad7c-ee492c9c7714",
+      "worktree": "C:\\Users\\SNMENT\\AppData\\Local\\NightShiftAcceptance\\codex-04a7ac11b63a457c80c48ed174a8fb1f\\worktrees\\gateway-acceptance-1796079402562-case-1",
+      "packetPath": "docs/research/gateway-acceptance-1796079402562-case-1-2026-11-30.md",
+      "tokenUsage": {
+        "researcher": {
+          "inputTokens": 129417,
+          "outputTokens": 814,
+          "cachedInputTokens": 105856,
+          "turns": 1,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        }
+      },
+      "searchUsage": {
+        "backend": "searxng",
+        "calls": 1,
+        "estimatedUsd": 0
+      },
+      "receipts": [
+        {
+          "requestId": "81b7c88d-e45b-4880-a41a-4a9d70893950",
+          "taskId": "wt-24948666-4ca3-4354-92a3-aa7c38b3e403",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "8e5a591e-030e-4cd1-ad7c-ee492c9c7714",
+          "tool": "web_search",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "started"
+        },
+        {
+          "requestId": "81b7c88d-e45b-4880-a41a-4a9d70893950",
+          "taskId": "wt-24948666-4ca3-4354-92a3-aa7c38b3e403",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "8e5a591e-030e-4cd1-ad7c-ee492c9c7714",
+          "tool": "web_search",
+          "backend": "searxng",
+          "backendCalls": 1,
+          "estimatedUsd": 0,
+          "status": "backend-started"
+        },
+        {
+          "requestId": "81b7c88d-e45b-4880-a41a-4a9d70893950",
+          "taskId": "wt-24948666-4ca3-4354-92a3-aa7c38b3e403",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "8e5a591e-030e-4cd1-ad7c-ee492c9c7714",
+          "tool": "web_search",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "success",
+          "accessed": "2026-11-30T22:57:06.957Z",
+          "ranking": [
+            {
+              "url": "https://nodejs.org/en/about/previous-releases",
+              "place": 1,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/id/about/previous-releases",
+              "place": 2,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/download/current?view=Schedule",
+              "place": 3,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/uk/about/previous-releases",
+              "place": 4,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "http:///go/v1/Af0ggbmGmtwxaw3_PAEbks8Mzbkt-snLxoDUeNkOgFJ-m070RsK6n3JeWBYcTR9RQn0ggAGTRseX9OgB0OQIlM8JxNUfpdyo7UqIOGMt-3Civn7ogemYenxxxwxdPD2gmgkbgj2W8XFTP8JhwJ0AYr5Ubs3Oi0dAsOyp4h7f6WqzXlhXtrfBYrhp_uulhg3uJfedZILyiplm8wKq-p-QBA",
+              "place": 5,
+              "reason": "other site (go); 24 days old; not opened (snippet only)",
+              "published": "2026-11-06",
+              "updated": null
+            },
+            {
+              "url": "https://dictionary.cambridge.org/dictionary/english/previous",
+              "place": 6,
+              "reason": "other site (dictionary.cambridge.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://www.merriam-webster.com/dictionary/previous",
+              "place": 7,
+              "reason": "other site (merriam-webster.com); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://www.timeanddate.com/weather/canada/cambridge/historic",
+              "place": 8,
+              "reason": "other site (timeanddate.com); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://dictionary.cambridge.org/us/dictionary/english/previous",
+              "place": 9,
+              "reason": "other site (dictionary.cambridge.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "http:///go/v1/Af0ggbmGmtwxaw3_PAEbks8Mzbkt-snLxoDUeNkOgmQiSnsxC2fCtwqHqK_tcj2AIHaNtRWYpoe0IhQcItZbcnbzBUuE5zLh34-OxwX4t_1ydazjLC6W6xLwFnRwBk1RSPfVPr0kDb4DAR3vgmzns-bQDr-Tb3wvVYgDCbjuAqTZpwaq6iNwt2ngtTEFIaeHeWCNm1gWzwg",
+              "place": 10,
+              "reason": "other site (go); over a year old; not opened (snippet only)",
+              "published": "2022-09-08",
+              "updated": null
+            }
+          ]
+        },
+        {
+          "requestId": "eeef5d1b-ccb8-4df5-a38e-4c051bacd0a7",
+          "taskId": "wt-24948666-4ca3-4354-92a3-aa7c38b3e403",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "8e5a591e-030e-4cd1-ad7c-ee492c9c7714",
+          "tool": "web_open",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "started"
+        },
+        {
+          "requestId": "eeef5d1b-ccb8-4df5-a38e-4c051bacd0a7",
+          "taskId": "wt-24948666-4ca3-4354-92a3-aa7c38b3e403",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "8e5a591e-030e-4cd1-ad7c-ee492c9c7714",
+          "tool": "web_open",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "success",
+          "url": "https://nodejs.org/en/about/previous-releases",
+          "accessed": "2026-11-30T22:57:09.598Z"
+        }
+      ],
+      "requests": 2,
+      "matchedDecisions": 2,
+      "successfulSearches": 1,
+      "successfulOpens": 1,
+      "completedAt": "2026-11-30T22:57:31.571Z",
+      "verified": true,
+      "packetValidated": true,
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://nodejs.org/en/about/previous-releases",
+          "accessed": "2026-11-30",
+          "opened": true,
+          "published": "unknown",
+          "updated": null,
+          "rank": "official Node.js lifecycle and release-status page; publication date unavailable, live content read on the access date"
+        }
+      ],
+      "permissionCards": 0,
+      "packetSha256": "7fc82839424344a165a22287cc259f2979a856d80f934396217674ed827da75c",
+      "userRoleHandoffRows": 1,
+      "usageAttribution": {
+        "kind": "bot"
+      },
+      "ledgerEstimateUsd": 0.0658476
+    },
+    {
+      "taskId": "wt-ed2ce882-39ed-43b7-abee-599d20412416",
+      "startedAt": "2026-11-30T22:57:31.938Z",
+      "status": "Done",
+      "blockedReason": null,
+      "threadId": "143e9d84-15b8-409e-983d-f223ba8cdbdc",
+      "worktree": "C:\\Users\\SNMENT\\AppData\\Local\\NightShiftAcceptance\\codex-04a7ac11b63a457c80c48ed174a8fb1f\\worktrees\\gateway-acceptance-1796079402562-case-2",
+      "packetPath": "docs/research/gateway-acceptance-1796079402562-case-2-2026-11-30.md",
+      "tokenUsage": {
+        "researcher": {
+          "inputTokens": 129269,
+          "outputTokens": 776,
+          "cachedInputTokens": 87040,
+          "turns": 1,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        }
+      },
+      "searchUsage": {
+        "backend": "searxng",
+        "calls": 1,
+        "estimatedUsd": 0
+      },
+      "receipts": [
+        {
+          "requestId": "f73b83c2-124e-43ba-a304-63b9fdd9cb80",
+          "taskId": "wt-ed2ce882-39ed-43b7-abee-599d20412416",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "143e9d84-15b8-409e-983d-f223ba8cdbdc",
+          "tool": "web_search",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "started"
+        },
+        {
+          "requestId": "f73b83c2-124e-43ba-a304-63b9fdd9cb80",
+          "taskId": "wt-ed2ce882-39ed-43b7-abee-599d20412416",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "143e9d84-15b8-409e-983d-f223ba8cdbdc",
+          "tool": "web_search",
+          "backend": "searxng",
+          "backendCalls": 1,
+          "estimatedUsd": 0,
+          "status": "backend-started"
+        },
+        {
+          "requestId": "f73b83c2-124e-43ba-a304-63b9fdd9cb80",
+          "taskId": "wt-ed2ce882-39ed-43b7-abee-599d20412416",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "143e9d84-15b8-409e-983d-f223ba8cdbdc",
+          "tool": "web_search",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "success",
+          "accessed": "2026-11-30T22:57:46.051Z",
+          "ranking": [
+            {
+              "url": "https://nodejs.org/en/about/previous-releases",
+              "place": 1,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/id/about/previous-releases",
+              "place": 2,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/download/current?view=Schedule",
+              "place": 3,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/uk/about/previous-releases",
+              "place": 4,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/blog/release?view=Schedule",
+              "place": 5,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule",
+              "place": 6,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/about/eol",
+              "place": 7,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/ja/about/previous-releases",
+              "place": 8,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/blog/announcements/adjusted-release-schedule-covid",
+              "place": 9,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "http:///go/v1/AckOUxA34NIjaw3_PAHcG6eO7trcR6FcUGvMool8gA9KR0pG7Xc0_gOA_AgGySGJQRVvu42qntzbhrCM147VY9svxtFtP4WOrPopYSS55Mi7Qlaw4HCawWcl5Ehrjc6Hsc2_joKLpsH7k98bKKqBhpbob2j7HWu69fJ6DhQYk13HaF4ZRv6BH2tdWyQIPxlewSely-oYqC-MYNUd8mSPDQ",
+              "place": 10,
+              "reason": "other site (go); 24 days old; not opened (snippet only)",
+              "published": "2026-11-06",
+              "updated": null
+            }
+          ]
+        },
+        {
+          "requestId": "0b565e65-f571-4d3e-a5c4-f04e7b1ddf64",
+          "taskId": "wt-ed2ce882-39ed-43b7-abee-599d20412416",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "143e9d84-15b8-409e-983d-f223ba8cdbdc",
+          "tool": "web_open",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "started"
+        },
+        {
+          "requestId": "0b565e65-f571-4d3e-a5c4-f04e7b1ddf64",
+          "taskId": "wt-ed2ce882-39ed-43b7-abee-599d20412416",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "143e9d84-15b8-409e-983d-f223ba8cdbdc",
+          "tool": "web_open",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "success",
+          "url": "https://nodejs.org/en/about/previous-releases",
+          "accessed": "2026-11-30T22:57:48.234Z"
+        }
+      ],
+      "requests": 2,
+      "matchedDecisions": 2,
+      "successfulSearches": 1,
+      "successfulOpens": 1,
+      "completedAt": "2026-11-30T22:58:06.077Z",
+      "verified": true,
+      "packetValidated": true,
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://nodejs.org/en/about/previous-releases",
+          "accessed": "2026-11-30",
+          "opened": true,
+          "published": "unknown",
+          "updated": null,
+          "rank": "official Node.js release policy and release-status table; publication date unavailable, read live for this task"
+        }
+      ],
+      "permissionCards": 0,
+      "packetSha256": "bd27bdb292ff3eaf5b5146c11a8cad30ff4bdb80e7bc554fe686b8fc8bb46a45",
+      "userRoleHandoffRows": 1,
+      "usageAttribution": {
+        "kind": "bot"
+      },
+      "ledgerEstimateUsd": 0.100922
+    },
+    {
+      "taskId": "wt-ace91dee-fb80-44a3-b7b8-5e7469ec68f7",
+      "startedAt": "2026-11-30T22:58:06.464Z",
+      "status": "Done",
+      "blockedReason": null,
+      "threadId": "524b7008-f0b8-412d-b77f-38c645f2b75f",
+      "worktree": "C:\\Users\\SNMENT\\AppData\\Local\\NightShiftAcceptance\\codex-04a7ac11b63a457c80c48ed174a8fb1f\\worktrees\\gateway-acceptance-1796079402562-case-3",
+      "packetPath": "docs/research/gateway-acceptance-1796079402562-case-3-2026-11-30.md",
+      "tokenUsage": {
+        "researcher": {
+          "inputTokens": 133069,
+          "outputTokens": 790,
+          "cachedInputTokens": 114176,
+          "turns": 1,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        }
+      },
+      "searchUsage": {
+        "backend": "searxng",
+        "calls": 1,
+        "estimatedUsd": 0
+      },
+      "receipts": [
+        {
+          "requestId": "6f4e830b-6e0d-46c6-ab3d-e6ada5ef58ff",
+          "taskId": "wt-ace91dee-fb80-44a3-b7b8-5e7469ec68f7",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "524b7008-f0b8-412d-b77f-38c645f2b75f",
+          "tool": "web_search",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "started"
+        },
+        {
+          "requestId": "6f4e830b-6e0d-46c6-ab3d-e6ada5ef58ff",
+          "taskId": "wt-ace91dee-fb80-44a3-b7b8-5e7469ec68f7",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "524b7008-f0b8-412d-b77f-38c645f2b75f",
+          "tool": "web_search",
+          "backend": "searxng",
+          "backendCalls": 1,
+          "estimatedUsd": 0,
+          "status": "backend-started"
+        },
+        {
+          "requestId": "6f4e830b-6e0d-46c6-ab3d-e6ada5ef58ff",
+          "taskId": "wt-ace91dee-fb80-44a3-b7b8-5e7469ec68f7",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "524b7008-f0b8-412d-b77f-38c645f2b75f",
+          "tool": "web_search",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "success",
+          "accessed": "2026-11-30T22:58:15.338Z",
+          "ranking": [
+            {
+              "url": "https://nodejs.org/en/about/previous-releases",
+              "place": 1,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/id/about/previous-releases",
+              "place": 2,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/download/current?view=Schedule",
+              "place": 3,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/uk/about/previous-releases",
+              "place": 4,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/blog/release?view=Schedule",
+              "place": 5,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule",
+              "place": 6,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/about/eol",
+              "place": 7,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/ja/about/previous-releases",
+              "place": 8,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "https://nodejs.org/en/blog/announcements/adjusted-release-schedule-covid",
+              "place": 9,
+              "reason": "official (nodejs.org); publish date unknown; not opened (snippet only)",
+              "published": "unknown",
+              "updated": null
+            },
+            {
+              "url": "http:///go/v1/ARa145GYyE_Vaw3_eAF1BL8Xh_NQ0U8TtuOWD71wgB50XwT6q67aCV2hmCcV5mjDxZx_4RbShyW6tQHzQtfouM4Z4RkGXJ_V21xjOylDj-4KHt08Oz6tDs6rRRJampE_BPz37QJba8YzUoGkXD_JcvdjyQYaGFsYXNItWskyrQXEKQG_MQsSoyaGRIxor9aeN8lM1urP_l5J7x_sYQXpBg",
+              "place": 10,
+              "reason": "other site (go); 24 days old; not opened (snippet only)",
+              "published": "2026-11-06",
+              "updated": null
+            }
+          ]
+        },
+        {
+          "requestId": "d561d4c4-23fd-4fd7-a4e6-402e988f38f1",
+          "taskId": "wt-ace91dee-fb80-44a3-b7b8-5e7469ec68f7",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "524b7008-f0b8-412d-b77f-38c645f2b75f",
+          "tool": "web_open",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "started"
+        },
+        {
+          "requestId": "d561d4c4-23fd-4fd7-a4e6-402e988f38f1",
+          "taskId": "wt-ace91dee-fb80-44a3-b7b8-5e7469ec68f7",
+          "botId": "25dcbb01-4e73-4d35-98ac-60b3b1b68d53",
+          "threadId": "524b7008-f0b8-412d-b77f-38c645f2b75f",
+          "tool": "web_open",
+          "backend": "searxng",
+          "backendCalls": 0,
+          "estimatedUsd": 0,
+          "status": "success",
+          "url": "https://nodejs.org/en/about/previous-releases",
+          "accessed": "2026-11-30T22:58:17.602Z"
+        }
+      ],
+      "requests": 2,
+      "matchedDecisions": 2,
+      "successfulSearches": 1,
+      "successfulOpens": 1,
+      "completedAt": "2026-11-30T22:58:36.625Z",
+      "verified": true,
+      "packetValidated": true,
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://nodejs.org/en/about/previous-releases",
+          "accessed": "2026-11-30",
+          "opened": true,
+          "published": "unknown",
+          "updated": null,
+          "rank": "official Node.js release policy and status table; publication date unavailable, with release-table updates through November 25, 2026."
+        }
+      ],
+      "permissionCards": 0,
+      "packetSha256": "fdb877b7d5cabd94d5178756459a6a720ad213393231c9941e3c24a2de87be17",
+      "userRoleHandoffRows": 1,
+      "usageAttribution": {
+        "kind": "bot"
+      },
+      "ledgerEstimateUsd": 0.0571036
+    }
+  ],
+  "verified": true,
+  "serverStopped": true,
+  "finishedAt": "2026-11-30T22:58:36.668Z",
+  "acceptanceNotes": [
+    "No operator send-message API was called. The production loop stores one internal handoff with role:user per research thread; all three usage rows attribute the turns to trigger.kind=bot.",
+    "The third Keeper report was not awaited before this run stopped its server; its delivery is not part of this Researcher gateway gate. The verifier now waits for reports to settle before stopping.",
+    "Real token refresh and sign-out persistence remain unqualified."
+  ],
+  "permissionDecisions": [
+    {
+      "tool": "web_search",
+      "decision": "auto-approved",
+      "source": "research-allowlist",
+      "requestId": "81b7c88d-e45b-4880-a41a-4a9d70893950"
+    },
+    {
+      "tool": "web_open",
+      "decision": "auto-approved",
+      "source": "research-allowlist",
+      "requestId": "eeef5d1b-ccb8-4df5-a38e-4c051bacd0a7"
+    },
+    {
+      "tool": "edit",
+      "decision": "auto-approved",
+      "source": "research-allowlist",
+      "requestId": "00f9615d-3dd8-417a-9326-491ffadd41cb"
+    },
+    {
+      "tool": "web_search",
+      "decision": "auto-approved",
+      "source": "research-allowlist",
+      "requestId": "f73b83c2-124e-43ba-a304-63b9fdd9cb80"
+    },
+    {
+      "tool": "nightshift_memory_approval",
+      "decision": "card-shown",
+      "source": "question",
+      "requestId": "memory-approval-87a06872-9d8f-43fe-bfc0-c3844927b77c"
+    },
+    {
+      "tool": "web_open",
+      "decision": "auto-approved",
+      "source": "research-allowlist",
+      "requestId": "0b565e65-f571-4d3e-a5c4-f04e7b1ddf64"
+    },
+    {
+      "tool": "edit",
+      "decision": "auto-approved",
+      "source": "research-allowlist",
+      "requestId": "75ae68a2-6ca6-4ff5-9aab-a2afcb933e91"
+    },
+    {
+      "tool": "web_search",
+      "decision": "auto-approved",
+      "source": "research-allowlist",
+      "requestId": "6f4e830b-6e0d-46c6-ab3d-e6ada5ef58ff"
+    },
+    {
+      "tool": "web_open",
+      "decision": "auto-approved",
+      "source": "research-allowlist",
+      "requestId": "d561d4c4-23fd-4fd7-a4e6-402e988f38f1"
+    },
+    {
+      "tool": "nightshift_memory_approval",
+      "decision": "card-shown",
+      "source": "question",
+      "requestId": "memory-approval-642cf834-d48c-4383-9c75-0ba899227828"
+    },
+    {
+      "tool": "edit",
+      "decision": "auto-approved",
+      "source": "research-allowlist",
+      "requestId": "8e2c4c69-b602-4bb8-b031-14e19aba0194"
+    }
+  ]
+}

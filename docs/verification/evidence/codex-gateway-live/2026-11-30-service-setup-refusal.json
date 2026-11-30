@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-11-30T22:54:45.616Z",
+  "url": "http://127.0.0.1:20819",
+  "pid": 8068,
+  "project": "C:\\Users\\SNMENT\\AppData\\Local\\NightShiftAcceptance\\codex-04a7ac11b63a457c80c48ed174a8fb1f\\research-fixture-1796079284724",
+  "logPath": "C:\\Users\\SNMENT\\AppData\\Local\\NightShiftAcceptance\\codex-04a7ac11b63a457c80c48ed174a8fb1f\\gateway-acceptance-1796079284724.log",
+  "model": "gpt-6.1-sol",
+  "serviceTrust": true,
+  "ownerSignIns": 0,
+  "operatorUserMessages": 0,
+  "ownerCardsAnswered": 0,
+  "cases": [],
+  "verified": false,
+  "error": "not allowed: This is a shared server, so a program on it without a paired session token may only check its health. Set OPENMAUSBOT_TOKEN to a paired session (openmausbot connect), as described in docs/mcp-server.md.",
+  "serverStopped": true,
+  "finishedAt": "2026-11-30T22:54:56.743Z"
+}

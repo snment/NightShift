@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-11-30T22:49:22.963Z",
+  "scope": "Real Codex driver smoke in designated acceptance home",
+  "realSignInVerified": true,
+  "realRefreshVerified": false,
+  "turnCompleted": false,
+  "stopReason": "rpc_error",
+  "errors": [
+    "Codex did not apply the requested sandbox mode; cannot safely start the turn."
+  ],
+  "reply": "",
+  "toolsRequested": 0,
+  "error": "Expected values to be strictly equal:\n\nfalse !== true\n"
+}

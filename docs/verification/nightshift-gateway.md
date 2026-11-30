@@ -82,8 +82,13 @@ The summaries are repository evidence; the temporary fixture home is disposable.
 
 ## Remaining acceptance work
 
-Three unattended Codex research runs are not performed. At the gateway check's
-source revision there was no qualified, signed-in isolated Codex home. Subsequent
+Update: the three real Codex gateway trials passed on 2026-11-30. See
+[real Codex gateway evidence](codex-gateway-live.md). The initial blockers below
+describe the earlier backend-only check; real refresh/sign-out qualification and
+full-suite triage still remain.
+
+At the earlier backend-only checkpoint, three unattended Codex research runs
+had not been performed and there was no qualified, signed-in isolated home. Subsequent
 [offline qualification](codex-home-qualification.md) reviewed local commits
 `59dd48386` and `16e0e209a` on `verify/codex-home-qualification`, fixed a
 custom-provider regression, and passed the owned-home checks. User-operated

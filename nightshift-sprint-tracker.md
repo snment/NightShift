@@ -2,6 +2,34 @@
 
 ## Current repository handoff
 
+### Work session: 2026-11-30, real Codex gateway acceptance passed
+
+User-operated sign-in was confirmed in the separate acceptance home. A real
+`gpt-6.1-sol` turn passed through the production driver, and authentication
+remained present after driver recreation. The fresh Windows profile needed
+`windows.sandbox = "unelevated"`; before that configuration, the driver correctly
+refused a read-only resolved session instead of sending the prompt. Only the
+acceptance profile changed; Ask approvals and disabled native search were retained.
+
+Three unattended Researcher tasks reached Done in three distinct conversations
+and throwaway worktrees on a service-trust fixture. All six gateway requests
+matched durable decisions and successful results. Packet validation and persisted
+same-task URL/access-date provenance passed for all three. No owner sign-in,
+operator send-message API call, or owner-card answer occurred during the trials.
+The application stores one internal handoff as a user-role transcript row per
+case; all three usage rows attribute execution to `trigger.kind: bot`.
+
+Evidence: [`docs/verification/codex-gateway-live.md`](docs/verification/codex-gateway-live.md).
+The initial sandbox/setup refusals were retained. The third Keeper report was
+not awaited; the gate established here is Researcher gateway acceptance, not
+delivery of all Keeper reports or weekly scheduling. The fixture server stopped
+and its SearXNG container was removed. Signed-in acceptance data was retained.
+
+Next actions: user-operated sign-out/reconnect and real-refresh qualification
+remain open for the Codex-home task. Full-suite failure triage can proceed
+independently before approval of the accumulated local changes. No push or
+production deployment occurred. The multiplayer release design issues remain open.
+
 ### Work session: 2026-11-30, acceptance sign-in prepared
 
 Source: `7cb89afa8` on `verify/codex-home-qualification`. A fresh acceptance
@@ -141,15 +169,15 @@ What this changes:
 | --- | --- | --- |
 | Phase 1 — Review Loop | Completed | 2 / 2 done |
 | Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
-| Phase 3 — Live Search & Wiki | Active | 8 / 15 done, 3 blocked |
+| Phase 3 — Live Search & Wiki | Active | 9 / 15 done, 2 blocked |
 | Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Not started — finish line | 0 / 26 done (REL-01–REL-26) — breakdown in its own section below |
 | Backlog pool (no sprint) | Pool | 21 tasks |
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
 
-Phase 3 breakdown: 2 in To Do, 1 Deferred, 0 in In Progress, 1 in In Review, 3 Blocked, 8 Done.
+Phase 3 breakdown: 2 in To Do, 1 Deferred, 0 in In Progress, 1 in In Review, 2 Blocked, 9 Done.
 
-The active sprint's next actions, in order, are: gateway acceptance verification, failure triage, then review of the remaining local commits. Do not restart Step 5 from `8e8461461` — that would repeat work already committed as `72eb6a83b`. The Production Release is the finish line the user set on 2026-11-30; it does not displace Phase 3 verification as the immediate next work, and it does not start without the user's instruction.
+Gateway acceptance trials have passed. The active sprint now needs real-account sign-out/refresh qualification, full-suite failure triage, and review of the accumulated local changes. Do not restart Step 5 from `8e8461461` — that would repeat work already committed as `72eb6a83b`. The Production Release is the finish line the user set on 2026-11-30; it does not displace Phase 3 verification as the immediate next work, and it does not start without the user's instruction.
 
 Evidence status (2026-11-30 correction): the 192 full-suite failures and the trial costs quoted in this tracker are worker-reported figures carried over from earlier reports. They have no linked, dated evidence in this tracker and must not be treated as verified facts until that evidence is attached.
 
@@ -261,12 +289,10 @@ No tasks in progress.
 | Task | Priority | Assignee | Label |
 | --- | --- | --- | --- |
 | Verify live WebSearch/WebFetch logging in fresh trials | High | Researcher | Phase 3 · Step 4 |
-| Step 5: verify the gateway and complete acceptance trials | Critical | Developer | Phase 3 · Step 5 |
 | Qualify the app-owned Codex home: real sign-in and refresh | High | You + Developer | Phase 3 · Codex |
 
 - **Verify live WebSearch/WebFetch logging in fresh trials** — All three live Claude trials failed with HTTP 403 (subscription refusal) before any tool ran, so live logging counts are unverified. On the Codex path this is covered by the gateway trial instead.
 
-- **Step 5: verify the gateway and complete acceptance trials** ? Backend and synthetic checks passed on 2026-11-30: 136 focused tests, an isolated fake-engine smoke turn, and a real SearXNG/page-open probe with 3 of 3 request decisions/results. Evidence: [gateway acceptance](docs/verification/nightshift-gateway.md). The three unattended Codex research trials are blocked on isolated Codex qualification and user-operated sign-in. The implementation already exists at `72eb6a83b`; do not rebuild it. Native search remains disabled.
 
 - **Qualify the app-owned Codex home: real sign-in and refresh**. Offline qualification and review completed on `verify/codex-home-qualification`; a custom-provider regression was fixed. See [qualification evidence](docs/verification/codex-home-qualification.md). Blocked on user-operated sign-in to separate acceptance data, followed by real-account restart/sign-out/refresh checks. No real sign-in or token renewal is claimed.
 
@@ -274,12 +300,13 @@ No tasks in progress.
 
 | Task | Priority | Assignee | Label |
 | --- | --- | --- | --- |
+| Step 5: verify the gateway and complete acceptance trials | Critical | Developer | Phase 3 · Step 5 |
 | Phase 3 build: live-search packets with citations + wiki proposals (Steps 1–2) | High | Developer | Phase 3 |
 | Step 3: Agent/Task tools removed at Ask; every WebFetch forced through the hook | High | Developer | Phase 3 · Step 3 |
 | Step 4: WebSearch forced through the permission hook (Claude fix, `dd738fd98`) | High | Developer | Phase 3 · Step 4 |
 | All five roles switched to Codex (`ee5db7ec0`) — not applied to the live workspace | Medium | Developer | Phase 3 |
 | Native Codex search disabled; research blocks until the gateway is ready (`8e8461461`) | High | Developer | Phase 3 |
-| Step 5: gateway implementation on SearXNG (`72eb6a83b`) — verification still in To Do | High | Developer | Phase 3 · Step 5 |
+| Step 5: gateway implementation on SearXNG (`72eb6a83b`) — acceptance trials passed | High | Developer | Phase 3 · Step 5 |
 | Codex isolation failure handling (`59dd48386`) | Medium | Developer | Phase 3 · Codex |
 | Opt-in app-owned Codex home (`16e0e209a`) — implementation only, qualification pending | Medium | Developer | Phase 3 · Codex |
 
@@ -293,6 +320,8 @@ Details:
 - **Step 5 gateway implementation (`72eb6a83b`)** — The NightShift-controlled search gateway exists. This task is the implementation only; verifying it and completing its acceptance trials is the separate To Do task above.
 - **Codex isolation failure handling (`59dd48386`)** — Newer Codex change, previously absent from this tracker. Recorded here as implemented per the 2026-11-30 local-repo check.
 - **Opt-in app-owned Codex home (`16e0e209a`)** — Newer Codex change, previously absent from this tracker. Implementation exists at `16e0e209a` (also the local HEAD); real sign-in and refresh qualification remain pending (see To Do) per `docs/verification/codex-native-home.md` (line 3).
+
+- **Step 5: verify the gateway and complete acceptance trials**. Passed on 2026-11-30: three real Codex Researcher tasks reached Done in fresh conversations; six gateway calls matched six decisions/results; every packet passed same-task source provenance checks. See [live acceptance evidence](docs/verification/codex-gateway-live.md), including attribution notes and the retained setup failures. This does not qualify real refresh/sign-out or the multiplayer release.
 
 ## Production Release — Multiplayer Harness & Swarm (one release, not started)
 
@@ -424,7 +453,7 @@ Details:
 
 ## Next actions, in order
 
-1. Gateway acceptance verification: backend/synthetic checks passed ([evidence](docs/verification/nightshift-gateway.md)); unblock isolated Codex qualification and user-operated sign-in, then verify the gateway already implemented in `72eb6a83b` and complete its acceptance trials — at least 3 unattended Codex research runs, fresh conversation per run, zero cards answered as the user, zero messages sent as the user, zero owner sign-ins, gateway calls logged N of N, packets citing opened pages with URL and access date. The trial needs Docker running SearXNG on the Windows machine; no account or key for the default path. Do not rebuild the gateway from `8e8461461`.
+1. Gateway acceptance verification is complete for the Codex Researcher path: three fresh tasks and 6 of 6 matched gateway decisions/results passed. See [live evidence](docs/verification/codex-gateway-live.md). Keep native search disabled. Remaining real-account work is sign-out/reconnect and refresh qualification; failure triage can proceed independently.
 2. Triage the 192 full-suite failures against the baseline, with linked, dated evidence attached. Do not claim they are all pre-existing without that comparison, and do not treat the 192 count as verified until the evidence is linked.
 3. User reviews the remaining local commits (two ahead of remote, local HEAD `16e0e209a`), then approves the push. Review scope depends on recorded approval, not push status — already pushed does not prove already reviewed or approved, so any Phase 3 commit without a recorded approval is also in scope if the user asks. Verify remote HEAD after push and that `main` is still `21acf05`.
 4. Qualify the app-owned Codex home (`16e0e209a`): real sign-in and refresh, per `docs/verification/codex-native-home.md`. Sign-in is user-operated (guide, line 36) — you complete it; the developer supports fixture checks and evidence collection.
