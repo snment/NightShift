@@ -1,0 +1,49 @@
+{
+  "checkedAt": "2026-11-30T21:33:37.040Z",
+  "sourceCommit": "c5e89ebc7",
+  "totalTests": 136,
+  "passedTests": 136,
+  "failedTests": 0,
+  "files": [
+    {
+      "file": "server/review-loop/live-search.test.ts",
+      "tests": 11,
+      "status": "passed"
+    },
+    {
+      "file": "server/review-loop/phase3.test.ts",
+      "tests": 40,
+      "status": "passed"
+    },
+    {
+      "file": "server/review-loop/search-gateway.test.ts",
+      "tests": 18,
+      "status": "passed"
+    },
+    {
+      "file": "server/review-loop/host.test.ts",
+      "tests": 5,
+      "status": "passed"
+    },
+    {
+      "file": "server/review-loop/phase2.test.ts",
+      "tests": 19,
+      "status": "passed"
+    },
+    {
+      "file": "server/review-loop/review-loop.test.ts",
+      "tests": 35,
+      "status": "passed"
+    },
+    {
+      "file": "server/review-loop/routes.test.ts",
+      "tests": 3,
+      "status": "passed"
+    },
+    {
+      "file": "server/review-loop/subagent.test.ts",
+      "tests": 5,
+      "status": "passed"
+    }
+  ]
+}

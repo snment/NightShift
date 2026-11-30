@@ -53,7 +53,7 @@ three, and enable JSON output. Every query sends the same engine set.
 SearXNG requires a random service secret, held only in the launching shell:
 
 ```powershell
-$env:SEARXNG_SECRET = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:SEARXNG_SECRET = node -p "require('node:crypto').randomBytes(32).toString('hex')"
 docker compose -f nightshift/search/compose.yaml up -d
 ```
 
@@ -107,6 +107,18 @@ partial errors, explicit backend selection, and reader network protections:
 ```text
 pnpm exec vitest run server/review-loop/search-gateway.test.ts
 ```
+
+With the SearXNG container running, probe the real backend and public page
+reader using synthetic gateway callers and a disposable data directory:
+
+```text
+node --experimental-strip-types scripts/verify-nightshift-gateway.mjs
+```
+
+The probe checks allow/deny decision records and persisted source provenance.
+It makes no model calls and does not qualify unattended Codex research.
+See [gateway acceptance evidence](verification/nightshift-gateway.md) for the
+fixture commands, recorded results, and remaining acceptance work.
 
 Three unattended live Codex research runs require an available SearXNG
 container. Synthetic tests are not live trials. Service-trust `team apply

@@ -2,6 +2,29 @@
 
 ## Current repository handoff
 
+### Work session: 2026-11-30, gateway verification
+
+Owner: Developer, this agent. Working branch: `docs/sprint-handoff`, starting
+commit `c5e89ebc7`. Phase 3 gateway acceptance was started. Eight focused files
+passed with 136 tests. An isolated fake-engine server passed doctor and a fresh
+conversation smoke check. A separate real SearXNG/public-page probe recorded
+3 of 3 synthetic gateway decisions/results and verified persisted provenance.
+The PowerShell 5.1 SearXNG secret-generation command was corrected and exercised.
+
+Evidence and rerun commands:
+[`docs/verification/nightshift-gateway.md`](docs/verification/nightshift-gateway.md).
+These are backend and synthetic-caller checks, not the three required live
+Codex research trials. Those trials remain blocked on isolated Codex
+qualification and user-operated sign-in; no personal credentials were copied.
+Local Codex commits `59dd48386` and `16e0e209a` remain outside this branch.
+
+Next execution action: review/qualify those local Codex changes and prepare an
+isolated signed-in Codex environment, then run the three fresh research tasks.
+Failure triage can proceed independently. The 192-failure claim remains
+unverified; the 136 passing focused tests do not establish a full-suite baseline.
+This session has not pushed or deployed changes. The release design issues below
+remain open.
+
 Recorded 2026-11-30. This is the canonical repository tracker, imported from
 attachment revision 8. Update this file as tasks are tackled; do not create
 numbered copies. The companion design is
@@ -71,13 +94,13 @@ What this changes:
 | --- | --- | --- |
 | Phase 1 — Review Loop | Completed | 2 / 2 done |
 | Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
-| Phase 3 — Live Search & Wiki | Active | 8 / 15 done, 1 blocked |
+| Phase 3 — Live Search & Wiki | Active | 8 / 15 done, 2 blocked |
 | Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Not started — finish line | 0 / 26 done (REL-01–REL-26) — breakdown in its own section below |
 | Backlog pool (no sprint) | Pool | 21 tasks |
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
 
-Phase 3 breakdown: 4 in To Do, 1 Deferred, 0 in In Progress, 1 in In Review, 1 Blocked, 8 Done.
+Phase 3 breakdown: 3 in To Do, 1 Deferred, 0 in In Progress, 1 in In Review, 2 Blocked, 8 Done.
 
 The active sprint's next actions, in order, are: gateway acceptance verification, failure triage, then review of the remaining local commits. Do not restart Step 5 from `8e8461461` — that would repeat work already committed as `72eb6a83b`. The Production Release is the finish line the user set on 2026-11-30; it does not displace Phase 3 verification as the immediate next work, and it does not start without the user's instruction.
 
@@ -160,12 +183,10 @@ Status: active. Goal: Live search with citations and a Keeper-maintained wiki in
 
 | Task | Priority | Assignee | Label |
 | --- | --- | --- | --- |
-| Step 5: verify the gateway and complete acceptance trials | Critical | Developer | Phase 3 · Step 5 |
 | Triage the 192 full-suite failures against the baseline | High | Reviewer | Phase 3 |
 | Qualify the app-owned Codex home: real sign-in and refresh | High | You + Developer | Phase 3 · Codex |
 | Decide the wiki routine schedule (weekly Mon 07:00 UTC, currently disabled) | Medium | You | Phase 3 |
 
-- **Step 5: verify the gateway and complete acceptance trials** — The gateway already has an implementation, committed as `72eb6a83b`. Do not build it again and do not start from `8e8461461`; that would repeat work. Remaining work is verification only: confirm the gateway as built (SearXNG self-hosted in Docker as default backend, Brave as documented fallback, `web_search` / `web_open` to the Researcher only, every call through the permission hook with a decision-log row), then complete the acceptance trials in Next actions. Reference: the gateway documentation in the repo, `docs/nightshift-search-gateway.md`. Note: `nightshift-phase3-step5-search-gateway.md` is not in the repository — do not cite it as a repo source.
 - **Triage the 192 full-suite failures** — Worker-reported: the full-suite run ended without a summary, 192 failures observed across 65 files. Some reproduced on the untouched baseline, but they cannot all be called pre-existing yet. This figure has no linked, dated evidence in this tracker — attach it before treating the count as verified. This blocks a responsible push of the remaining local commits.
 - **Qualify the app-owned Codex home: real sign-in and refresh** — The opt-in app-owned Codex home exists (see Done), but real sign-in and refresh qualification remain pending per `docs/verification/codex-native-home.md`. Real Codex sign-in must be user-operated, as the qualification guide requires (`docs/verification/codex-native-home.md`, line 36): you complete sign-in; the developer supports fixture checks and evidence collection. Not qualified until that check passes.
 - **Decide the wiki routine schedule** — Worker-reported cost of about $0.13–$0.14 even with nothing new (unverified, no linked dated evidence in this tracker); weekly was the recommendation. Stays `enabled: false` until decided.
@@ -195,8 +216,11 @@ No tasks in progress.
 | Task | Priority | Assignee | Label |
 | --- | --- | --- | --- |
 | Verify live WebSearch/WebFetch logging in fresh trials | High | Researcher | Phase 3 · Step 4 |
+| Step 5: verify the gateway and complete acceptance trials | Critical | Developer | Phase 3 · Step 5 |
 
 - **Verify live WebSearch/WebFetch logging in fresh trials** — All three live Claude trials failed with HTTP 403 (subscription refusal) before any tool ran, so live logging counts are unverified. On the Codex path this is covered by the gateway trial instead.
+
+- **Step 5: verify the gateway and complete acceptance trials** ? Backend and synthetic checks passed on 2026-11-30: 136 focused tests, an isolated fake-engine smoke turn, and a real SearXNG/page-open probe with 3 of 3 request decisions/results. Evidence: [gateway acceptance](docs/verification/nightshift-gateway.md). The three unattended Codex research trials are blocked on isolated Codex qualification and user-operated sign-in. The implementation already exists at `72eb6a83b`; do not rebuild it. Native search remains disabled.
 
 ### Done
 
@@ -352,7 +376,7 @@ Details:
 
 ## Next actions, in order
 
-1. Gateway acceptance verification: verify the gateway already implemented in `72eb6a83b` and complete its acceptance trials — at least 3 unattended Codex research runs, fresh conversation per run, zero cards answered as the user, zero messages sent as the user, zero owner sign-ins, gateway calls logged N of N, packets citing opened pages with URL and access date. The trial needs Docker running SearXNG on the Windows machine; no account or key for the default path. Do not rebuild the gateway from `8e8461461`.
+1. Gateway acceptance verification: backend/synthetic checks passed ([evidence](docs/verification/nightshift-gateway.md)); unblock isolated Codex qualification and user-operated sign-in, then verify the gateway already implemented in `72eb6a83b` and complete its acceptance trials — at least 3 unattended Codex research runs, fresh conversation per run, zero cards answered as the user, zero messages sent as the user, zero owner sign-ins, gateway calls logged N of N, packets citing opened pages with URL and access date. The trial needs Docker running SearXNG on the Windows machine; no account or key for the default path. Do not rebuild the gateway from `8e8461461`.
 2. Triage the 192 full-suite failures against the baseline, with linked, dated evidence attached. Do not claim they are all pre-existing without that comparison, and do not treat the 192 count as verified until the evidence is linked.
 3. User reviews the remaining local commits (two ahead of remote, local HEAD `16e0e209a`), then approves the push. Review scope depends on recorded approval, not push status — already pushed does not prove already reviewed or approved, so any Phase 3 commit without a recorded approval is also in scope if the user asks. Verify remote HEAD after push and that `main` is still `21acf05`.
 4. Qualify the app-owned Codex home (`16e0e209a`): real sign-in and refresh, per `docs/verification/codex-native-home.md`. Sign-in is user-operated (guide, line 36) — you complete it; the developer supports fixture checks and evidence collection.

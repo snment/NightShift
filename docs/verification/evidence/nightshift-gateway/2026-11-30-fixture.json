@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-11-30T21:33:37.053Z",
+  "sourceCommit": "c5e89ebc7",
+  "fixtureUrl": "http://127.0.0.1:21613",
+  "fixturePid": 34684,
+  "doctorOk": true,
+  "availableEngines": [
+    "claude"
+  ],
+  "engine": "repository fake Claude",
+  "botId": "725a864d-3a8d-4faa-858c-9d573a4bba2e",
+  "taskId": "6ec04486-cd08-4526-a49a-22464e2dc98e",
+  "waitStatus": "settled",
+  "reply": "hello from fake claude",
+  "realCodexTrial": false,
+  "logPath": "C:/Users/SNMENT/AppData/Local/Temp/openmausbot-verification-evidence/server-1796074121170-18856.log"
+}
