@@ -5,6 +5,10 @@ and history in a separate per-instance home. It imports nothing from your
 personal Codex home. Real account sign-in and refresh qualification remain
 pending until you perform the sign-in yourself.
 
+See [offline qualification results](codex-home-qualification.md) for the reviewed
+commits, synthetic checks, fixed custom-provider regression, and remaining
+real-account acceptance work.
+
 ## Opt in
 
 Stop active Codex turns and stop NightShift before editing its configuration.

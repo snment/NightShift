@@ -32,6 +32,41 @@ afterEach(async () => {
 });
 
 describe("unavailable personal Codex isolation", () => {
+  it("runs a local provider without OpenAI credentials while keeping its history out of the external home", async () => {
+    const { root, person } = fixture();
+    writeFileSync(join(person, "config.toml"), 'model = "gpt-5"\n');
+    writeFileSync(join(person, "history.jsonl"), "synthetic personal history\n");
+    const dump = join(root, "local-dump.json");
+    const cli = fileURLToPath(new URL("../testing/fake-codex-app-server.ts", import.meta.url));
+    const instance = await CodexDriver.create({ instanceId: "local-without-openai-login", displayName: "Fixture", enabled: true,
+      environment: { CODEX_HOME: person, CODEX_SQLITE_HOME: person, HOME: root, USERPROFILE: root,
+        UNSLOTH_STUDIO_AUTH_TOKEN: "synthetic-local-token", FAKE_CODEX_DUMP: dump }, config: { cli, fullAuto: false } });
+    const recorder = recordEvents(instance.adapter);
+    try {
+      const { turnId } = await instance.adapter.sendTurn({ threadId: "local", text: "Synthetic local fixture", model: "unsloth::fixture-model" });
+      expect(await recorder.until(event => event.type === "turn.completed" && event.turnId === turnId)).toMatchObject({ ok: true });
+      const seen: { env: { CODEX_HOME: string; CODEX_SQLITE_HOME: string }; calls: { method: string; params: unknown }[] } = JSON.parse(readFileSync(dump, "utf8"));
+      expect(seen.env.CODEX_HOME).not.toBe(person);
+      expect(seen.env.CODEX_SQLITE_HOME).toBe(seen.env.CODEX_HOME);
+      expect(seen.calls).toContainEqual(expect.objectContaining({ method: "thread/start", params: expect.objectContaining({ modelProvider: "unsloth", model: "fixture-model" }) }));
+      expect(readFileSync(join(person, "history.jsonl"), "utf8")).toBe("synthetic personal history\n");
+      expect(existsSync(join(person, "auth.json"))).toBe(false);
+      expect(existsSync(join(person, "sessions"))).toBe(false);
+    } finally { recorder.stop(); await instance.dispose(); }
+  });
+
+  it("isolates a local provider without importing the personal OpenAI login or requiring its keyring", () => {
+    const { root, person, env } = fixture();
+    writeFileSync(join(person, "auth.json"), "synthetic personal login");
+    writeFileSync(join(person, "config.toml"), 'cli_auth_credentials_store = "keyring"\n');
+    expect(keepChatsOutOfCodexHistory(env, "local-provider", {
+      dataDir: join(root, "data"), teamCloud: false, managedConfigs: [], login: "own",
+    })).toEqual({ kind: "isolated" });
+    expect(env.CODEX_HOME).not.toBe(person);
+    expect(existsSync(join(env.CODEX_HOME, "auth.json"))).toBe(false);
+    expect(readFileSync(join(person, "auth.json"), "utf8")).toBe("synthetic personal login");
+  });
+
   it("fails a denied-link turn before app-server spawn or session writes and leaves personal files byte-identical", async () => {
     const { person, env } = fixture();
     const files = { "auth.json": "{}", "config.toml": 'model = "gpt-5"\n', "history.jsonl": "synthetic personal history\n" };
@@ -61,30 +96,30 @@ describe("unavailable personal Codex isolation", () => {
     const { root, person, env } = fixture();
     writeFileSync(join(person, "config.toml"), config);
     if (auth) writeFileSync(join(person, "auth.json"), "{}");
-    expect(keepChatsOutOfCodexHistory(env, "fixture", join(root, "data"), false, [])).toMatchObject({ kind: "unavailable" });
+    expect(keepChatsOutOfCodexHistory(env, "fixture", { dataDir: join(root, "data"), teamCloud: false, managedConfigs: [] })).toMatchObject({ kind: "unavailable" });
     expect(env).toEqual({ CODEX_HOME: person });
   });
 
   it("refuses managed credential-store settings without changing the personal home", () => {
     const { root, person, env } = fixture(); writeFileSync(join(person, "auth.json"), "{}");
     const managed = join(root, "managed.toml"); writeFileSync(managed, 'cli_auth_credentials_store = "file"\n');
-    expect(keepChatsOutOfCodexHistory(env, "fixture", join(root, "data"), false, [managed])).toMatchObject({ kind: "unavailable" });
+    expect(keepChatsOutOfCodexHistory(env, "fixture", { dataDir: join(root, "data"), teamCloud: false, managedConfigs: [managed] })).toMatchObject({ kind: "unavailable" });
     expect(readdirSync(person)).toEqual(["auth.json"]);
   });
 
   it("refuses unreadable configuration rather than assuming file-backed credentials", () => {
     const { root, person, env } = fixture(); writeFileSync(join(person, "auth.json"), "{}");
     const managed = join(root, "managed.toml"); mkdirSync(managed);
-    expect(keepChatsOutOfCodexHistory(env, "fixture", join(root, "data"), false, [managed])).toEqual({ kind: "unavailable" });
+    expect(keepChatsOutOfCodexHistory(env, "fixture", { dataDir: join(root, "data"), teamCloud: false, managedConfigs: [managed] })).toEqual({ kind: "unavailable" });
     mkdirSync(join(person, "config.toml"));
-    expect(keepChatsOutOfCodexHistory(env, "fixture", join(root, "data"), false, [])).toEqual({ kind: "unavailable" });
+    expect(keepChatsOutOfCodexHistory(env, "fixture", { dataDir: join(root, "data"), teamCloud: false, managedConfigs: [] })).toEqual({ kind: "unavailable" });
   });
 
   it("reports an unavailable home when its directory cannot be created or its path cannot be resolved", () => {
     const { root, person, env } = fixture(); writeFileSync(join(person, "auth.json"), "{}");
     const data = join(root, "data"); writeFileSync(data, "a file");
-    expect(keepChatsOutOfCodexHistory(env, "fixture", data, false, [])).toEqual({ kind: "unavailable" });
-    expect(keepChatsOutOfCodexHistory({ CODEX_HOME: "relative" }, "fixture", data, false, [])).toEqual({ kind: "unavailable" });
+    expect(keepChatsOutOfCodexHistory(env, "fixture", { dataDir: data, teamCloud: false, managedConfigs: [] })).toEqual({ kind: "unavailable" });
+    expect(keepChatsOutOfCodexHistory({ CODEX_HOME: "relative" }, "fixture", { dataDir: data, teamCloud: false, managedConfigs: [] })).toEqual({ kind: "unavailable" });
     expect(env).toEqual({ CODEX_HOME: person });
   });
 
@@ -124,7 +159,7 @@ describe("unavailable personal Codex isolation", () => {
     const { root, person } = fixture(); const data = join(root, "data");
     for (const [home, cloud] of [[join(data, "native"), false], [person, true]] as const) {
       const env = { CODEX_HOME: home };
-      expect(keepChatsOutOfCodexHistory(env, "fixture", data, cloud, [])).toEqual({ kind: "app-owned" });
+      expect(keepChatsOutOfCodexHistory(env, "fixture", { dataDir: data, teamCloud: cloud, managedConfigs: [] })).toEqual({ kind: "app-owned" });
       expect(env.CODEX_HOME).toBe(home);
     }
   });

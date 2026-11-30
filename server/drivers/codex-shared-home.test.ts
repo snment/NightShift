@@ -197,14 +197,14 @@ describe("keepChatsOutOfCodexHistory", () => {
   const mausHome = (instanceId: string) => join(data(), "providers", "codex-own", createHash("sha256").update(instanceId).digest("hex"), "codex");
   const turnEnv = (extra: Record<string, string> = {}, teamCloud = false, managed: string[] = []) => {
     const env: Record<string, string | undefined> = { HOME: join(root, "person"), ...extra };
-    keepChatsOutOfCodexHistory(env, "codex", data(), teamCloud, managed);
+    keepChatsOutOfCodexHistory(env, "codex", { dataDir: data(), teamCloud, managedConfigs: managed });
     return env;
   };
 
   it("runs a turn on the person's own login in MausBot's Codex home, with their login and setup linked in", () => {
     write(join(shared, "auth.json"), "person's sign-in");
     write(join(shared, "config.toml"), 'model = "gpt-5"\n');
-    expect(keepChatsOutOfCodexHistory({ CODEX_HOME: shared }, "codex", data(), false, [])).toEqual({ kind: "isolated" });
+    expect(keepChatsOutOfCodexHistory({ CODEX_HOME: shared }, "codex", { dataDir: data(), teamCloud: false, managedConfigs: [] })).toEqual({ kind: "isolated" });
     expect(turnEnv()).toMatchObject({ CODEX_HOME: mausHome("codex"), CODEX_SQLITE_HOME: mausHome("codex") });
     expect(linksTo(join(mausHome("codex"), "auth.json"), join(shared, "auth.json"))).toBe(true);
     expect(linksTo(join(mausHome("codex"), "config.toml"), join(shared, "config.toml"))).toBe(true);

@@ -1,0 +1,237 @@
+{
+  "checkedAt": "2026-11-30T22:02:37.999Z",
+  "branch": "verify/codex-home-qualification",
+  "originalCommits": [
+    "59dd48386",
+    "16e0e209a"
+  ],
+  "localCopies": [
+    "cefe8f90c",
+    "6b72e776c"
+  ],
+  "followupFix": "Working-tree change: isolate custom-provider history without requiring or importing OpenAI login",
+  "focusedFinal": {
+    "success": true,
+    "passed": 95,
+    "failed": 0,
+    "pending": 1,
+    "files": [
+      {
+        "file": "codex-endpoints.test.ts",
+        "passed": 6,
+        "failed": 0,
+        "pending": 0
+      },
+      {
+        "file": "codex-catalog.test.ts",
+        "passed": 14,
+        "failed": 0,
+        "pending": 0
+      },
+      {
+        "file": "codex-device-auth.test.ts",
+        "passed": 33,
+        "failed": 0,
+        "pending": 0
+      },
+      {
+        "file": "codex-identity.test.ts",
+        "passed": 16,
+        "failed": 0,
+        "pending": 0
+      },
+      {
+        "file": "codex-isolation-unavailable.test.ts",
+        "passed": 12,
+        "failed": 0,
+        "pending": 0
+      },
+      {
+        "file": "codex-login.test.ts",
+        "passed": 1,
+        "failed": 0,
+        "pending": 0
+      },
+      {
+        "file": "codex-owned-home.test.ts",
+        "passed": 7,
+        "failed": 0,
+        "pending": 0
+      },
+      {
+        "file": "codex-plan-token.test.ts",
+        "passed": 2,
+        "failed": 0,
+        "pending": 0
+      },
+      {
+        "file": "codex-process.test.ts",
+        "passed": 4,
+        "failed": 0,
+        "pending": 0
+      }
+    ]
+  },
+  "selectedExistingCustomProvider": {
+    "success": true,
+    "passed": 1,
+    "failed": 0,
+    "pending": 322,
+    "files": [
+      {
+        "file": "codex.test.ts",
+        "passed": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    ]
+  },
+  "regressionBeforeFix": {
+    "failed": 1,
+    "reason": "Local-provider turn completed isolation_unavailable instead of success"
+  },
+  "baselineSharedHome": {
+    "commit": "99225b3bd",
+    "success": false,
+    "passed": 3,
+    "failed": 9,
+    "pending": 0,
+    "files": [
+      {
+        "file": "codex-shared-home.test.ts",
+        "passed": 3,
+        "failed": 9,
+        "pending": 0
+      }
+    ],
+    "failures": [
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome links the person's Codex home into the plan's, but never its sign-in, chats, local folders or SQLite journals"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome removes links to the person's chats from before, and leaves the chats themselves where they are"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome removes links to the person's chats even when their home cannot be shared"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome links the person's own login into a home that uses it, and says when it cannot"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome keeps the plan's own sign-in real and removes a link that stands in its place"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome changes nothing on a second run, and repoints a link the person's home moved away from"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "keepChatsOutOfCodexHistory runs a turn on the person's own login in MausBot's Codex home, with their login and setup linked in"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "keepChatsOutOfCodexHistory keeps the person's home when the login may be in the keyring, cannot be linked, or the home is MausBot's already"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "keepChatsOutOfCodexHistory keeps the person's home when it has no login file or a system-wide setting may put the login in the keyring"
+      }
+    ]
+  },
+  "originalCandidateAdjacent": {
+    "success": false,
+    "passed": 50,
+    "failed": 9,
+    "pending": 1,
+    "files": [
+      {
+        "file": "codex-catalog.test.ts",
+        "passed": 14,
+        "failed": 0,
+        "pending": 0
+      },
+      {
+        "file": "codex-device-auth.test.ts",
+        "passed": 33,
+        "failed": 0,
+        "pending": 0
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "passed": 3,
+        "failed": 9,
+        "pending": 0
+      }
+    ],
+    "failures": [
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome links the person's Codex home into the plan's, but never its sign-in, chats, local folders or SQLite journals"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome removes links to the person's chats from before, and leaves the chats themselves where they are"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome removes links to the person's chats even when their home cannot be shared"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome links the person's own login into a home that uses it, and says when it cannot"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome keeps the plan's own sign-in real and removes a link that stands in its place"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "linkSharedCodexHome changes nothing on a second run, and repoints a link the person's home moved away from"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "keepChatsOutOfCodexHistory runs a turn on the person's own login in MausBot's Codex home, with their login and setup linked in"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "keepChatsOutOfCodexHistory leaves the environment unchanged for unavailable logins and already app-owned homes"
+      },
+      {
+        "file": "codex-shared-home.test.ts",
+        "test": "keepChatsOutOfCodexHistory leaves the environment unchanged when no login file or managed credential settings prevent isolation"
+      }
+    ]
+  },
+  "serverTypecheck": {
+    "command": "pnpm exec tsc -p tsconfig.server.json",
+    "exitCode": 0
+  },
+  "lint": {
+    "command": "pnpm exec oxlint --deny-warnings <seven touched Codex files>",
+    "exitCode": 0
+  },
+  "realSignInPerformed": false,
+  "realRefreshQualified": false,
+  "personalCredentialsAccessed": false,
+  "finalLegacySharedHome": {
+    "passed": 3,
+    "failed": 9,
+    "pending": 0,
+    "failures": [
+      "linkSharedCodexHome links the person's Codex home into the plan's, but never its sign-in, chats, local folders or SQLite journals",
+      "linkSharedCodexHome removes links to the person's chats from before, and leaves the chats themselves where they are",
+      "linkSharedCodexHome removes links to the person's chats even when their home cannot be shared",
+      "linkSharedCodexHome links the person's own login into a home that uses it, and says when it cannot",
+      "linkSharedCodexHome keeps the plan's own sign-in real and removes a link that stands in its place",
+      "linkSharedCodexHome changes nothing on a second run, and repoints a link the person's home moved away from",
+      "keepChatsOutOfCodexHistory runs a turn on the person's own login in MausBot's Codex home, with their login and setup linked in",
+      "keepChatsOutOfCodexHistory leaves the environment unchanged for unavailable logins and already app-owned homes",
+      "keepChatsOutOfCodexHistory leaves the environment unchanged when no login file or managed credential settings prevent isolation"
+    ]
+  }
+}

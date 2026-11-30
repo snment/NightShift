@@ -145,16 +145,16 @@ export type CodexHistoryIsolation =
   | { kind: "isolated" }
   | { kind: "unavailable" };
 
-/** Personal turns require a separate history home with the same file-backed login. Keyring identities are home-specific;
- * without a login file, sharing cannot be verified. Neither case may fall back to writing personal history. */
-export function keepChatsOutOfCodexHistory(env: Record<string, string | undefined>, instanceId: string, dataDir = DATA_DIR,
-  teamCloud = engineHomes.active(), managedConfigs: readonly string[] = MANAGED_CODEX_CONFIGS): CodexHistoryIsolation {
+/** Personal turns require the same file-backed login; local providers keep their own login. Neither may write personal history. */
+export function keepChatsOutOfCodexHistory(env: Record<string, string | undefined>, instanceId: string,
+  options: { dataDir?: string; teamCloud?: boolean; managedConfigs?: readonly string[]; login?: CodexHomeLogin } = {}): CodexHistoryIsolation {
+  const { dataDir = DATA_DIR, teamCloud = engineHomes.active(), managedConfigs = MANAGED_CODEX_CONFIGS, login = "person" } = options;
   const person = codexHome(env);
   if (teamCloud || (person && inside(resolve(dataDir), person))) return { kind: "app-owned" };
-  if (!person || !existsSync(join(person, "auth.json")) || keyringLogin(person, managedConfigs)) return { kind: "unavailable" };
-  const home = join(resolve(dataDir), "providers", "codex-own", createHash("sha256").update(instanceId).digest("hex"), "codex");
+  if (!person || (login === "person" && (!existsSync(join(person, "auth.json")) || keyringLogin(person, managedConfigs)))) return { kind: "unavailable" };
+  const home = join(resolve(dataDir), "providers", login === "person" ? "codex-own" : "codex-local", createHash("sha256").update(instanceId).digest("hex"), "codex");
   try {
-    if (!linkSharedCodexHome(person, home, "person")) return { kind: "unavailable" };
+    if (!linkSharedCodexHome(person, home, login)) return { kind: "unavailable" };
   } catch {
     return { kind: "unavailable" };
   }

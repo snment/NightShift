@@ -513,7 +513,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       };
       const launchAttempt = async (attempt: number): Promise<void> => {
         const env = childEnv();
-        if (ownLogin && keepChatsOutOfCodexHistory(env, instanceId).kind === "unavailable") {
+        if (ownLogin && keepChatsOutOfCodexHistory(env, instanceId, { login: chatgptTurn ? "person" : "own" }).kind === "unavailable") {
           authBridge?.close();
           if (active.get(threadId)?.turnId === turnId) active.delete(threadId);
           if (attempt === 0 && !announced) emit({ ...base(threadId, turnId), type: "turn.started" });

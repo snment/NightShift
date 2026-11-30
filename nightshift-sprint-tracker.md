@@ -2,6 +2,33 @@
 
 ## Current repository handoff
 
+### Work session: 2026-11-30, Codex offline qualification
+
+Owner: Developer, this agent, with an independent read-only code review.
+Current branch: `verify/codex-home-qualification`, based on `afa7278e3`.
+Original commits `59dd48386` and `16e0e209a` were copied locally as `cefe8f90c`
+and `6b72e776c`; original branches were preserved. Review found an authless
+custom-provider regression. It was reproduced with a failing fake-CLI fixture
+and fixed without allowing writes to personal history or importing OpenAI auth
+into the custom-provider home.
+
+Final qualification: 95 passing tests across nine files, one existing pending
+test, plus one passing selected existing custom-provider test. Server typecheck
+and scoped lint passed. Nine legacy shared-home failures also reproduced in
+that suite at untouched baseline `99225b3bd`; they are recorded separately and
+do not establish a verdict on the historical 192 full-suite failures.
+
+Evidence and exact rerun commands:
+[`docs/verification/codex-home-qualification.md`](docs/verification/codex-home-qualification.md).
+The app-owned path passed offline checks. Real sign-in, refresh, and the three
+live gateway research trials are not performed. No personal credentials or
+live app data were accessed. Nothing from this qualification has been pushed.
+
+Next action: the user signs in to an explicitly separate acceptance data
+directory using the owned-home guide; then qualify real-account behavior and
+run the three gateway trials. Failure triage can proceed independently. Do not
+enable the option in the live app or copy credentials to bypass sign-in.
+
 ### Work session: 2026-11-30, gateway verification
 
 Owner: Developer, this agent. Working branch: `docs/sprint-handoff`, starting
@@ -94,13 +121,13 @@ What this changes:
 | --- | --- | --- |
 | Phase 1 — Review Loop | Completed | 2 / 2 done |
 | Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
-| Phase 3 — Live Search & Wiki | Active | 8 / 15 done, 2 blocked |
+| Phase 3 — Live Search & Wiki | Active | 8 / 15 done, 3 blocked |
 | Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Not started — finish line | 0 / 26 done (REL-01–REL-26) — breakdown in its own section below |
 | Backlog pool (no sprint) | Pool | 21 tasks |
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
 
-Phase 3 breakdown: 3 in To Do, 1 Deferred, 0 in In Progress, 1 in In Review, 2 Blocked, 8 Done.
+Phase 3 breakdown: 2 in To Do, 1 Deferred, 0 in In Progress, 1 in In Review, 3 Blocked, 8 Done.
 
 The active sprint's next actions, in order, are: gateway acceptance verification, failure triage, then review of the remaining local commits. Do not restart Step 5 from `8e8461461` — that would repeat work already committed as `72eb6a83b`. The Production Release is the finish line the user set on 2026-11-30; it does not displace Phase 3 verification as the immediate next work, and it does not start without the user's instruction.
 
@@ -184,11 +211,9 @@ Status: active. Goal: Live search with citations and a Keeper-maintained wiki in
 | Task | Priority | Assignee | Label |
 | --- | --- | --- | --- |
 | Triage the 192 full-suite failures against the baseline | High | Reviewer | Phase 3 |
-| Qualify the app-owned Codex home: real sign-in and refresh | High | You + Developer | Phase 3 · Codex |
 | Decide the wiki routine schedule (weekly Mon 07:00 UTC, currently disabled) | Medium | You | Phase 3 |
 
 - **Triage the 192 full-suite failures** — Worker-reported: the full-suite run ended without a summary, 192 failures observed across 65 files. Some reproduced on the untouched baseline, but they cannot all be called pre-existing yet. This figure has no linked, dated evidence in this tracker — attach it before treating the count as verified. This blocks a responsible push of the remaining local commits.
-- **Qualify the app-owned Codex home: real sign-in and refresh** — The opt-in app-owned Codex home exists (see Done), but real sign-in and refresh qualification remain pending per `docs/verification/codex-native-home.md`. Real Codex sign-in must be user-operated, as the qualification guide requires (`docs/verification/codex-native-home.md`, line 36): you complete sign-in; the developer supports fixture checks and evidence collection. Not qualified until that check passes.
 - **Decide the wiki routine schedule** — Worker-reported cost of about $0.13–$0.14 even with nothing new (unverified, no linked dated evidence in this tracker); weekly was the recommendation. Stays `enabled: false` until decided.
 
 ### Deferred
@@ -217,10 +242,13 @@ No tasks in progress.
 | --- | --- | --- | --- |
 | Verify live WebSearch/WebFetch logging in fresh trials | High | Researcher | Phase 3 · Step 4 |
 | Step 5: verify the gateway and complete acceptance trials | Critical | Developer | Phase 3 · Step 5 |
+| Qualify the app-owned Codex home: real sign-in and refresh | High | You + Developer | Phase 3 · Codex |
 
 - **Verify live WebSearch/WebFetch logging in fresh trials** — All three live Claude trials failed with HTTP 403 (subscription refusal) before any tool ran, so live logging counts are unverified. On the Codex path this is covered by the gateway trial instead.
 
 - **Step 5: verify the gateway and complete acceptance trials** ? Backend and synthetic checks passed on 2026-11-30: 136 focused tests, an isolated fake-engine smoke turn, and a real SearXNG/page-open probe with 3 of 3 request decisions/results. Evidence: [gateway acceptance](docs/verification/nightshift-gateway.md). The three unattended Codex research trials are blocked on isolated Codex qualification and user-operated sign-in. The implementation already exists at `72eb6a83b`; do not rebuild it. Native search remains disabled.
+
+- **Qualify the app-owned Codex home: real sign-in and refresh**. Offline qualification and review completed on `verify/codex-home-qualification`; a custom-provider regression was fixed. See [qualification evidence](docs/verification/codex-home-qualification.md). Blocked on user-operated sign-in to separate acceptance data, followed by real-account restart/sign-out/refresh checks. No real sign-in or token renewal is claimed.
 
 ### Done
 

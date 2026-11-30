@@ -82,11 +82,13 @@ The summaries are repository evidence; the temporary fixture home is disposable.
 
 ## Remaining acceptance work
 
-Three unattended Codex research runs are not performed. This branch has no
-qualified, signed-in isolated Codex home. Local commits `59dd48386` and
-`16e0e209a` contain isolation failure handling and app-owned-home support and
-remain outside this branch, pending review. Do not copy personal credentials
-into fixtures or sign in as the owner to bypass this prerequisite.
+Three unattended Codex research runs are not performed. At the gateway check's
+source revision there was no qualified, signed-in isolated Codex home. Subsequent
+[offline qualification](codex-home-qualification.md) reviewed local commits
+`59dd48386` and `16e0e209a` on `verify/codex-home-qualification`, fixed a
+custom-provider regression, and passed the owned-home checks. User-operated
+sign-in and real-account qualification still remain. Do not copy personal
+credentials into fixtures or sign in as the owner to bypass this prerequisite.
 
 After isolated Codex qualification and user-operated sign-in, run three fresh
 research tasks and retain packet citations, task usage, gateway request IDs,
