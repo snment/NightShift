@@ -76,8 +76,8 @@ function linkEntry(target: string, link: string, name: string): boolean {
 /** Whose login a MausBot home uses: its own (a ChatGPT plan's) or the person's, linked in. */
 export type CodexHomeLogin = "own" | "person";
 
-/** Makes MausBot's Codex home and links the person's own Codex home into it. Linking never fails the turn: an entry
- * that cannot be linked (a file link Windows refuses without Developer Mode) stays as the home had it. True when the
+/** Makes MausBot's Codex home and links the person's own Codex home into it. An entry
+ * that cannot be linked stays as the home had it. True when the
  * home has the login it should: its own, or the person's (none when they have none). */
 export function linkSharedCodexHome(sharedHome: string | null, mausHome: string, login: CodexHomeLogin = "own"): boolean {
   mkdirSync(mausHome, { recursive: true, mode: 0o700 });
@@ -129,28 +129,37 @@ const MANAGED_CODEX_CONFIGS = process.platform === "win32" ? [] : ["/etc/codex/m
  * from the home's path, which another home cannot reach, and a refresh there could leave the person's own copy stale.
  * Any system-wide setting about the login store counts too: it can choose the keyring without the home saying so. */
 function keyringLogin(home: string, managedConfigs: readonly string[]): boolean {
-  const read = (path: string) => { try { return readFileSync(path, "utf8"); } catch { return ""; } };
-  if (managedConfigs.some(path => read(path).includes("credentials_store"))) return true;
-  const topLevel = read(join(home, "config.toml")).split(/^\s*\[/m)[0] ?? "";
+  const read = (path: string) => {
+    try { return readFileSync(path, "utf8"); }
+    catch (error) { return error instanceof Error && "code" in error && error.code === "ENOENT" ? "" : null; }
+  };
+  if (managedConfigs.some(path => { const config = read(path); return config === null || config.includes("credentials_store"); })) return true;
+  const config = read(join(home, "config.toml"));
+  if (config === null) return true;
+  const topLevel = config.split(/^\s*\[/m)[0] ?? "";
   return /^\s*cli_auth_credentials_store\s*=\s*["'](?:keyring|auto)["']/m.test(topLevel);
 }
 
-/** A turn on the person's own Codex sign-in runs in MausBot's Codex home for this instance, so its chats stay out of their
- * Codex and ChatGPT apps. It keeps their home when that is MausBot's already (a Team Cloud's engine homes, anything in
- * the data folder), when their home has no login file or their login may be in the keyring, or when their login cannot
- * be linked or MausBot's home cannot be made: the turn still runs. */
+export type CodexHistoryIsolation =
+  | { kind: "app-owned" }
+  | { kind: "isolated" }
+  | { kind: "unavailable" };
+
+/** Personal turns require a separate history home with the same file-backed login. Keyring identities are home-specific;
+ * without a login file, sharing cannot be verified. Neither case may fall back to writing personal history. */
 export function keepChatsOutOfCodexHistory(env: Record<string, string | undefined>, instanceId: string, dataDir = DATA_DIR,
-  teamCloud = engineHomes.active(), managedConfigs: readonly string[] = MANAGED_CODEX_CONFIGS): void {
+  teamCloud = engineHomes.active(), managedConfigs: readonly string[] = MANAGED_CODEX_CONFIGS): CodexHistoryIsolation {
   const person = codexHome(env);
-  if (!person || teamCloud || inside(resolve(dataDir), person) || !existsSync(join(person, "auth.json")) || keyringLogin(person, managedConfigs)) return;
+  if (teamCloud || (person && inside(resolve(dataDir), person))) return { kind: "app-owned" };
+  if (!person || !existsSync(join(person, "auth.json")) || keyringLogin(person, managedConfigs)) return { kind: "unavailable" };
   const home = join(resolve(dataDir), "providers", "codex-own", createHash("sha256").update(instanceId).digest("hex"), "codex");
   try {
-    if (!linkSharedCodexHome(person, home, "person")) return;
-  } catch (error) {
-    note(home, `could not make MausBot's Codex home, so this turn uses yours: ${(error as Error).message}`);
-    return;
+    if (!linkSharedCodexHome(person, home, "person")) return { kind: "unavailable" };
+  } catch {
+    return { kind: "unavailable" };
   }
   env.CODEX_HOME = home;
   // Codex keeps its databases here too unless config.toml names another folder.
   env.CODEX_SQLITE_HOME = home;
+  return { kind: "isolated" };
 }

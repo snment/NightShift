@@ -529,7 +529,15 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       };
       const launchAttempt = async (attempt: number): Promise<void> => {
         const env = childEnv();
-        const launchedLogin = chatgptTurn ? storedCodexLogin(env) : null; if (ownLogin) keepChatsOutOfCodexHistory(env, instanceId);
+        if (ownLogin && keepChatsOutOfCodexHistory(env, instanceId).kind === "unavailable") {
+          authBridge?.close();
+          if (active.get(threadId)?.turnId === turnId) active.delete(threadId);
+          if (attempt === 0 && !announced) emit({ ...base(threadId, turnId), type: "turn.started" });
+          emit({ ...base(threadId, turnId), type: "runtime.error", message: "This session cannot isolate Codex history from your personal Codex home. In Settings, select a connected ChatGPT plan, Direct API, or Company provider, or use an app-owned Codex home with its own sign-in. Then send again." });
+          emit({ ...base(threadId, turnId), type: "turn.completed", ok: false, stopReason: "isolation_unavailable", cost: null });
+          return;
+        }
+        const launchedLogin = chatgptTurn ? storedCodexLogin(env) : null;
         if (authBridge) Object.assign(env, authBridge.env); else if (planToken) env.OPENMAUSBOT_CHATGPT_TOKEN = planToken;
         const appServerArgs = ["app-server", ...(plan ? chatgptPlanCodexArgs(!!authBridge) : config.endpoint ? endpointCodexArgs(config.endpoint) : config.managed ? managedCodexArgs(config.managed) : codexSelectedProviderArgs(env, turn.model)), ...codexToolSurfaceArgs(),
           // Native shell snapshots can restore variables the shell policy removed.

@@ -204,13 +204,14 @@ describe("keepChatsOutOfCodexHistory", () => {
   it("runs a turn on the person's own login in MausBot's Codex home, with their login and setup linked in", () => {
     write(join(shared, "auth.json"), "person's sign-in");
     write(join(shared, "config.toml"), 'model = "gpt-5"\n');
+    expect(keepChatsOutOfCodexHistory({ CODEX_HOME: shared }, "codex", data(), false, [])).toEqual({ kind: "isolated" });
     expect(turnEnv()).toMatchObject({ CODEX_HOME: mausHome("codex"), CODEX_SQLITE_HOME: mausHome("codex") });
     expect(linksTo(join(mausHome("codex"), "auth.json"), join(shared, "auth.json"))).toBe(true);
     expect(linksTo(join(mausHome("codex"), "config.toml"), join(shared, "config.toml"))).toBe(true);
     expect(turnEnv({ CODEX_HOME: shared, CODEX_SQLITE_HOME: join(root, "elsewhere") }).CODEX_SQLITE_HOME).toBe(mausHome("codex"));
   });
 
-  it("keeps the person's home when the login may be in the keyring, cannot be linked, or the home is MausBot's already", () => {
+  it("leaves the environment unchanged for unavailable logins and already app-owned homes", () => {
     write(join(shared, "auth.json"), "person's sign-in");
     write(join(shared, "config.toml"), 'cli_auth_credentials_store = "keyring"\n');
     expect(turnEnv().CODEX_HOME).toBeUndefined();
@@ -230,7 +231,7 @@ describe("keepChatsOutOfCodexHistory", () => {
     expect(turnEnv().CODEX_HOME).toBeUndefined();
   });
 
-  it("keeps the person's home when it has no login file or a system-wide setting may put the login in the keyring", () => {
+  it("leaves the environment unchanged when no login file or managed credential settings prevent isolation", () => {
     write(join(shared, "config.toml"), 'model = "gpt-5"\n');
     expect(turnEnv().CODEX_HOME).toBeUndefined();
     expect(existsSync(mausHome("codex"))).toBe(false);
@@ -243,7 +244,7 @@ describe("keepChatsOutOfCodexHistory", () => {
     expect(turnEnv({}, false, [managed]).CODEX_HOME).toBe(mausHome("codex"));
   });
 
-  it("keeps the person's home, and the turn going, when MausBot's Codex home cannot be made", () => {
+  it("leaves the environment unchanged when MausBot's Codex home cannot be made", () => {
     write(join(shared, "auth.json"), "person's sign-in");
     write(join(data(), "providers", "codex-own"), "a file where a folder should be");
     let env: Record<string, string | undefined> = {};
