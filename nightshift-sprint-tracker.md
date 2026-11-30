@@ -1,0 +1,388 @@
+# NightShift Sprint Tracker
+
+## Current repository handoff
+
+Recorded 2026-11-30. This is the canonical repository tracker, imported from
+attachment revision 8. Update this file as tasks are tackled; do not create
+numbered copies. The companion design is
+[`nightshift-multiplayer-harness-architecture-plan.md`](nightshift-multiplayer-harness-architecture-plan.md),
+imported from architecture revision 2. Recheck historical Git snapshots below
+against the repository before work starts.
+
+The release scope has been reviewed, but the architecture is not yet approved
+for implementation. The latest review left these design issues open:
+
+- Enforce file ownership for native bot writes. Detecting a changed hash after
+  a write does not prevent an overwrite; decide on mediated writes or a separate
+  bot working copy with version-checked application of changes.
+- Define interrupted-write recovery. Stopping a process can leave a partial
+  file; provide atomic writes or recoverable snapshots, or block takeover in
+  `recovery-pending` until the workspace is inspected.
+- Define budget guarantees. Estimated reservations and cancellation alone do
+  not guarantee a hard ceiling; use enforceable request maxima or specify a soft
+  limit and overshoot allowance. Retain uncertain reservations until resolved.
+- Exclude secrets from terminal audit records instead of logging every input line.
+- Align architecture milestone descriptions with the tracker REL IDs;
+  dependencies may execute early without changing milestone membership.
+
+Next planning action: resolve these mechanisms, confirm the operating choices,
+then have implementers estimate and assign release tasks. Phase 3 verification
+remains outstanding as described below. Adding these documents does not mark any
+implementation or acceptance task Done and does not authorize a push or deployment.
+
+This file is the sprint tracker for NightShift — the persistent agent team system. Give it to an agent as its starting brief: it states what is done, what is active, what is blocked, and what must not happen without approval.
+
+Last state reflected: 2026-11-30, corrected the same day from local Git history and the actual remote branches (agent check of the local repo, not a live-app test). Remote branch `nightshift/phase0` is at `99225b3bd`, `origin/main` at `21acf05`. Local HEAD is `16e0e209a`, with only two commits ahead of remote. Phase 3 has already been partially pushed — it is not local-only. There are now 15 commits after `825ae1f49`, not 11.
+
+## Finish line — the user's stated end-of-sprint goal (2026-11-30)
+
+> By the end of the sprint: a **production-ready multiplayer coding harness** with a Grok-bot system, where users can join into each other's coding session or work separately on different worktrees. It is a multiplayer coding system to stay on track with partners, use the same Grok bots, set sprints and tackle them together — where not only the partners are tackling the sprint at the same time, **the bot can replace the partners (humans)**. Plus a **swarm system like Antigravity**.
+
+What this changes:
+
+- The AQ layer and half the backlog stop being "later" — they are the finish line. They are now **one production release** (see **Production Release — Multiplayer Harness & Swarm** below), organised as milestones inside the release, not as overlapping sprints.
+- A sprint belongs to a **team**. Its contributors can be humans, Grok bots, or both, interchangeably.
+- **Human/bot substitution** is a first-class feature: a bot can take over an absent partner's task with its context and hand it back. There is **no conflict** with the Execution Policy's unpicked default (3): "wait when a bot is unavailable" (no bot can take the work, so wait) and "a bot can replace an absent human" (a bot *is* available and the human is not) are different situations and coexist. What remains to define — in the substitution task — is **when takeover happens and how the human reclaims control**, not whether substitution is allowed. The user already requested it.
+- **Live join is a release requirement, not an option.** "Solo + GitHub sync first, live join deferred" may be an intermediate milestone on the way, but the release **cannot finish there** — a release without partner live-join does not meet this finish line.
+- **Grok bot qualification is core release work**, not a low-priority backlog swap (see REL-18). The goal requires shared Grok *coding* bots, so authentication, coding tools, approvals, cancellation, concurrent sessions, restart recovery, and usage accounting must be explicitly checked, with user login kept separate from the credentials bots use.
+- Nothing in this section authorises starting the release work. Phase 3 verification (Next actions 1–4) remains the immediate work; the release starts only on the user's instruction. **Estimates are the implementers' to make; the user agrees priorities and the target date** — until implementers have estimated and the user has agreed priorities and a target date, this is a scoped release plan, not a committed sprint.
+
+## How to use this tracker
+
+- Work moves left to right: Backlog → To Do → In Progress → In Review → Blocked / Done.
+- A task is Done only when its checks pass and, where the task says so, its commit exists locally. Done does not mean pushed.
+- Blocked means the task cannot progress without an outside change, a decision, or another task finishing. Record the blocker in the task — do not work around it silently.
+- Update this file when you move a task: change its column, add the new commit SHA if it created one, and note any deviation from the spec.
+- Do not create a new sprint without the user's instruction. New ideas go in the Backlog pool.
+
+## Non-negotiable rules
+
+- All bots stay at Ask. Never set a bot to Full access by default.
+- No push, merge to `main`, or deploy without the user's approval of the exact diff. Local commits only until the user replies APPROVE for that diff. **Preview-merge exception (same rule as REL-16):** assembling verified branches into a local, temporary integration branch for preview is permitted after verifier pass and needs no per-merge approval; that integration branch is never pushed as-is, and merging it — or any branch — to `main`, pushing, or deploying still requires the user's approval of the exact diff.
+- No CreatorSupply or Clips work inside NightShift tasks.
+- agy / Gemini CLI is not a NightShift engine. Do not wire it in.
+- Native Codex search stays disabled — permanently, including after gateway acceptance. Per `docs/nightshift-search-gateway.md` (line 3), native hosted search remains disabled; the gateway is the only search path. No silent fallback to it. The gateway implementation already exists (`72eb6a83b`) — do not rebuild it from `8e8461461`.
+- Browser/computer use by a bot, on any host including Orgo, goes through the permission hook with a decision-log row — same rule as search and fetch. No unlogged browser access.
+- API keys and tokens never go in this file, in the repo, in `team.yaml`, or in chat. Environment variables only.
+
+## Current state at a glance
+
+| Sprint | Status | Progress |
+| --- | --- | --- |
+| Phase 1 — Review Loop | Completed | 2 / 2 done |
+| Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
+| Phase 3 — Live Search & Wiki | Active | 8 / 15 done, 1 blocked |
+| Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Not started — finish line | 0 / 26 done (REL-01–REL-26) — breakdown in its own section below |
+| Backlog pool (no sprint) | Pool | 21 tasks |
+
+Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
+
+Phase 3 breakdown: 4 in To Do, 1 Deferred, 0 in In Progress, 1 in In Review, 1 Blocked, 8 Done.
+
+The active sprint's next actions, in order, are: gateway acceptance verification, failure triage, then review of the remaining local commits. Do not restart Step 5 from `8e8461461` — that would repeat work already committed as `72eb6a83b`. The Production Release is the finish line the user set on 2026-11-30; it does not displace Phase 3 verification as the immediate next work, and it does not start without the user's instruction.
+
+Evidence status (2026-11-30 correction): the 192 full-suite failures and the trial costs quoted in this tracker are worker-reported figures carried over from earlier reports. They have no linked, dated evidence in this tracker and must not be treated as verified facts until that evidence is attached.
+
+Coverage note (2026-11-30): this tracker also covers the items that were previously only in notes or missing entirely — bot computers, the Orgo host + bot browser, the Execution Policy decisions, the review-loop event trigger, applying the Codex config to the live workspace, housekeeping (CI, name clearance, bot names), the Phase 2/3 residuals promoted to tasks, and a full breakdown of the AQ layer. The 2026-11-30 correction also adds tier-2 fetching as deferred/outstanding, and the two newer Codex changes (isolation failure handling `59dd48386`, opt-in app-owned Codex home `16e0e209a`) with their pending qualification. Audit corrections applied the same day: the former Sprint 4 + Sprint 5 are merged into **one Production Release** (REL-01–REL-26) with milestones inside; the invented substitution "conflict" is removed (the two rules coexist; takeover triggers and reclaim mechanics are what need defining); "live join deferred" is an intermediate milestone only, never a completion route; Grok bot qualification is promoted to core release work (REL-18); new release tasks cover session/task ownership (REL-19), security isolation beyond worktrees (REL-20), and production readiness split into six owned tasks (REL-21–REL-26); the swarm merge rule is resolved (local integration merges for preview are permitted after verifier pass; merge to main / push / deploy still require human exact-diff approval); and the Paseo/Up.computer/Antigravity comparison is marked **proposed, unvalidated** — an Antigravity-like swarm request does not by itself select Paseo as the implementation. Estimates are for the implementers to provide; the user agrees priorities and the target date.
+
+Consistency corrections (2026-11-30, second audit): (1) the preview-merge exception is now stated in the central Non-negotiable rules, not only in REL-16, so the merge rule no longer contradicts itself; (2) REL-19 now gives one consistent shared-editing definition — multiple contributors may edit files while exactly one execution owner controls commands and commits, with a defined stop-writes procedure on takeover; (3) estimation is assigned to the implementers throughout — the user agrees priorities and the target date only; (4) the absolute "no duplicate charge" guarantee is replaced with persisted request records, no blind replay of uncertain operations, and explicit reconciliation of uncertain outcomes; (5) CI (REL-25) is moved earlier — it validates changes throughout implementation and gates release approval, instead of waiting for deployment work. An **Operating choices still to fill in** list is added in the Production Release section; owners and acceptance criteria are finalised against those choices. This review assesses the document; it does not establish that its production requirements have been implemented or tested. The next useful artifact after these corrections is an architecture and implementation plan grounded in the existing code, not another longer tracker.
+
+Architecture-alignment corrections (2026-11-30, Revision 7 review of the architecture plan): (1) **Task worktrees already exist at the cited baseline `99225b3bd`** — `server/review-loop/git.ts:74` (`ensureBranch`) creates Git worktrees and `server/review-loop/loop.ts:603` (`ensureWorktree`) records them on tasks. Earlier "not present" wording was wrong. The release **extends this lifecycle** (sessions, recovery, previews, ownership) — it does not build a second workspace system. (2) **Isolation must be an enforceable OS/container boundary** (REL-20), not a tool-level path check: shell commands and native engine edits bypass path checks. The existing bot-box implementation (`server/bot-box/plan.ts`) is the starting point. (3) **Takeover must stop already-running processes** (REL-19): ownership epochs alone do not stop a stale shell or native editor that keeps writing without another checked API call. (4) **Shared editing is reconciled to one implementation choice** (REL-19): enforced per-file ownership + version-checked saves — simultaneous same-file collaborative editing is **not** in this release. (5) **Hard budgets use reservations and cancellation rules** (REL-16), including in-flight work at the limit. (6) **Preview access requires explicit authorization** (REL-08): membership checks, revocation, WebSocket access, and per-workspace separation — a route alone establishes none of these. **Milestone mapping is now unified (see Production Release section):** Prerequisite = Phase 3 verification (not a release milestone, no REL IDs); Milestone A = REL-01–REL-10; Milestone B = REL-11–REL-26. There is no separate Milestone C — production work lives in REL-21–REL-26 inside Milestone B. Read the architecture plan (`nightshift-multiplayer-harness-architecture-plan.md`, Revision 2) through this same mapping.
+
+Source-link status (2026-11-30): the Orgo, AQ layer, and Execution Policy history in this tracker is carried over from conversation notes and has no source links attached in this file. Treat that history as unconfirmed until source links are added — do not cite it as verified fact.
+
+## Engineering systems — Paseo vs Up.computer (comparison, 2026-11-29) — PROPOSED, UNVALIDATED
+
+**Evidence status:** this section introduces architectural choices and factual claims (token overhead, feature sets, merge behaviour) **without supporting evidence linked in this file**. Treat everything below as **proposed approaches to validate**, not settled facts or decisions. In particular: the user's request for an Antigravity-like swarm **does not by itself select Paseo** as its implementation — Paseo is one candidate, to be validated or rejected by the side-trial (REL-17). Do not switch NightShift's base or runner to either system on the strength of this section.
+
+**Up.computer — the queue system (what the user runs today).**
+
+- Saved workers triggered by task status + tag: Developer picks up To Do, Reviewer picks up Needs Review. Bots are permanent chats with their own memory that hand jobs to workers.
+- The tuned loop lives here: Developer→Reviewer, handoff packet, diff-only review, 3 failed rounds then stop for the user, agents commit only to their own branches, never push/merge/deploy.
+- Weakness for swarm/multiplayer: task agents work in the project's own folder, not separate worktrees. If two tasks edit the same files, they must stay in one queue — isolation is an instruction rule, not hard-coded. Good for sequential work, wrong for parallel editing.
+- Verdict: keep Up.computer for live CreatorSupply/Scheduler work; do not switch mid-flight. Its loop is already ported into NightShift as Phase 1.
+
+**Paseo — the daemon system (better primitives, loop not included).**
+
+- Daemon-first: the daemon owns agents, worktrees, terminals, schedules, and MCP; desktop, native iOS/Android, web, and CLI all connect to it. Cleaner always-on + phone story than Up.computer's desktop + PWA.
+- Orchestration primitives: parallel agents each in their own worktree, agents can create worktrees and launch/message other agents across providers, cron + heartbeats, plugins, TypeScript SDK, Docker. Lowest token overhead in the 2026-11-26 check (22.2K for "hi" vs T3 Code's 52.7K).
+- Swarm pieces as skills: `/paseo-handoff` (hand work between agents), `/paseo-advisor` (second-opinion agent), `/paseo-committee` (two contrasting agents root-cause + plan), `/paseo-loop` (loop against acceptance criteria, optional verifier).
+- Merge behaviour differs from Antigravity `/swarm`: Paseo does **not** auto-merge — the user inspects diffs and chooses what to merge. `/swarm`'s coordinator merges verified branches itself. NightShift keeps the user's rule either way (see Non-negotiable rules): human gate with exact-diff approval for merge to `main` / push / deploy, with the preview-only local integration-merge exception after verifier pass.
+- A swarm-style trial for Paseo was drafted (see REL-17). Draft only, nothing installed.
+- Verdict (2026-11-29, unvalidated): Paseo looked like the better daemon; Up.computer is better for the user today. Proposed for NightShift: borrow Paseo's daemon/SDK/schedule patterns; do not switch base. This verdict is a hypothesis for the REL-17 trial to confirm or overturn.
+
+**How both might be used inside the release (proposed — to validate, not decided):**
+
+1. **From Up.computer (already ported, Phase 1 — this part is built):** the sequential quality loop — packet → build → diff-only review → 3-round cap → human gate. Proposed as the per-task engine inside every worktree, whether a human or a bot owns the task.
+2. **From Paseo (candidate, unvalidated):** the parallel layer — daemon-owned terminals/schedules, agent-launching-agent, handoff/loop skills as NightShift bot tools, per-worktree preview URLs. Note: NightShift task worktrees already exist in the review loop (see REL-05) — Paseo is not needed to "add worktrees," and no second workspace system is to be built. Proposed as what makes "work separately" and "bot replaces a partner" safe **together with** the REL-20 OS/container boundary (worktree separation alone is not isolation). Whether NightShift uses Paseo itself, ports its patterns, or builds its own is decided by the REL-17 trial, not by this section.
+3. **From Antigravity `/swarm` (pattern on top):** a Coordinator bot that splits work by file ownership, spins up workers + adversarial verifiers, parks idle at zero cost, then assembles verified branches into one integration branch for preview. **Merge rule (resolved, no contradiction):** assembling verified branches into a *local, temporary integration branch for preview* is permitted after verifier pass and needs no per-merge approval; **merging to `main`, pushing, or deploying always requires the user's approval of the exact diff.** The integration branch is never pushed as-is.
+4. **Human/bot substitution** is proposed to fall out of 1 + 2: a task's context = handoff packet + worktree + chat. When a partner drops out, the Coordinator reassigns the worktree to a bot with the packet; when the partner returns, the bot hands back with a fresh packet. Ownership and reclaim rules are defined in REL-15 / REL-19, not assumed here.
+
+## Sprint 1 — Phase 1: Review Loop
+
+Status: completed. Goal: Developer→Reviewer loop with handoff packet, diff-only review, and a human diff-approval gate.
+
+| Task | Column | Priority | Assignee | Label |
+| --- | --- | --- | --- | --- |
+| Developer→Reviewer loop with handoff packet and diff-only review | Done | High | Developer | Phase 1 |
+| Human diff-approval gate: no push, merge, or deploy without approval of the exact diff | Done | High | Chief | Phase 1 |
+
+Details:
+
+- **Developer→Reviewer loop with handoff packet and diff-only review** — Ported from the Up.computer Developer→Reviewer loop; 3-round cap, then stop for the user.
+- **Human diff-approval gate** — Bots work on `feat/<task>` branches; nothing ships without the user's approval.
+
+## Sprint 2 — Phase 2: Routines & Service Trust
+
+Status: completed. Goal: Unattended weekly routine under service trust, with MEMORY.md diff-before-save. Pushed at `825ae1f49` on `nightshift/phase0`.
+
+| Task | Column | Priority | Assignee | Label |
+| --- | --- | --- | --- | --- |
+| Weekly scan routine runs unattended (Mon 06:00 UTC) | Done | High | Researcher | Phase 2 |
+| Service trust: local-command approvals refused (`OMB_LOOPBACK_TRUST=service`) | Done | High | Developer | Phase 2 |
+| Fresh conversation per research task; cost flat at ~$0.30/run | Done | Medium | Developer | Phase 2 |
+| MEMORY.md changes only via Keeper diff cards, approved by the user | Done | Medium | Keeper | Phase 2 |
+
+Details:
+
+- **Weekly scan routine** — Fires only if the server runs via `nightshift\start.ps1`. Researcher writes its packet; Keeper reports; zero cards answered by an agent.
+- **Service trust** — Approvals come from a signed-in browser or app session; the CLI needs a token file kept outside every bot folder.
+- **Fresh conversation per research task** — Fixed the Step 3 context growth (166k→393k input tokens) so weekly runs stay flat at about $0.30 per run (worker-reported cost, unverified — see Evidence status at the top).
+- **MEMORY.md via Keeper diff cards** — File stays untouched while a card is pending; Keeper re-proposes a fuller change each run.
+
+Known residuals from Phase 2 (not sprint blockers): Keeper's chat grows about 6k input tokens per run, Keeper re-proposes a fuller MEMORY.md change each run so older cards go stale, a hard kill loses the token count for part of a turn, Keeper turns are booked only in the ledger, and bot identity is self-declared for a bot's own step but cannot approve under service trust. The actionable residuals are now also tracked as backlog tasks below — do not treat this paragraph as their only record.
+
+## Sprint 3 — Phase 3: Live Search & Wiki
+
+Status: active. Goal: Live search with citations and a Keeper-maintained wiki in `docs/wiki/`. 15 commits after `825ae1f49`; remote `nightshift/phase0` is at `99225b3bd` (partially pushed), local HEAD is `16e0e209a` with only two commits ahead of remote. `origin/main` is still `21acf05`.
+
+### To Do
+
+| Task | Priority | Assignee | Label |
+| --- | --- | --- | --- |
+| Step 5: verify the gateway and complete acceptance trials | Critical | Developer | Phase 3 · Step 5 |
+| Triage the 192 full-suite failures against the baseline | High | Reviewer | Phase 3 |
+| Qualify the app-owned Codex home: real sign-in and refresh | High | You + Developer | Phase 3 · Codex |
+| Decide the wiki routine schedule (weekly Mon 07:00 UTC, currently disabled) | Medium | You | Phase 3 |
+
+- **Step 5: verify the gateway and complete acceptance trials** — The gateway already has an implementation, committed as `72eb6a83b`. Do not build it again and do not start from `8e8461461`; that would repeat work. Remaining work is verification only: confirm the gateway as built (SearXNG self-hosted in Docker as default backend, Brave as documented fallback, `web_search` / `web_open` to the Researcher only, every call through the permission hook with a decision-log row), then complete the acceptance trials in Next actions. Reference: the gateway documentation in the repo, `docs/nightshift-search-gateway.md`. Note: `nightshift-phase3-step5-search-gateway.md` is not in the repository — do not cite it as a repo source.
+- **Triage the 192 full-suite failures** — Worker-reported: the full-suite run ended without a summary, 192 failures observed across 65 files. Some reproduced on the untouched baseline, but they cannot all be called pre-existing yet. This figure has no linked, dated evidence in this tracker — attach it before treating the count as verified. This blocks a responsible push of the remaining local commits.
+- **Qualify the app-owned Codex home: real sign-in and refresh** — The opt-in app-owned Codex home exists (see Done), but real sign-in and refresh qualification remain pending per `docs/verification/codex-native-home.md`. Real Codex sign-in must be user-operated, as the qualification guide requires (`docs/verification/codex-native-home.md`, line 36): you complete sign-in; the developer supports fixture checks and evidence collection. Not qualified until that check passes.
+- **Decide the wiki routine schedule** — Worker-reported cost of about $0.13–$0.14 even with nothing new (unverified, no linked dated evidence in this tracker); weekly was the recommendation. Stays `enabled: false` until decided.
+
+### Deferred
+
+| Task | Priority | Assignee | Label |
+| --- | --- | --- | --- |
+| Tier-2 fetching: Crawl4AI / Obscura readers | Medium | Developer | Phase 3 · Step 5 |
+
+- **Tier-2 fetching: Crawl4AI / Obscura readers** — Deferred / outstanding. Earlier versions of this tracker described tier-2 fetching as part of the gateway plan, but the gateway documentation (`docs/nightshift-search-gateway.md`, line 81) explicitly says those readers are unimplemented. Tier 1 is the only fetch path that exists. Do not describe tier 2 as built, and do not block gateway acceptance on it unless the user says so.
+
+### In Progress
+
+No tasks in progress.
+
+### In Review
+
+| Task | Priority | Assignee | Label |
+| --- | --- | --- | --- |
+| Review the remaining local commits and approve the push | High | You | Phase 3 |
+
+- **Review the remaining local commits and approve the push** — Most of Phase 3 is already pushed: remote `nightshift/phase0` is at `99225b3bd`. Only two local commits remain ahead, at local HEAD `16e0e209a` (15 commits in total after `825ae1f49`). Already pushed does not prove already reviewed or approved — review scope depends on recorded approval, not on push status. If no approval is recorded for a pushed commit, it is in scope for review. Push of the remaining commits only after gateway acceptance verification and the failure triage. `origin/main` is still `21acf05`.
+
+### Blocked
+
+| Task | Priority | Assignee | Label |
+| --- | --- | --- | --- |
+| Verify live WebSearch/WebFetch logging in fresh trials | High | Researcher | Phase 3 · Step 4 |
+
+- **Verify live WebSearch/WebFetch logging in fresh trials** — All three live Claude trials failed with HTTP 403 (subscription refusal) before any tool ran, so live logging counts are unverified. On the Codex path this is covered by the gateway trial instead.
+
+### Done
+
+| Task | Priority | Assignee | Label |
+| --- | --- | --- | --- |
+| Phase 3 build: live-search packets with citations + wiki proposals (Steps 1–2) | High | Developer | Phase 3 |
+| Step 3: Agent/Task tools removed at Ask; every WebFetch forced through the hook | High | Developer | Phase 3 · Step 3 |
+| Step 4: WebSearch forced through the permission hook (Claude fix, `dd738fd98`) | High | Developer | Phase 3 · Step 4 |
+| All five roles switched to Codex (`ee5db7ec0`) — not applied to the live workspace | Medium | Developer | Phase 3 |
+| Native Codex search disabled; research blocks until the gateway is ready (`8e8461461`) | High | Developer | Phase 3 |
+| Step 5: gateway implementation on SearXNG (`72eb6a83b`) — verification still in To Do | High | Developer | Phase 3 · Step 5 |
+| Codex isolation failure handling (`59dd48386`) | Medium | Developer | Phase 3 · Codex |
+| Opt-in app-owned Codex home (`16e0e209a`) — implementation only, qualification pending | Medium | Developer | Phase 3 · Codex |
+
+Details:
+
+- **Phase 3 build (Steps 1–2)** — Packets cite opened pages with URL and access date; sources reranked by freshness with the reason in the packet. Wiki routine is weekly (Mon 07:00 UTC) and still `enabled: false`.
+- **Step 3 (`09c825b82`)** — Claude Code treated Agent as needing no permission, so calls skipped the hook and left no decision-log row. Fix: Agent and Task removed from the tool list at Ask for every bot; every WebFetch forced through the hook.
+- **Step 4 (`dd738fd98`)** — WebSearch joins WebFetch in the forced-ask rule. Focused tests, lint, build, broker tests and packaged smoke passed.
+- **All five roles switched to Codex (`ee5db7ec0`)** — Claude subscription ran out; Codex-only for now. Three Codex research trials finished; packet writes approved and logged. Not applied to the live workspace.
+- **Native Codex search disabled (`8e8461461`)** — Codex native search has no equivalent approval hook, so it stays off rather than run unlogged. It remains disabled after gateway acceptance too — per `docs/nightshift-search-gateway.md` (line 3), native hosted search remains disabled and the gateway is the only search path.
+- **Step 5 gateway implementation (`72eb6a83b`)** — The NightShift-controlled search gateway exists. This task is the implementation only; verifying it and completing its acceptance trials is the separate To Do task above.
+- **Codex isolation failure handling (`59dd48386`)** — Newer Codex change, previously absent from this tracker. Recorded here as implemented per the 2026-11-30 local-repo check.
+- **Opt-in app-owned Codex home (`16e0e209a`)** — Newer Codex change, previously absent from this tracker. Implementation exists at `16e0e209a` (also the local HEAD); real sign-in and refresh qualification remain pending (see To Do) per `docs/verification/codex-native-home.md` (line 3).
+
+## Production Release — Multiplayer Harness & Swarm (one release, not started)
+
+Status: not started — **this is the finish line, as ONE production release**. The former "Sprint 4 (AQ layer)" and "Sprint 5 (harness)" overlapped and are merged here: one release, two implementation milestones inside it (Milestone A: joinable-session core; Milestone B: harness, bots, swarm, production). No task in this release is "later backlog" — all 26 are release scope. **Canonical milestone mapping (use this everywhere, including the architecture plan):** *Prerequisite (not a milestone, no REL IDs)* = Phase 3 verification (Next actions 1–6); *Milestone A* = REL-01–REL-10; *Milestone B* = REL-11–REL-26. Foundation work the architecture plan groups early (worktree-lifecycle extension, ownership/takeover, isolation boundary, Grok qualification, CI) is tracked under its REL IDs wherever they sit — REL-05/REL-08 in Milestone A and REL-18/REL-19/REL-20/REL-25 in Milestone B — and may be sequenced early by dependency without creating a third milestone. There is no Milestone C. **Estimates: to be provided by the implementers for every task (shown as TBD until they do). Target date: to be agreed with the user.** The user does not invent engineering estimates — implementers estimate; the user agrees priorities and the target date. Until estimates exist and priorities/target date are agreed, this is a scoped release plan, **not a committed sprint** — do not call it one. Owners: tasks marked Unassigned get a named owner before work starts; no task starts ownerless. Do not start this release without the user's instruction. Gate at release start: REL-01 route choice decided. Source-link status: the AQ/Orgo history summarised here has no source links attached in this file and is unconfirmed until they are added.
+
+**Operating choices still to fill in (before implementation — owners and acceptance criteria are then finalised against these choices):**
+
+- **Expected team size:** TBD — how many partners/humans the release must support concurrently.
+- **Concurrent bot limit:** TBD — maximum bots/sessions/workers running at once (caps REL-16 swarm concurrency and REL-24 load testing).
+- **Budget:** TBD — per-run / per-sprint / monthly spend ceiling for bot and model usage, and what happens at exhaustion (REL-16 parks at zero further spend).
+- **Deployment target (with its isolation boundary):** TBD — where the production harness runs (e.g. the parked Orgo option, another host, or self-hosted) — decides REL-21's deployment/upgrade/rollback work **and** REL-20's enforceable boundary. The bot box is bubblewrap-based and Linux-only, so a Windows-first target needs an equivalent boundary chosen explicitly (WSL2-hosted boxes, containers, or VM per workspace); "Windows with path checks" does not meet REL-20.
+- **Editing model:** to confirm — enforced per-file ownership + version-checked saves (REL-19). Simultaneous same-file collaborative editing is not in this release under that model; wanting it is a separate, larger decision that reopens REL-19.
+- **Takeover triggers:** TBD — the precise conditions and authority for a bot to take over an absent human's task, and for the human to reclaim it (defined in REL-15 / REL-19; examples to confirm or replace: explicit hand-off, marked away, missed check-in).
+- **Precise swarm behaviour wanted:** TBD — how closely the Antigravity-like swarm should behave (Coordinator split rule, verifier model, concurrency, when it parks vs escalates) — decides REL-16's specification; the request for a swarm does not by itself select an implementation such as Paseo (see REL-17).
+
+Until these choices are filled in, do not finalise owners or acceptance criteria that depend on them, and do not treat the release as ready to implement.
+
+**Release acceptance test (the release is not Done until ALL of this passes):** two partners and several Grok bots complete one sprint together, demonstrating: joining a session; working in separate worktrees; **safe takeover** (a bot replaces an unavailable human under the REL-19 ownership rules, and the human reclaims cleanly — including returning while the bot is mid-edit); **revoked access** (a removed team member loses session, worktree, and credential access, verified by test); **failed workers** (a swarm worker fails, is cancelled, or the budget is exhausted — in-flight work is cancelled at a safe checkpoint under the REL-16 reservation rules, remaining work is retried within limits or escalated, never silently lost or silently overspent); **preview authorization** (a non-member is denied a workspace preview and a revoked member's open preview disconnects, per REL-08); resolving conflicting changes under the REL-19 editing model (per-file ownership + version-checked saves — no silent overwrite); and **recovery from a restart without duplicate execution** — no task is executed twice and no commit is duplicated after the server restarts mid-work. For external model/API requests there is **no absolute "no duplicate charge" guarantee**: after a crash, a request may have incurred a charge before its result was recorded. Recovery must instead show: every external request is persisted (request record written before or atomically with dispatch, with its outcome state), uncertain operations are **never blindly replayed**, and every uncertain outcome is **explicitly reconciled** (checked against the provider/usage record and marked charged-succeeded, charged-failed, or not-charged) before the task resumes or is retried.
+
+### Milestone A — Joinable-session core (REL-01–REL-10)
+
+Goal: a joinable system like AQ — partner live-join, shared sessions, and a board — on top of the NightShift core. No code written. Spec delivered (Route C: WSL2 + tmux + worktrees + Tailscale, Tuff as the board); the route choice (REL-01) is still pending and **must be decided at the start of the release** — nothing else in the release starts until it is picked.
+
+| ID | Task | Column | Priority | Owner | Depends on | Estimate |
+| --- | --- | --- | --- | --- | --- | --- |
+| REL-01 | Decide Route C route: Tailscale-in-WSL first, or solo + GitHub sync first (intermediate milestone only — see Details) | Backlog | High | You | — | TBD |
+| REL-02 | Partner live-join: a partner can join a live NightShift session | Backlog | Critical | Unassigned | REL-01, REL-07 | TBD |
+| REL-03 | New chat / new branch per feature workflow | Backlog | Medium | Unassigned | REL-01 | TBD |
+| REL-04 | Shared terminal inside a joined session | Backlog | Medium | Unassigned | REL-02 | TBD |
+| REL-05 | Worktree-per-task rooms: extend the existing task-worktree lifecycle with sessions, recovery, and previews (one room per task) | Backlog | Medium | Unassigned | REL-01 | TBD |
+| REL-06 | Private vs shared rooms, with who can see/join each | Backlog | Medium | Unassigned | REL-02 | TBD |
+| REL-07 | Multi-user login: each person signs in with their own login | Backlog | Medium | Unassigned | REL-01 | TBD |
+| REL-08 | Per-workspace preview with explicit authorization: membership checks, revocation, WebSocket access, per-workspace separation | Backlog | Low | Unassigned | REL-05, REL-07, REL-20 | TBD |
+| REL-09 | GitHub PR sync for room/task branches | Backlog | Medium | Unassigned | REL-05 | TBD |
+| REL-10 | Board integration (board view of tasks/rooms) | Backlog | Low | Unassigned | REL-03 | TBD |
+
+Details:
+
+- **REL-01 route choice** — Nothing else in the release starts until the user picks the route, at release start. The two options are not a sequence; do not merge them into one plan. **Correction:** "solo + GitHub sync first, live join deferred" is **not a valid completion route** — it conflicts with the finish line. It may be an *intermediate milestone* (build solo+sync first, then live-join), but the release cannot finish there: REL-02 (partner live-join) must be Done for the release to be Done.
+- **REL-05 Worktree lifecycle (EXISTING — extend, do not rebuild)** — Task worktrees already exist at baseline `99225b3bd`: `server/review-loop/git.ts:74` (`ensureBranch`) runs `git worktree add`, and `server/review-loop/loop.ts:603` (`ensureWorktree`) records `worktree_path` on the task. REL-05 extends that lifecycle with room/session binding, recovery (see REL-26), and preview wiring (REL-08). Building a second workspace/worktree system is out of scope and a review failure.
+- **REL-08 Preview authorization (a route alone is not a boundary)** — A `/preview/<taskId>/` route by itself establishes nothing. Done requires: (1) authenticated session **and** workspace-membership check on every preview request **and** on WebSocket upgrade; (2) per-workspace separation — distinct origin/port (or equivalent) per workspace, and a preview serves only its own workspace's build output, never server data or another worktree; (3) **revocation is live** — removing a member drops their open preview sockets immediately, not at next login. Required tests: non-member denied; revoked member's open preview dies; cross-workspace URL guessing fails.
+- **Own-AQ context** — Option 1 (one shared Orgo computer for both partners) was picked, then Orgo was parked on 2026-11-23 in favour of developing on Windows first. That pick and the parking both stand until the user changes them. Source-link status: this history has no source links attached in this file and is unconfirmed until they are added.
+
+### Milestone B — Harness, Grok bots, swarm, production (REL-11–REL-26)
+
+Goal: the finish line stated at the top of this file — a production-ready harness where a sprint belongs to a team, contributors can be humans or Grok bots interchangeably, partners can join the same live session or work separately in worktrees, and a swarm coordinates parallel bot work. These tasks build on Milestone A; they do not duplicate its rows. The release acceptance test is stated at the top of this release section.
+
+| ID | Task | Column | Priority | Owner | Depends on | Estimate |
+| --- | --- | --- | --- | --- | --- | --- |
+| REL-11 | Multiplayer sessions: invite a partner, join their session, see activity (edit/terminal/execution rights per REL-19) | Backlog | Critical | Unassigned | REL-02, REL-04, REL-06, REL-19 | TBD |
+| REL-12 | Independent workspaces: isolated worktrees per task, simultaneous execution, previews, conflict-aware review/merge | Backlog | Critical | Unassigned | REL-05, REL-08, REL-09 | TBD |
+| REL-13 | Shared Grok bots: persistent roles and instructions, team access, task ownership, controlled access to credentials and tools | Backlog | Critical | Unassigned | REL-07, REL-18, REL-20 | TBD |
+| REL-14 | Shared sprint board: goals, dependencies, assignments, acceptance criteria, and progress visible to humans and bots | Backlog | High | Unassigned | REL-10 | TBD |
+| REL-15 | Human/bot substitution: a bot takes over an absent partner's task with its context, reports blockers, and hands it back | Backlog | Critical | Unassigned | REL-13, REL-19 | TBD |
+| REL-16 | Swarm Coordinator: Antigravity `/swarm` pattern (implementation approach proposed, not pre-selected — see REL-17), with the resolved merge rule and failure/cancel/retry rules plus budget reservations and in-flight cancellation at the limit | Backlog | Critical | Unassigned | REL-12, REL-13, REL-17 | TBD |
+| REL-17 | Swarm-approach side-trial: evaluate candidate primitives (e.g. Paseo) against the Up.computer baseline (draft only, not authorised) | Backlog | Medium | Unassigned | REL-01 | TBD |
+| REL-18 | Grok bot qualification (CORE): shared Grok coding bots pass auth, tools, approvals, cancellation, concurrency, restart, and usage checks | Backlog | Critical | You + Developer | REL-07, REL-20 | TBD |
+| REL-19 | Session & task ownership: join modes, single-execution-owner rules, per-file editing ownership + version-checked saves, takeover that stops and confirms processes stopped | Backlog | Critical | Unassigned | REL-02, REL-04 | TBD |
+| REL-20 | Security isolation beyond worktrees: enforceable OS/container boundary (bot-box starting point), workspace/credential/process boundaries, boundary and revoked-access tests | Backlog | Critical | Unassigned | REL-05, REL-07 | TBD |
+| REL-21 | Production: deployment, upgrades, and rollback — documented, rehearsed, reversible | Backlog | Critical | Unassigned | REL-11–REL-20 | TBD |
+| REL-22 | Production: backups and tested restore — a restore is rehearsed, not just configured | Backlog | Critical | Unassigned | REL-21 | TBD |
+| REL-23 | Production: monitoring and audit records — health, usage, and decision logs observable in one place | Backlog | High | Unassigned | REL-21 | TBD |
+| REL-24 | Production: load testing — concurrent sessions/worktrees at team scale, with measured limits | Backlog | High | Unassigned | REL-11, REL-12 | TBD |
+| REL-25 | Production: CI / source-guard — runs throughout implementation from the first release changes; CI green is a gate before release approval, result checked and linked | Backlog | High | Reviewer | REL-01 (starts with implementation; no dependency on REL-21/deployment) | TBD |
+| REL-26 | Production: unfinished-worktree recovery — restart mid-work resumes or safely discards, with no duplicate execution and reconciled uncertain external requests | Backlog | Critical | Unassigned | REL-12 | TBD |
+
+Details:
+
+- **REL-11 Multiplayer sessions** — Invite a partner, join their session, and see activity. Who may edit files, who may use the terminal, and who controls commands and commits are **not** redefined here — they follow the single definition in REL-19 (multiple contributors may edit; exactly one execution owner controls commands and commits). Built on REL-02, REL-04, REL-06, REL-07; join *modes* are defined by REL-19.
+- **REL-12 Independent workspaces** — Simultaneous execution across the **existing** task worktrees (extended by REL-05 — no new workspace system), previews under REL-08's authorization rules, and a review/merge process that handles conflicts. Built on REL-05, REL-08, REL-09. Note: worktrees separate *file changes only* — they are not a security boundary (see REL-20).
+- **REL-13 Shared Grok bots** — Persistent roles and instructions, team access, task ownership, and controlled access to credentials and tools. Bots are shared team members, not per-user copies. All bots stay at Ask; credential/tool access is scoped per role and logged. Depends on Grok qualification (REL-18) — unqualified bots are not shared.
+- **REL-14 Shared sprint board** — Goals, dependencies, assignments, acceptance criteria, and progress visible to everyone — humans and bots. Built on REL-10; this tracker is the interim board.
+- **REL-15 Human/bot substitution** — A bot can take over an absent partner's task, receive its context (**handoff packet + worktree + chat** — substitution moves all three), report blockers, and hand it back when the partner returns; reclaiming hands back a fresh packet. **No Execution Policy conflict:** "wait when a bot is unavailable" and "a bot replaces an absent human" coexist — they describe opposite availability situations. What this task must still define: **takeover triggers** (e.g. partner marks themselves away, misses a check-in, or explicitly hands off — and who may trigger takeover: the partner, the team lead, or the Coordinator) and **reclaim mechanics** (how a returning human retakes ownership mid-work, what happens to the bot's in-progress edits, and the single-owner rule from REL-19). Do not invent a conflict to resolve; define these mechanics and get the user's approval for them.
+- **REL-16 Swarm Coordinator** — Antigravity `/swarm` pattern, **not** Antigravity's auto-merge, and **not pre-committed to Paseo** — the implementation approach is whatever REL-17 validates. A Coordinator bot: splits a sprint task by **disjoint file ownership** with **frozen interfaces**, spins up parallel workers in their own worktrees plus **adversarial verifiers**, parks idle at zero cost, then assembles verified branches into **one integration branch for preview**. **Merge rule (resolved):** local, temporary integration merges *for preview* are permitted once a branch passes verification — no per-merge approval needed; **merge to `main`, push, and deploy each require the user's approval of the exact diff**, and the preview integration branch is never pushed as-is. **Failure rules (must be specified before build, defaults to confirm with the user):** a failed worker's task returns to the Coordinator for reassignment; cancellation stops the worker and leaves its worktree inspectable, never half-merged; retries are capped (proposed: same 3-round cap as the review loop) before escalation to the user. **Budget rules — reservations, not just a cap:** stopping *new* workers after exhaustion does not stop spending by workers already running, so a hard budget needs both halves: (1) **reservations** — every external model request reserves its estimated cost against the task/swarm budget *before* dispatch, in the same persisted request record used for no-blind-replay reconciliation; the reservation settles to actual cost on completion, and an uncertain outcome is reconciled (charged-succeeded / charged-failed / not-charged) before any retry; concurrent workers therefore cannot collectively oversubscribe the budget. (2) **cancellation at the limit** — at exhaustion, no new reservations are granted; **in-flight work is cancelled at its next safe checkpoint** (the current tool call finishes or is stopped under the REL-19 stop procedure), workers park, and the swarm reports spent vs cap and reserved vs settled. Existing workers never silently continue spending past the limit, and parked work is never silently dropped. Caps on **concurrency, cost, and permissions** apply throughout. Per-task work inside each worktree still runs the Up.computer loop (packet → diff-only review → 3-round cap).
+- **REL-17 Swarm-approach side-trial** — Draft only, **not authorised**: do not install Paseo (or any candidate) or run this trial without the user's instruction. As drafted for Paseo: Codex-first Coordinator (read-only plan + frozen interfaces + disjoint file ownership), Worker-A/B in their own worktrees, Verifier = Reviewer, append-only board file + handoff packets, throwaway repo first, 3-round cap, no push/merge/deploy. Purpose: measure the candidate's primitives against the Up.computer baseline **before** choosing the swarm implementation. The trial may validate Paseo, reject it, or point elsewhere — REL-16 follows its result. Trial task pick (throwaway vs CreatorSupply slice vs Scheduler slice) is still open.
+- **REL-18 Grok bot qualification (CORE)** — Promoted from the low-priority backlog "engine swap": the finish line requires shared Grok *coding* bots, so qualification is release-blocking. Explicit checks, each pass/fail with dated evidence: (1) **authentication** — bot Grok sessions authenticate reliably; **user login is separate from bot credentials** (a partner's personal Grok login is never the credential a bot runs on, and revoking one does not break the other); (2) **coding tools** — the bot can read/edit/run/test in its worktree through the same tool surface as other engines; (3) **approvals** — Ask gating works for Grok tool calls, including its subagent tool (previously unverified); (4) **cancellation** — a running Grok task can be cancelled cleanly with no orphan process; (5) **concurrent sessions** — multiple Grok bots/sessions run at once without cross-talk; (6) **restart recovery** — sessions resume or fail visibly after a server restart, with no duplicate task execution; external requests follow the persisted-record / no-blind-replay / explicit-reconciliation rule (see the release acceptance test and REL-26) rather than an absolute no-duplicate-charge guarantee; (7) **usage accounting** — Grok usage/cost is recorded per bot and per task like other engines. Real Grok sign-in, where required, is **user-operated** (same rule as Codex sign-in); agent checks use isolated fixtures.
+- **REL-19 Session & task ownership** — Define, before REL-11/REL-15 are built: **join modes** — joining a session can mean (a) *watch* (see activity/terminal, no input or edits), (b) *shared terminal* (terminal input by explicit grant from the session owner), or (c) *shared editing* (see below) — and which mode is default (proposed: watch; grants are explicit and revocable). **Shared editing — one implementation choice (reconciled):** editing files and executing are separate rights, and the editing mechanism is **enforced per-file ownership + version-checked saves** (user to confirm — see Operating choices). Git cannot recover an edit that another writer silently overwrote before commit, so the earlier tracker wording promising *preservation of simultaneous same-file edits* is withdrawn: under the chosen model, **a file has at most one editor at a time** (per-file ownership, visible in the UI, released on save or idle timeout), while **different files in the same worktree may be edited simultaneously by different contributors**. Every save is **version-checked** (the base content hash must still match; a mismatch surfaces as a conflict — never a silent overwrite), and native engine edits inside the box are detected by hash change and attributed. True simultaneous same-file collaborative editing is **explicitly not in this release**; wanting it reopens this task as a separate, larger decision. **Exactly one contributor at a time — the execution owner — controls execution:** running commands and tests, using the shared terminal for execution, and committing. Non-owners may edit (subject to per-file ownership), watch, and comment, but may not run commands or commit; editing does not grant execution rights. **Takeover — epochs alone do not stop writes:** an ownership epoch only fences *server-mediated* calls. An already-running shell or native editor can keep writing without making another checked API call, so takeover must also stop processes, in this order: (1) **fence** — bump the ownership epoch; server-mediated mutating calls from the old epoch are rejected; (2) **stop processes** — terminate the outgoing owner's process tree inside its box (PID-namespace kill / box teardown) and **confirm stopped** (process exit observed, not assumed); the new owner does not proceed until confirmation, or a bounded timeout escalates to a human; (3) **revoke write access** — the old box's worktree bind is gone with the box (mount plan is per-process); a fresh box for the new owner receives the write bind, so no stale process retains a writable view; (4) **checkpoint** — the outgoing owner (or the server, if it died) writes a fresh handoff packet from worktree state (files touched, in-progress intent, uncommitted changes); uncommitted changes stay in the worktree for the new owner, and a file is never left half-written (an in-flight write either completed as a whole before the stop or is discarded to its pre-write state). A bot that does not acknowledge the stop is treated as a stale worker: fenced, processes stopped per (2), worktree left inspectable, ownership passes without waiting for its cooperation. **Required tests:** disconnect and reconnect mid-session; a stale worker (process alive, owner gone) is detected, its processes are stopped and confirmed stopped, and its ownership is released; **a human returning while a bot is editing** — the bot's processes stop under the procedure above, it hands back a fresh packet, and it does not execute or write after transfer; a shell command running at the moment of takeover cannot write after takeover completes; two contributors attempting execution simultaneously — the second is refused, not queued silently; a second contributor attempting to edit a file already owned for editing is refused/queued visibly, and a version-mismatched save surfaces as a conflict with no silent overwrite.
+- **REL-20 Security isolation beyond worktrees** — Worktrees separate file changes; they do **not** stop a bot from reading another workspace, reaching credentials, or touching another bot's processes. **A tool-level path check does not enforce this boundary** — shell commands and native engine edits bypass it — so this task must select and build an **enforceable OS/container boundary** for the production target. Starting point: the existing bot-box implementation, `server/bot-box/plan.ts` (bubblewrap sandbox: private mounts, PID namespace, loopback-only network with egress/harness gates, seccomp) — per workspace, the worktree is bound read-write and everything else follows the box plan; credentials come only from that bot's engine home. Bubblewrap is Linux-only, so the deployment-target choice (see Operating choices) must name the equivalent boundary if the target is not Linux (WSL2-hosted boxes, containers, or VM per workspace). This task defines and tests the real boundaries: (1) a bot process cannot read/write outside its own worktree and bot folder (filesystem boundary enforced by the box, tested from inside a shell — not via the tool layer); (2) credentials are scoped per bot/role and never readable by another bot or another partner's session (tested); (3) a bot cannot signal, inspect, or attach to another workspace's processes/terminals (tested); (4) **revoked team access** — removing a team member kills their boxes, drops their sessions (including previews, REL-08), rotates harness-gate tokens, and revokes worktree access and any shared-bot control they had, verified by test after revocation, not just at the login screen. Production acceptance requires these boundary tests passing; "it runs in a different worktree" and "the tool checked the path" are not evidence of isolation.
+- **REL-21–REL-26 Production readiness (split — no single "readiness" row)** — Each row has its own owner and measurable acceptance: **REL-21** deployment documented and rehearsed end-to-end, upgrade applied and **rolled back** successfully in rehearsal; **REL-22** backup taken and a **restore actually performed** into a clean environment (a configured backup that was never restored does not pass); **REL-23** monitoring shows server health, per-bot usage/cost, and the decision/audit log from one place, with an alert path for failures; **REL-24** load test at expected team scale (partners + bots + concurrent worktrees) with measured limits recorded; **REL-25** CI/source-guard runs **throughout implementation** — set up with the first release changes (depends on REL-01, not on deployment work), validates every release change as it lands, and a green, linked CI result is a **gate before release approval**, not a check performed only at the end; **REL-26** killing the server mid-task and restarting resumes or safely discards the unfinished worktree with **no duplicate execution** (no double commit or double task run). For external model/API requests, an absolute "no duplicate charge" guarantee is **not** claimed — a request may have been charged before its result was recorded. REL-26 passes only if: request records are persisted for every external request, uncertain operations are never blindly replayed on restart, and each uncertain outcome is explicitly reconciled against the provider/usage record before any retry. A demo that only works on one laptop with the server running is not production-ready.
+
+## Backlog pool
+
+Tasks with no sprint yet. Do not start these without the user's instruction.
+
+| Task | Priority | Assignee | Label |
+| --- | --- | --- | --- |
+| Orgo host + bot browser (shared computer first) | Medium | Unassigned | Platform · Bot computer |
+| Per-bot computers: VM/container per bot as its own computer | Low | Unassigned | Platform · Bot computer |
+| Live browser/computer use for bots under Ask logging | Medium | Unassigned | Platform · Bot computer |
+| Always-on host for NightShift | Medium | Unassigned | Platform |
+| Apply the Codex team config to the live workspace (after push approval) | High | Developer | Phase 3 follow-up |
+| Live-workspace verification: `start.ps1` + sign-in/token + a real Monday scan firing (user-operated production acceptance) | High | You | Phase 3 follow-up |
+| Review-loop event trigger for routines (webhook/connected-app triggers already exist) | Low | Unassigned | Routines |
+| Execution Policy: decide the 3 open defaults | Medium | You | Policy |
+| Role library beyond the 4 starter bots | Low | Unassigned | Vision |
+| Proactive watcher and group coordinator (plan-first) | Low | Unassigned | Vision |
+| Check the CI / source-guard result for pushed commits | Medium | Reviewer | Housekeeping |
+| Clear the NightShift name: trademark + domain check | Low | Unassigned | Housekeeping |
+| Choose final bot names | Low | You | Housekeeping |
+| Keeper token booking on the task (not ledger only) | Low | Developer | Residual |
+| Hard-kill token loss: bound or fix token accounting across a kill | Low | Developer | Residual |
+| Bot identity beyond self-declared for a bot's own step | Low | Developer | Residual |
+| Wiki overlap: a wiki pass sees pending proposals before re-proposing | Low | Developer | Residual |
+| Wiki dangling links: cite durable sources, not worktree packet files | Low | Developer | Residual |
+| Half-made worktree recovery: test and fix | Low | Developer | Residual |
+| Hook-skip tools (`Read` / `Glob` / `Grep` / `TodoWrite` / `ToolSearch`): decide logging or accepted residual | Low | Developer | Residual |
+| Keeper chat growth (~6k input tokens per run; ~7.4k per report in Phase 3): bound or accept | Low | Developer | Residual |
+
+Details:
+
+- **Orgo host + bot browser** — If NightShift is hosted on an Orgo computer, it can use that computer's browser: the Orgo desktop is always on, so the bot browser is available 24/7 even when the user's laptop is closed, and the Monday scan fires because the server never sleeps. This is the natural first home for the bot-computer idea — one shared computer first, per-bot computers later. Context: Own-AQ Option 1 (one shared Orgo computer) was already picked; the Orgo subscription is currently inactive and Orgo was parked on 2026-11-23 (Windows-first). Do not restart the subscription or move hosting without the user's instruction. Source-link status: this Orgo history has no source links attached in this file and is unconfirmed until they are added. Acceptance checks — all three must pass before this is Done:
+  1. Per-bot browser profiles/contexts: bots, the user, and the partner do not share one browser profile, cookies, logins, or tabs by default. Tab/profile collisions are prevented, or the user explicitly accepts sharing.
+  2. Browser is an Ask surface: every navigation, click, and typing action goes through the permission hook with a decision-log row. No unlogged browser hole of the kind the Agent tool created in Phase 3.
+  3. Sizing and cost verified: the previous Orgo Starter was $29/mo for 1 Medium (2 vCPU / 8 GB). Test NightShift server + browser + engine CLIs under that size, or cost a Large and get the user's approval for the total monthly cost before committing.
+- **Per-bot computers** — A VM/container per bot as its own computer (the user asked about Docker for this on 2026-11-29). Separate from the shared-Orgo step above: shared computer first, per-bot computers only if scaling requires them. No design picked yet.
+- **Live browser/computer use for bots** — Today the Researcher is `computer: off, browser: false` (in Phase 2, `computer: local` needed the desktop app and failed on the server alone). Enabling live browser/computer use on any host needs the same hook + decision-log treatment as the Orgo task's acceptance check 2.
+- **Always-on host** — Today NightShift only runs while the Windows machine runs `start.ps1`. Orgo is parked by decision; Cloudroom noted only. Without this, a Monday scan is missed whenever the machine is off. The Orgo task above is one route to this; they are tracked separately because always-on could also be solved another way.
+- **Apply the Codex team config to the live workspace** — The all-Codex config (`ee5db7ec0`) was trialled in isolation only and has not been applied to the live workspace. Apply only after the remaining local commits are approved and pushed.
+- **Live-workspace verification** — User-operated production acceptance, not agent verification. After applying: the user starts via `nightshift\start.ps1` (service trust), completes the one-time browser sign-in / CLI token setup, and confirms a real Monday 06:00 UTC weekly scan fires end-to-end. Agent verification must use isolated fixtures only (per `AGENTS.md`) — an agent must not run or claim this production check. Trial success does not count as this check.
+- **Review-loop event trigger for routines** — Narrower than "event-triggered routines don't exist": webhook and connected-app triggers already exist (see `docs/nightshift-routines-memory.md`, Events, line 169). What is missing is a routine trigger for review-loop events. That missing piece is this task; do not rebuild the existing triggers.
+- **Execution Policy: decide the 3 open defaults** — The spec was delivered earlier; its three defaults are still unpicked: (1) Keeper never approves non-code, (2) no auto-approve mode, (3) wait when a bot is unavailable. The user picks; do not assume them. **No conflict with substitution:** default (3) covers the case where *no bot is available* to take work; REL-15 substitution covers the opposite case (a bot is available, the human is not). Both rules stand together — deciding (3) is **not** a gate for substitution. What substitution still needs is its takeover/reclaim mechanics, defined in REL-15. Source-link status: this history has no source links attached in this file and is unconfirmed until they are added.
+- **Role library** — Beyond the 4 starter bots (Researcher, Builder, Reviewer, Keeper). Not started.
+- **Grok as Researcher engine swap** — **Removed from the backlog 2026-11-30:** superseded by REL-18 (Grok bot qualification, core release work). The old framing — a low-priority Researcher-only swap once Grok access exists — understated the finish line, which requires qualified shared Grok *coding* bots. Grok CLI is installed but not signed in; sign-in is user-operated.
+- **Proactive watcher and group coordinator** — Part of the original persistent-team vision; not started. Note: the swarm-specific Coordinator is now tracked separately as REL-16 in the Production Release; this backlog task is the general watcher/coordinator vision, not a duplicate of it.
+- **CI / source-guard check** — The pre-push hook could not run its source-guard locally (ENOENT) and deferred to CI; the CI result has not been checked.
+- **NightShift name clearance** — NightShift is a codename only. Trademark and domain are not cleared; do not ship under this name without clearance.
+- **Final bot names** — Starter bot names are still unchosen (role names above are functional, not final).
+- **Residual tasks** — Keeper token booking, hard-kill token loss, self-declared bot identity, wiki overlap, wiki dangling links, half-made worktree recovery, the hook-skip tools, and Keeper chat growth were previously listed only as notes under Phase 2, Phase 3, and Key facts. They are tasks now; each needs its own fix-or-accept decision, not silent carry-over.
+
+## Next actions, in order
+
+1. Gateway acceptance verification: verify the gateway already implemented in `72eb6a83b` and complete its acceptance trials — at least 3 unattended Codex research runs, fresh conversation per run, zero cards answered as the user, zero messages sent as the user, zero owner sign-ins, gateway calls logged N of N, packets citing opened pages with URL and access date. The trial needs Docker running SearXNG on the Windows machine; no account or key for the default path. Do not rebuild the gateway from `8e8461461`.
+2. Triage the 192 full-suite failures against the baseline, with linked, dated evidence attached. Do not claim they are all pre-existing without that comparison, and do not treat the 192 count as verified until the evidence is linked.
+3. User reviews the remaining local commits (two ahead of remote, local HEAD `16e0e209a`), then approves the push. Review scope depends on recorded approval, not push status — already pushed does not prove already reviewed or approved, so any Phase 3 commit without a recorded approval is also in scope if the user asks. Verify remote HEAD after push and that `main` is still `21acf05`.
+4. Qualify the app-owned Codex home (`16e0e209a`): real sign-in and refresh, per `docs/verification/codex-native-home.md`. Sign-in is user-operated (guide, line 36) — you complete it; the developer supports fixture checks and evidence collection.
+5. Decide the wiki routine schedule. It stays disabled until then.
+6. After the push only: apply the Codex team config to the live workspace, then the user runs the live-workspace verification (`start.ps1` + sign-in/token + a real Monday scan) as production acceptance. Agent verification uses isolated fixtures only. Both are backlog tasks above — they do not happen as part of the push itself.
+
+Everything in the Production Release (REL-01–REL-26) and the rest of the backlog pool waits for its own instruction. The release is the finish line, but Phase 3 verification above is still the immediate work — do not skip it to start release, swarm, or trial work. When the release does start, its first decision is the REL-01 route choice; substitution needs no Execution Policy "flip" (the rules coexist — see REL-15), only its takeover/reclaim mechanics defined. In particular, do not restart Orgo, move hosting, install Paseo, or start the Orgo host + bot browser task because it appears in this tracker.
+
+## Key facts for the agent
+
+- Repository: fork of OpenMausBot (Apache-2.0 core, `enterprise/` deleted), branch `nightshift/phase0`. Remote at `99225b3bd`, local HEAD `16e0e209a` (two commits ahead), `origin/main` at `21acf05`. 15 commits in total after `825ae1f49`.
+- Bots: Researcher, Builder, Reviewer, Keeper, plus chief — all at Ask.
+- Engines: Codex only for now (Claude subscription out). Gateway must be engine-agnostic so Claude roles can return via `team.yaml` only.
+- Search backend: SearXNG default (self-hosted Docker, $0, no key, AGPL — run as a separate unmodified service, JSON API, pinned engine set). Brave Search API is the documented fallback (config + key only, no code change).
+- Search gateway: implementation committed as `72eb6a83b`; acceptance verification and trials are still outstanding (see Next actions). Do not rebuild it from `8e8461461`.
+- Fetch: tier 1 plain fetch only. Tier 2 (Crawl4AI / Obscura readers) is unimplemented, per `docs/nightshift-search-gateway.md` line 81 — tracked as Deferred in Phase 3. Public pages only, no login or paywall bypass.
+- Codex changes: isolation failure handling (`59dd48386`) and an opt-in app-owned Codex home (`16e0e209a`) are implemented. Real sign-in and refresh qualification for the app-owned Codex home remain pending per `docs/verification/codex-native-home.md`; real sign-in is user-operated (guide, line 36), with the developer supporting fixture checks and evidence collection.
+- Native search: native Codex/hosted search remains disabled permanently, including after gateway acceptance, per `docs/nightshift-search-gateway.md` (line 3). The gateway is the only search path.
+- Gateway reference: use the gateway documentation in the repo, `docs/nightshift-search-gateway.md`. `nightshift-phase3-step5-search-gateway.md` is not in the repository.
+- Live verification ownership: the real Monday scan is user-operated production acceptance. Agent verification must use isolated fixtures only, per `AGENTS.md`.
+- Routine triggers: webhook and connected-app triggers already exist (`docs/nightshift-routines-memory.md`, Events, line 169). What is missing is a routine trigger for review-loop events only.
+- Orgo / AQ / Execution Policy history: no source links are attached in this file for that history — treat it as unconfirmed until source links are added.
+- Schedules: weekly scan Monday 06:00 UTC (01:00 Toronto, 02:00 in daylight saving), fires only if the server runs via `nightshift\start.ps1`. Wiki pass Monday 07:00 UTC, `enabled: false`.
+- Costs from trials (worker-reported, unverified — no linked, dated evidence in this tracker): a full research run about $0.30–$0.34, a wiki pass about $0.13–$0.14. The 192 full-suite failures are likewise worker-reported and unverified until evidence is linked.
+- Known residuals, out of scope unless a task says otherwise: wiki passes re-propose overlapping pages, wiki links cite worktree packet files that dangle after cleanup, Keeper chat growth, half-made worktree recovery untested, and Read / Glob / Grep / TodoWrite / ToolSearch skipping the hook. The actionable ones are tracked as backlog tasks above.
+- Finish line (user, 2026-11-30): production-ready multiplayer coding harness with shared Grok bots, joinable sessions or separate worktrees, a shared sprint board, bots that can replace partners (humans) mid-sprint, and an Antigravity-style swarm. Tracked as **one Production Release, REL-01–REL-26** (Milestone A: REL-01–REL-10; Milestone B: REL-11–REL-26). Not started; Phase 3 verification is still the immediate work. Estimates: implementers estimate; the user agrees priorities and target date — not a committed sprint until that happens.
+- AQ layer: not built — no partner live-join, shared terminal, worktree *rooms*, multi-user login, per-workspace preview, GitHub PR sync, or board integration exists yet. **Correction:** task worktrees themselves **do** exist (`server/review-loop/git.ts:74`, `loop.ts:603` at `99225b3bd`) — what is missing is the room/session/recovery/preview layer on top of them (REL-05 extends the existing lifecycle; no second workspace system). Milestone A above is a breakdown only. "Live join deferred" is an intermediate milestone at most, never a completion route.
+- Isolation/takeover/editing/budget/preview mechanisms (Revision 7 alignment): isolation = enforceable OS/container boundary from the bot box (`server/bot-box/plan.ts`), never a tool-level path check (REL-20); takeover = fence + stop processes and confirm stopped + revoke the write bind + checkpoint, because epochs alone do not stop running processes (REL-19); shared editing = enforced per-file ownership + version-checked saves, simultaneous same-file editing not in this release (REL-19); hard budgets = pre-dispatch reservations + in-flight cancellation at the limit (REL-16); previews = membership-checked, revocable, WebSocket-gated, per-workspace separated (REL-08). Milestone mapping is canonical as: Prerequisite = Phase 3 verification; Milestone A = REL-01–REL-10; Milestone B = REL-11–REL-26; no Milestone C.
+- Engineering systems (PROPOSED, UNVALIDATED — no evidence linked in this file): Up.computer supplies the per-task quality loop (already ported, Phase 1); Paseo is a *candidate* for the parallel layer (worktrees, agent-launching-agent, handoff/loop tools, previews); Antigravity `/swarm` supplies the Coordinator pattern on top. The swarm request does not by itself select Paseo — REL-17's trial decides. Swarm merge rule: local integration merges for preview are permitted after verifier pass; merge to main / push / deploy require human exact-diff approval. See the Engineering systems section. Side-trial is draft only, not authorised; do not install Paseo.
+- Grok bots: qualification is core release work (REL-18) — auth (user login separate from bot credentials), coding tools, approvals, cancellation, concurrent sessions, restart recovery, usage accounting. Grok CLI installed, not signed in; real sign-in is user-operated.
+- Orgo: subscription inactive, parked 2026-11-23 (Windows-first). Own-AQ Option 1 (one shared Orgo computer) remains the picked option. An Orgo host would give bots that computer's always-on browser, subject to the three acceptance checks in the Orgo backlog task.
+- Execution Policy: spec delivered, 3 defaults unpicked (Keeper never approves non-code; no auto-approve mode; wait when a bot is unavailable). Default (3) does **not** conflict with substitution (REL-15): it covers no-bot-available; substitution covers human-unavailable. They coexist; no flip is required or pending.
+- Housekeeping open: CI/source-guard result unchecked, NightShift trademark/domain not cleared, final bot names unchosen.
