@@ -2,6 +2,19 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, Codex supporting suites compared
+
+Developer ran the login, identity, process, plan token, endpoints, catalog,
+and device auth suites at 109d61eda and baseline 99225b3bd. Both runs exited
+zero with 76 passing, zero failing, and one pending test across seven files.
+Local reports are in .omb-scratch/suite-triage/adjacent-{current,baseline}.json.
+
+The combined Codex driver report is pending. The next batch, covering
+server/review-loop and headless team apply, started on both checkouts.
+Next, compare those reports and continue the rest of Vitest in smaller
+batches. Full-suite triage remains In Progress.
+
+
 ### Work session: 2026-12-01, remaining Codex fixtures corrected
 
 Developer moved the shell policy, MCP settings, and sign-in recovery fixtures
