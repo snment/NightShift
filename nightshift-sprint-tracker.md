@@ -2,6 +2,20 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, first four Vitest shards compared
+
+Developer collected four reports per checkout. Current had 32 failures
+across 208 files. Shard assignments differed, so a separate baseline run
+covered ten missing files. After that follow-up, 24 current failures also
+failed on baseline and eight passed there. All eight are in
+server/drivers/self-answer-safety-floor.test.ts. Raw reports and the
+baseline follow-up are under .omb-scratch/suite-triage/shards/.
+
+Next, isolate that file and check its Codex fixture before attributing
+the failures to production code. Continue shards 5-32. Full-suite triage
+remains In Progress.
+
+
 ### Work session: 2026-12-01, combined Codex comparison complete
 
 The run with the fixture changes at 109d61eda ended with 342 passed,
