@@ -15,9 +15,11 @@ reruns: both checkouts passed all seven tests. Local reports are
 published-apps-{current,baseline}.json in the same triage directory.
 
 Two additional Codex end-to-end fixtures now specify app-owned homes.
-Their rerun passed all tests in codex-e2e-after.json. Cloud startup and
-independent thread cases are rerunning in noncodex-recheck.json. Continue reviewing
-these runs and new shard results. Full-suite triage remains In Progress.
+Their rerun passed all eight tests in codex-e2e-after.json. The cloud
+startup and independent thread rerun finished with 18 passed, zero failed,
+and one pending in noncodex-recheck.json. Both earlier failing cases passed
+in isolation. Continue reviewing new shard results. Full-suite triage
+remains In Progress.
 
 
 ### Work session: 2026-12-01, first eight Vitest shards compared
