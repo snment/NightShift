@@ -1,0 +1,64 @@
+{
+  "baseline": "99225b3bd",
+  "checkedAt": "2026-12-01T21:48:12.317Z",
+  "results": [
+    {
+      "report": "safety-floor-after.json",
+      "passed": 26,
+      "failed": 0,
+      "pending": 0,
+      "files": [
+        "codex-isolation-unavailable.test.ts",
+        "self-answer-safety-floor.test.ts"
+      ]
+    },
+    {
+      "report": "approval-contract-after.json",
+      "passed": 25,
+      "failed": 0,
+      "pending": 0,
+      "files": [
+        "approval-request-contract.test.ts",
+        "codex-isolation-unavailable.test.ts"
+      ]
+    },
+    {
+      "report": "codex-e2e-after.json",
+      "passed": 8,
+      "failed": 0,
+      "pending": 0,
+      "files": [
+        "cloud-routine-level.e2e.test.ts",
+        "codex-review.e2e.test.ts"
+      ]
+    },
+    {
+      "report": "noncodex-recheck.json",
+      "passed": 18,
+      "failed": 0,
+      "pending": 1,
+      "files": [
+        "cloud-onepassword.e2e.test.ts",
+        "independent-threads-api.test.ts"
+      ]
+    },
+    {
+      "report": "published-apps-current.json",
+      "passed": 7,
+      "failed": 0,
+      "pending": 0,
+      "files": [
+        "cloud-team-published-apps.e2e.test.ts"
+      ]
+    },
+    {
+      "report": "published-apps-baseline.json",
+      "passed": 7,
+      "failed": 0,
+      "pending": 0,
+      "files": [
+        "cloud-team-published-apps.e2e.test.ts"
+      ]
+    }
+  ]
+}
