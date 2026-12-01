@@ -2,6 +2,26 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, final triage in progress
+
+The user authorized all four remaining steps: investigate skill-bench and
+guest-shell, match the two unmatched cases, finish all shards, and review
+the accumulated diff for push approval. The first two steps are verified
+in 3b81e4e6b. Pair 29 has completed: current 1092 passed, zero failed,
+43 pending; baseline 1085 passed, seven failed, 20 pending. Pairs 30-32
+remain. Server typecheck, scoped lint, and accumulated diff checks passed.
+
+Phone-relay reruns failed with matching fetch errors on both checkouts
+(two tests each). Local reports are phone-relay-{current,baseline}.json
+under .omb-scratch/suite-triage/. The earlier published-apps setup error
+passed isolated reruns on both checkouts.
+
+Continue until all reports and follow-ups are consolidated. Prepare a
+reviewable exact diff and request the user's APPROVE before pushing.
+Remote branches checked this session remain docs/sprint-handoff at
+c5e89ebc7, nightshift/phase0 at 99225b3bd, and main at 21acf05ca.
+
+
 ### Work session: 2026-12-01, guest-shell and skill-bench follow-up
 
 Developer changed the guest-shell fake Codex configuration to app-owned.
