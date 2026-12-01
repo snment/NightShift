@@ -16,8 +16,14 @@ The review-loop and headless team-apply batch also matched: 176 passed
 across ten files on both checkouts, with zero failures or pending tests.
 Local reports: .omb-scratch/suite-triage/review-loop-{current,baseline}.json.
 
-Next: run the remaining Vitest files in smaller batches and compare the
-results. Full-suite triage remains In Progress.
+Developer started shards 1-4 of a 32-shard Vitest run at cfe3135a5 and
+baseline 99225b3bd. Each shard writes a separate report, log, and exit
+status under .omb-scratch/suite-triage/shards/. The local commands are
+node .omb-scratch/suite-triage/run-shards.mjs 1 4 and
+node .omb-scratch/suite-triage/compare-shards.mjs. The comparison matches
+tests across completed shards by relative file path and full test name.
+Next, check the first reports, rerun mismatches, and continue with shards
+5-32. Full-suite triage remains In Progress.
 
 
 ### Work session: 2026-12-01, Codex supporting suites compared
