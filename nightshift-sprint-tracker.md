@@ -12,8 +12,12 @@ the shared-home cases with revised names and assertions. No test that
 passed on baseline failed in this combined run. Local evidence:
 .omb-scratch/suite-triage/fixture-final.json and focused-baseline.json.
 
-Next: compare the review-loop and team-apply batch, then continue the
-broader comparison. Full-suite triage remains In Progress.
+The review-loop and headless team-apply batch also matched: 176 passed
+across ten files on both checkouts, with zero failures or pending tests.
+Local reports: .omb-scratch/suite-triage/review-loop-{current,baseline}.json.
+
+Next: run the remaining Vitest files in smaller batches and compare the
+results. Full-suite triage remains In Progress.
 
 
 ### Work session: 2026-12-01, Codex supporting suites compared
