@@ -1,0 +1,2664 @@
+{
+  "checkedAt": "2026-12-01T23:02:07.548Z",
+  "baseline": "99225b3bd",
+  "scope": "32 Vitest shards per checkout plus recorded isolated follow-ups",
+  "currentRawCounts": {
+    "passed": 38603,
+    "skipped": 1357,
+    "failed": 393,
+    "todo": 3
+  },
+  "baselineRawCounts": {
+    "passed": 38605,
+    "skipped": 1348,
+    "failed": 381,
+    "todo": 3
+  },
+  "currentSuiteErrors": [
+    {
+      "file": "server/cloud-team-published-apps.e2e.test.ts",
+      "message": "Cannot read properties of undefined (reading 'find')"
+    },
+    {
+      "file": "server/phone-relay.e2e.test.ts",
+      "message": "timed out waiting"
+    }
+  ],
+  "baselineSuiteErrors": [],
+  "classifications": [
+    {
+      "name": "server/direct-coordination.e2e.test.ts :: tells the Chief a teammate's turn stopped because its engine's settings changed",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/failed-turn.test.ts :: a failed turn the server words as a notice previews in the person's language with its code, and in English without one",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/LocalComputerSection.test.ts :: Local VM inventory UI shows unmanaged containers without offering an unsafe delete action",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/LocalComputerSection.test.ts :: VPS computer inventory UI keeps disconnected, unavailable, and empty states distinct",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/MoveToTeam.test.ts :: the bot menu has one Move to item per team, none without a team or for a bot already moving; the confirm says what goes and what stays",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/PhoneSetupFlow.publicNetwork.test.ts :: the pairing code is the only code on screen and says to scan it inside the app",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/index.test.ts :: harness HTTP API shows a card continuation that cannot start as the root's failed turn, without buzzing twice",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/index.test.ts :: harness HTTP API asks the person to sign in with one card and one notification, supersedes the older card, and resumes the bot on Done or Cancel",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/index.test.ts :: harness HTTP API keeps a room credential card owned by the member that raised it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/mcp-bot-servers.test.ts :: keeping a conversation folder's server in the bot's own folder refuses to write through a tools link the bot pointed elsewhere",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/MacLocalControl.test.ts :: Mac local computer status shows the recorded Accessibility failure and its matching recovery actions",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SidebarTiles.test.ts :: the sidebar tiles draws the main tile and a pinned tile the same: 78 by 92, radius 8, a 56px avatar over a one-line 13px medium name (main true)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SidebarTiles.test.ts :: the sidebar tiles draws the main tile and a pinned tile the same: 78 by 92, radius 8, a 56px avatar over a one-line 13px medium name (main false)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SidebarTiles.test.ts :: the tile grid puts the main bot first, then 0 pinned bots, as same-size tiles in one centred, wrapping grid",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SidebarTiles.test.ts :: the tile grid puts the main bot first, then 1 pinned bots, as same-size tiles in one centred, wrapping grid",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SidebarTiles.test.ts :: the tile grid puts the main bot first, then 2 pinned bots, as same-size tiles in one centred, wrapping grid",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SidebarTiles.test.ts :: the tile grid puts the main bot first, then 3 pinned bots, as same-size tiles in one centred, wrapping grid",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SidebarTiles.test.ts :: the tile grid puts the main bot first, then 5 pinned bots, as same-size tiles in one centred, wrapping grid",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/data/tools.test.ts :: data_export confines paths to the allowed folders, following symlinks",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/cloud-welcome/CloudWelcome.test.ts :: CloudWelcome opens on bringing this computer's stuff, before any chat: a fresh start, with nothing to copy by hand",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/cloud-welcome/CloudWelcome.test.ts :: CloudWelcome in an older app that still copies by hand, says to update it to bring the bots here by itself",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/cloud-welcome/CloudWelcome.test.ts :: CloudWelcome in the app on a Cloud of the person's own, the folders card says this computer's files are used by themselves, with nothing to press",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/package-import.test.ts :: importing a whole team brings a new install's chrome MausBot back in chrome from its own export",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access still answers by itself while the floor is off",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access raises a never-list command as a request instead of accepting it",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access hands the harness the same command line when the working directory is unknown, and the harness denies it",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access reads a legacy argv request as the command line it runs, and the harness denies it",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access still answers an ordinary legacy argv request by itself",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access raises a command the floor cannot read, and the harness leaves it for a card",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access is not held back on a Windows server, where the floor is not applied",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access goes on answering every other command by itself",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "src/components/cloud-welcome/WelcomeBring.test.ts :: the first setup step's promise on My Cloud, says it as before",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-send-files.test.ts :: which bot files a move carries lists them by path, size and sha256, never through a link",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-send-files.test.ts :: My Cloud takes a file hands main a part of a bot file, never through a link",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/thread-folder-settings.e2e.test.ts :: runs every thread of a bot with the bot's settings, and moves its threads to the working folder it is given",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CarvedAvatar.test.ts :: CarvedAvatar is what MausAvatar wears for the pumpkin body",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CarvedAvatar.test.ts :: CarvedAvatar is what MausAvatar wears for the laddu body",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/remote-access-diagnosis.test.ts :: the remote access diagnosis passes every step when the relay confirmed this computer",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/remote-access-diagnosis.test.ts :: the remote access diagnosis stops at this computer when the phone link is off, and checks nothing after it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/remote-access-diagnosis.test.ts :: the remote access diagnosis names the account when MausBot can't be reached, and still finds Same Wi-Fi working",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/remote-access-diagnosis.test.ts :: the remote access diagnosis asks to sign in when signed out, or when the relay refused this computer's sign-in",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/remote-access-diagnosis.test.ts :: the remote access diagnosis maps the account's control-plane codes to plain reasons",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/remote-access-diagnosis.test.ts :: the remote access diagnosis names the relay when it is off for this computer, busy, silent, or taken over",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/remote-access-diagnosis.test.ts :: the remote access diagnosis reads a build with no control plane as not set up, not as a failure",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/remote-access-diagnosis.test.ts :: the remote access diagnosis copies the steps, what to try and the facts as one block",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/EnginesSettings.test.ts :: Settings → Engines → setup cards keeps an API-key engine listed after its key is saved, with the key masked and Replace beside it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SignInRequestCard.test.ts :: SignInRequestCard while it waits leads with the site, quotes the bot's reason, and offers Open, Done and Cancel",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SignInRequestCard.test.ts :: SignInRequestCard while it waits says the host computer, not this one, where this computer is somewhere else",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/mcp-requests.test.ts :: MCP approval cards a restart-then-allow on a Change card resumes with the expired text and applies nothing",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/pages/bundle.test.ts :: readPageBundle does not follow its folder swapped for a link while it is being read",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/pages/bundle.test.ts :: readPageBundle does not read a file through its folder swapped for a link after the check",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/pages/bundle.test.ts :: readPageBundle with exact roots, does not follow the root itself swapped for a link",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "scripts/prepare-duckdb.test.mjs :: staging from an install finds the 1Password core beside the SDK in pnpm's store, and refuses a tree without the core it needs",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "scripts/prepare-duckdb.test.mjs :: staging from an install finds the packages through pnpm's store links",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "scripts/prepare-duckdb.test.mjs :: verifying a tree fails on a missing binding, a missing library, a link, or another version",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/chat-apps.test.ts :: a folder page will not record a video reached by a link out of the bot's folders",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/chat-apps.test.ts :: a live folder page uses the card's current title, skips files a read leaves out, and stops at a folder swapped for a link",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-computer-background.test.ts :: background commands with your own Boat key propagates cancellation during a follow-up status read",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-computer-background.test.ts :: background commands with the included Boat's relay propagates cancellation during a follow-up status read",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/title-at-boot.test.ts :: the window's name at boot is the product's name before the brand file is asked for",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CompanyBackupSettings.test.ts :: optional Company cloud backup settings shows restart instructions and no backup actions when a restore is already staged",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CompanyBackupSettings.test.ts :: optional Company cloud backup settings keeps pending-restore authority when the cloud list fails (late state: false)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CompanyBackupSettings.test.ts :: optional Company cloud backup settings keeps pending-restore authority when the cloud list fails (late state: true)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CompanyBackupSettings.test.ts :: optional Company cloud backup settings validates the selected backup before exact REPLACE and saves recovery identity before requesting replacement",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/pages/published-pages.test.ts :: publishing a page publishes a single .html file as the page, and leaves out hidden files, server code and links out of the folder",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/routes/internal-mcp.test.ts :: a card answered after OpenMausBot restarts a Change card expires, and no field the bot sent is on the stored card",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/whats-new/TeamPicture.test.ts :: is one labelled picture: four teammates, each with a Chief of Staff of their own, around the team's shared bots in two departments",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-team-private.e2e.test.ts :: Bob reads and writes his own private chat, with its words, its file, his search and his own copy of the bot",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-team-private.e2e.test.ts :: when Bob leaves the team, his private chats and everything only his are deleted, never handed to an admin",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/first-hour.e2e.test.ts :: a new Cloud's first hour opens on the Chief, who greets the person by name and asks one question, with no setup screen",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/user-errors.test.ts :: user errors the catalog's server errors are exactly the ones the server sends",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CursorAvatar.clock.test.ts :: CursorAvatar on the shared clock draws every animated mascot from one animation frame",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CursorAvatar.clock.test.ts :: CursorAvatar on the shared clock draws a sidebar full of working mascots 20 times a second",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CursorAvatar.clock.test.ts :: CursorAvatar on the shared clock paints a still mascot with its state's face and then asks for nothing",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CursorAvatar.clock.test.ts :: CursorAvatar on the shared clock redraws a still mascot when its look changes",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CursorAvatar.clock.test.ts :: CursorAvatar on the shared clock lets a small idle mascot settle to no frames, and wakes it for a blink",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CursorAvatar.clock.test.ts :: CursorAvatar on the shared clock leaves an alert glyph's layer alone between its appearances",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CursorAvatar.clock.test.ts :: CursorAvatar on the shared clock lets an unread mascot play its notice, then draws nothing while the news waits",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CursorAvatar.clock.test.ts :: CursorAvatar on the shared clock stops drawing a mascot that leaves the screen",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CursorAvatar.clock.test.ts :: CursorAvatar on the shared clock holds still under reduced motion: no body motion, blinks or spins",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CursorAvatar.clock.test.ts :: CursorAvatar on the shared clock calms an animating mascot when reduced motion is switched on",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex.test.ts :: CodexDriver turns (fake app-server) uses the instance environment for the Codex process",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex.test.ts :: CodexDriver turns (fake app-server) reasserts the selected model and provider after 'native' app-server restarts",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/onboarding/WelcomeFlow.test.ts :: a new install's first run is two screens with an AI already working: Next, then Create, and it lands in the Chief's chat",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/onboarding/WelcomeFlow.test.ts :: with no AI working yet keeps the screen's shape: the pill signs in, and the line under it offers other ways or later",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/onboarding/WelcomeFlow.test.ts :: with no AI working yet opens every other way in the Connect an AI dialog, where OpenCode's free model is only a backup",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/onboarding/WelcomeFlow.test.ts :: with no AI working yet moves on with Escape, and Enter presses the pill, never past an AI still to connect",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/onboarding/WelcomeFlow.test.ts :: other first runs gives a hosted place's admin the first screen only, then the chat",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/whats-new/WhatsNewPopup.test.ts :: the What's new popup the Team slide: shared bots first, each person's own MausBot as their inbox, what the team shares, its picture and Start a Team",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/bot-api.e2e.test.ts :: answers the card's own curl with the bot's reply, and refuses a wrong key, an API that is off, and an eleventh call in a minute",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/browser-upload.test.ts :: files a page may receive refuses any other file, including one reached through a symlink or a ..",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/chat-notices.test.ts :: chat notices the catalog's chat notices are exactly the ones the server writes",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-lending-memory.e2e.test.ts :: a link planted in a bot's memory is a change, and what it points at never reaches a turn",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/approval-request-contract.test.ts :: approval summary from driver event through persisted card to renderer renders and speaks Codex's real app-access event for undefined",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "src/lib/approval-request-contract.test.ts :: approval summary from driver event through persisted card to renderer renders and speaks Codex's real app-access event for \"Allow ChatGPT to use Safari?\"",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "src/lib/live-call-media.test.ts :: live call media explains a window without microphone support",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/live-call-media.test.ts :: a blocked microphone on a plain-http server's page, which has no microphone at all, offers no web browser",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SettingsModal.updates.test.ts :: shows this app's update where the desktop app answers, with no Download step",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/onboarding/WelcomeGate.test.ts :: who gets the welcome flow gives a hosted member a note instead, and nothing that writes the workspace config",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-computer-files.test.ts :: copy_from_computer replaces a file already there, and a link there is replaced rather than followed",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-computer-files.test.ts :: copy_from_computer refuses a link that leads out of the folder, to a folder or to a file",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-computer-files.test.ts :: copy_from_computer refuses a link made while the file was on its way, a dangling one, and a folder in the file's place",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-computer-files.test.ts :: copy_to_computer reads nothing outside the folder, under its secret folder, or that is not a file",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/UpdateBanner.updated.test.ts :: the line after the app updated itself waits until the person looks at the window, says it once, and is then forgotten",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/UpdateBanner.updated.test.ts :: the line after the app updated itself gives way to an update that is ready again",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/chat-mcp-tools.test.ts :: Chat MCP session a result over 50KB with a working folder is cut as before when the results folder is a link elsewhere",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/netlify-sites.test.ts :: finding site records in a bot's folders skips hidden folders, installed packages, links, and records that are malformed or too big",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/onboarding/beats/OrganisationRow.test.ts :: organisation sign-in row in the welcome flow offers sign-in without starting it, and never touches Settings' own acknowledgement",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/onboarding/beats/OrganisationRow.test.ts :: organisation sign-in row in the welcome flow can cancel a sign-in in progress",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/workspace-links.test.ts :: memory read through a link reads as it always did outside a Cloud home",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/workspace-links.test.ts :: memory read through a link is never read on a Cloud home: MEMORY.md, topics, their index, daily logs, search",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/local-computer.test.ts :: local computer UI eligibility keeps This computer selectable on Windows before the driver is live",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/local-computer.test.ts :: what the person reads about using this computer says what to do in plain words, never the parts underneath",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/org-library.test.ts :: the shelf card renders cards with Add, Added and update text, and no confirm step",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/PlacesRail.test.ts :: Connect to a server says how another computer's desktop app is opened from here: its Your other computers link, or My Cloud",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/PlacesRail.test.ts :: Connect to a server takes an address and a code typed apart: a code pasted alone moves to its field, and main names the server it found",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/RoomHeader.test.ts :: the room header in Simple mode shows only the room's name and up to three faces with +N",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/RoomHeader.test.ts :: the room header in Simple mode draws no +N while every member has a face",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/UpdateIndicator.test.ts :: the update button says what it holds",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/UpdateIndicator.test.ts :: the update card opens centred with the version, highlights and Restart to update, which installs",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/UpdateIndicator.test.ts :: the update card says the update installs by itself the next time the person is away, and still offers Restart",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "scripts/testing/analytics-docs.test.ts :: docs/analytics.md is the page the docs site shows",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: Boat's credit offer shows once to someone who used the app before this launch: what Boat gives, that they claim it themselves, Get Boat, the claim and Not now",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: the product-updates question after the update comes after What's new, never with it, and right after it closes; No thanks is kept and it is never asked again",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: the product-updates question after the update waits for a new install's first reply and for a launch after the one whose welcome finished, then keeps its place after What's new",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: the product-updates question after the update waits while MausBot's first-launch card is due, then follows it in the same launch once it closes",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: the product-updates question after the update never during onboarding, the tour or Settings; it shows once they are done, before the other cards",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: the product-updates question after the update signed out: an optional email; Yes sends it with no account and keeps the receipt. Signed in: one tap, on the account",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: the product-updates question after the update not on a branded build, a saved server's page, or in a remote client's window; My Cloud's own page asks too",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card is one corner card: its mark, the title, the one line, a sponsor label, one primary button, Not now and close, and no key button",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card stays until acted on: no timer ends it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card goes to someone who never used a bot, once the welcome and any first chat are out of the way",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card is on every page: the desktop, My Cloud, a Team Cloud's Member and a browser",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card the only two exceptions: a white-label build, and a desktop whose organization refuses ModelGo",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card never reaches a Team Cloud's member; its Owner and Admins, who choose its providers, still see it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card after an update, What's new takes the launch and the card follows it in that same launch once it closes, then never again",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card follows the product-updates question when that follows What's new",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card a notice to act on keeps its place: the move popup or a trial's notice comes first, and the card follows it once closed",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card a card left up keeps the corner: the card waits for it to close",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: ModelGo's sponsor card follows a closed notice only where it may show at all: not on a branded build, an organization that refuses it, a move to My Cloud or a call",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: Update MausBot on your phone shows once this computer's link ended and a paired phone has an older app: the phone, what to do, Open Phone & devices and Not now",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: Update MausBot on your phone names how many phones when more than one has an older app",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: Update MausBot on your phone shows on a branded build too, as Settings → Phone & devices explains it there",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: Update MausBot on your phone is a notice to act on: ahead of the sponsor's card, which follows once it is closed, and behind the Grok Bot popup",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/AppNotices.test.ts :: Update MausBot on your phone waits while it can't tell yet, and over a live call",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/DecisionModelSettings.test.ts :: DecisionModelSettings with OpenRouter maps every OpenRouter failure to a fixed sentence",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/McpServersPanel.hosted.test.ts :: the Agentcard tile draws a glyph and never an Agentcard logo, and says Agentcard keeps the cards",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/UpdatesConsent.test.ts :: Settings → General: Product updates by email reflects the account's answer, and turning it off withdraws; on again is one tap when signed in",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/UpdatesConsent.test.ts :: Settings → General: Product updates by email signed out, turning it on asks for an optional email first; No thanks changes nothing, Yes records it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/themes/tool.test.ts :: app_settings theme actions copies an image only from the bot's own folders or this conversation's attachments",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/automations/automations.test.ts :: on a Cloud never asks the person to keep the app open for another app's automation",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/published-apps/PublishedAppsPage.test.ts :: apps on the hosting the Cloud plan includes says plainly where each app is hosted",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/bot-api-as-owner.e2e.test.ts :: runs a marked key's thread at the bot's level as the owner's work, keeps the never-list, and stops when the mark comes off",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/mac-cua-permissions.test.ts :: macOS CUA permission recovery names only the grants the host reported missing",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/FilesView.test.ts :: Add a folder a refused folder (app-data) gets one plain sentence and only OK",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/FilesView.test.ts :: Your bots' work switches saving what Cloud bots make, says where it goes, and opens that folder",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/RoutineCalendarPage.simple.test.ts :: routine editor shows a saved startup choice when the simple editor opens",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/TalkShortcutRow.test.ts :: TalkShortcutRow shows the switch on with the key in its subtitle, and turns it off",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/TalkShortcutRow.test.ts :: TalkShortcutRow shows nothing when the setting can't be read, and says so when a change fails, keeping the row as it was",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/TalkShortcutRow.test.ts :: TalkShortcutRow holds the switch and the key while a change is on its way, so two changes never cross",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/delete-leftovers.test.ts :: a deleted conversation's engine sessions never follows a link out of an engine's folder",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/delete-leftovers.test.ts :: a deleted conversation's engine sessions never follows a link out of the data folder to an engine home",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/delete-leftovers.test.ts :: a deleted bot never follows a link out of the data folder",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/delete-leftovers.test.ts :: the helpers removes only what is plainly under its root",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-onepassword.e2e.test.ts :: when an image lacks the SDK, says so plainly and never blames the token",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/routine-lines.test.ts :: the catalog's routine lines are exactly the ones the server stores",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/team-computers.test.ts :: named team computer ownership does not follow a registry symlink or return writable internal entries",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/email/client.test.ts :: an attachment's file is only ever made new: never over a file, and never through a link planted there",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-team-routines.e2e.test.ts :: a member's routine for the shared chat lands where everyone reads it, run by the schedule or by an admin; Just me stays theirs",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-team-routines.e2e.test.ts :: when Bob leaves, his private routines go and the shared ones he wrote are handed over and keep running",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/question-routing.e2e.test.ts :: Just do it: nothing a bot can settle reaches the person hands Dachs's question to Fuchs, and with no answer from Fuchs Dachs goes on with its default and says so: no card, notification or inbox line for Marco",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/question-routing.e2e.test.ts :: Just do it: nothing a bot can settle reaches the person takes Fuchs's own answer, sent to Dachs with coordinate_bots, as the answer: no new work, and Dachs's card says Fuchs picked it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/question-routing.e2e.test.ts :: Just do it: nothing a bot can settle reaches the person asks Marco only for the sign-in he alone can do, once, while Otter's part finishes and Fuchs carries on; his line in Dachs's chat carries Dachs on",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/question-routing.e2e.test.ts :: Ask me first: a question waits for the person, and an answer counts wherever they give it settles Dachs's question with Marco's answer passed on by Fuchs: no new task, the card and its inbox copy follow, and Needs you clears",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/question-routing.e2e.test.ts :: Ask me first: a question waits for the person, and an answer counts wherever they give it keeps a waiting question across a restart without posting it again: one card, one inbox line, no second notification; the answer after it reaches Dachs",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/question-routing.e2e.test.ts :: Ask me first: a question waits for the person, and an answer counts wherever they give it drops a question whose asking turn is gone from Needs you and the inbox once the work goes on without it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/agents-bridge.test.ts :: what a bridged turn is listed names every hot tool the catalog really has, so a renamed tool cannot fall out of the list unnoticed",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/fill-login-turn.test.ts :: fill_login outside the bot's own browser says plainly why a saved login is not filled on a screen when the run can move",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/fill-login-turn.test.ts :: fill_login outside the bot's own browser says plainly why a saved login is not filled on a screen when the run cannot move",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/fill-login-turn.test.ts :: fill_login outside the bot's own browser says plainly why a saved login is not filled on a screen when the run has no browser here",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-sync-store.test.ts :: resolves a path only inside its folder, never through a link",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-sync-store.test.ts :: lists a folder with hashes, hashing again only what changed",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/codex-review.e2e.test.ts :: persists one visible review timeout while reply completes",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "src/lib/updater.test.ts :: says the updater's own words in the app's language, and keeps a message main could not classify",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/brief-cards.test.ts :: the brief's cards word a watch's failure as the catalog does",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-routine-level.e2e.test.ts :: a Full access bot's routine from the owner's chat runs at Full access after the bot authored a skill there, on Claude and Codex",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/cloud-sync.test.ts :: turning off with delete trashes synced files, keeps what sync never carried, and never follows a linked root",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-sync.test.ts :: treats a folder whose copy was replaced by a link as missing",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-team-mausbot-reach.e2e.test.ts :: hands work to Sales privately: the result comes back to Mira whole, and Ben and the Admin see nothing of it anywhere",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/routine-display.test.ts :: where a routine runs on a desktop, a routine starts while MausBot is open there",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CloudAccountSettings.test.ts :: sign-out asks first, says what keeps running, and Cancel keeps you signed in",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CloudAccountSettings.test.ts :: a free account may add a Cloud, and is told what to do if it bought with another email",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CloudAccountSettings.test.ts :: on the person's own Cloud, Settings shows the plan read only, with Manage, and Sign in again once this computer's sign-in ended",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CloudAccountSettings.test.ts :: on My Cloud once it is home, Settings is that app's own: the plan is managed on the Plan page, never in another app",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CloudAccountSettings.test.ts :: only shows the status of a Cloud that is not Ready, and a later sign-out starts nothing",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/independent-threads-api.test.ts :: independent bot tasks through the isolated control surface runs a second engine of the same bot in the selected project folder at the same time",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: a bot's memory and a lent Mac (server/lending-memory.ts) a damaged or linked record fails closed for the bots that existed then, and only those",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: a bot's memory and a lent Mac (server/lending-memory.ts) reads a working folder, .claude or skills folder that is a link through it, as before",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: a bot's memory and a lent Mac (server/lending-memory.ts) sees a second change made within the same tick of the filesystem's clock as the first, in a folder and in a file",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a conversation's new folder holding only the harness's links changes nothing",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a foreign turn that only got its folder set up, or an owner's conversation opened meanwhile, flags nothing",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a write the harness makes for the owner still counts as theirs after a new folder appeared meanwhile",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: .claude/skills/evil/SKILL.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: .agents/skills/evil/SKILL.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: .grok/skills/evil/SKILL.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: .claude/commands/ship.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: .claude/agents/reviewer.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: .claude/settings.json",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: .claude/settings.local.json",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: .claude/CLAUDE.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: .mcp.json",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: CLAUDE.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: CLAUDE.local.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: AGENTS.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) anything a turn writes in its own new folder is a change: AGENTS.override.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a harness skill's name is no cover: a real folder or any other link under it is a change",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a link into the bot's own skills folder is the harness's only for a skill it has switched on",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a link whose text is the word for a missing target never passes for the harness's",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a skills folder that is itself a link is a change, whatever it holds",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) what the harness's link points at still counts, once, also with no link in the bot's own folder",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a real folder under a skill's name in the bot's own folder neither hides the skill nor hides behind it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) swapping an enabled skill's folder for a link to something else is a change",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a folder full of the harness's links is read whole, and something planted among them still counts",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) the harness taking back a link it no longer wants flags nothing; a link it never made still counts when it goes away and comes back different",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a record written before these links stopped counting a foreign turn in flight when the server updated flags nothing, unless it really changed something",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a record written before these links stopped counting a write for the owner right after the update is still theirs",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lending-memory.test.ts :: what the harness puts in a bot's folders, and what a bot writes there (server/lending-memory.ts) a record written before these links stopped counting a bot locked already stays locked until reviewed, and the review lists only what really changed",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/turn-images.test.ts :: turn image admission does not admit a symlink carrying an attachment-shaped name",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/locales/server-lines.test.ts :: lines the server writes for a person come from the language packs, never as English written into the code",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/cloud-send.test.ts :: the one-time move's line to a server of the person's own, names it on this computer's page, with Try again after a day of failing, and nowhere else",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ImportSettings.test.ts :: Settings → Import says what happened: looking, nothing new, not this computer, or the result",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ChatView.controls.test.ts :: thread control placement shows the provider safety guidance from the catalog, word for word",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ComputerAskCard.test.ts :: a bot's ask to turn on what it needs from the person's computer when the app there is the fix, links to it instead of a Turn on that can't work",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/GrokMoveDialog.test.ts :: Move from Grok Bot on the desktop app gives a link for Grok Bot, shows the Bots that arrive through it, and ends the link once they are imported",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/PairedPhones.test.ts :: paired phones on a phone whose older app lost its way in, says to update and pair again, with Pair again right there",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ProIntroduction.test.ts :: for someone who may buy: what Cloud does, the Admin's lowest price and money-back; Start free trial and Compare plans both open the sheet, never the website",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/handoff-files.test.ts :: sending refuses what attach_file refuses, names the path, and leaves nothing in the store",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/handoff-files.test.ts :: a bot's own inbox as a place to send from refuses a file reached through a link planted inside the inbox",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/room-panel/RoomPanel.dom.test.ts :: the Room panel's card names each way a room can answer, and the folder by its last part",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/room-panel/RoomPanel.dom.test.ts :: Who responds lists each member, then MausBot choosing, everyone and mentions only, and writes what the header picker writes",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/room-panel/RoomPanel.dom.test.ts :: Who responds says who answers instead while the decision model is off",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CloudCancelPlan.dom.test.ts :: the cancel sheet Cancel trial opens a calm sheet; the reason and both boxes go to main, then when it ends, that nothing is charged, how long its files stay, and Keep my plan",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SidebarProfileMenu.test.ts :: updateLabel names the version it is ready to install",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SidebarProfileMenu.test.ts :: updateLabel distinguishes native preparation from restart readiness",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/TeamPhoneCard.test.ts :: Open on your phone, on a Team Cloud: the phones it opened says when there is none yet, and shows the phone that scans the code without a reload",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/secret-cards.test.ts :: the card a bot asks for a key or secret with asks in the language of the conversation's person",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/secret-cards.test.ts :: the card a bot asks for a key or secret with asks in English where no language is known",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/host/secret-cards.test.ts :: a secret a card saves to the Vault is not another bot's, and a file for one saved for OpenMausBot's tools only needs its own card",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "evals/runners/run-skill-bench.test.ts :: skill bench runner produces the alpha report for the fixture skill with known outcomes",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/engine-status-reads.e2e.test.ts :: detects a slow CLI across concurrent status reads and continues a saved chat",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/engine-status-reads.e2e.test.ts :: detects a empty-once CLI across concurrent status reads and continues a saved chat",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/lent-copies.test.ts :: a lent folder while its computer is away never leaves the folder, and never follows a link",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/workspace-backup.test.ts :: encrypted full workspace backups refuses external and arbitrary internal symlinks while reporting omitted managed discovery links",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/workspace-backup.test.ts :: encrypted full workspace backups saves links inside one workspace as copies of what they point to, and refuses loops and links to other workspaces",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/workspace-backup.test.ts :: encrypted full workspace backups leaves out node_modules and links in conversation work folders, and says so",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CloudComputerRecovery.dom.test.ts :: the computer's own state line leaves the line to the recovery while MausBot is restarting the computer",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CloudComputerRecovery.dom.test.ts :: the computer panel's recovery row shows what MausBot did, in Simple mode too, with the buttons",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CloudComputerRecovery.dom.test.ts :: the computer panel's recovery row holds the buttons while a restart or replacement is under way",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: linkSharedCodexHome links the person's Codex home into the plan's, but never its sign-in, chats, local folders or SQLite journals",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: linkSharedCodexHome removes links to the person's chats from before, and leaves the chats themselves where they are",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: linkSharedCodexHome removes links to the person's chats even when their home cannot be shared",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: linkSharedCodexHome links the person's own login into a home that uses it, and says when it cannot",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: linkSharedCodexHome keeps the plan's own sign-in real and removes a link that stands in its place",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: linkSharedCodexHome changes nothing on a second run, and repoints a link the person's home moved away from",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: keepChatsOutOfCodexHistory runs a turn on the person's own login in MausBot's Codex home, with their login and setup linked in",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: keepChatsOutOfCodexHistory leaves the environment unchanged for unavailable logins and already app-owned homes",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: keepChatsOutOfCodexHistory leaves the environment unchanged when no login file or managed credential settings prevent isolation",
+      "baselineStatus": "failed",
+      "rerun": "failed",
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/mcp-remote-proxy.test.ts :: scoped remote MCP subprocess filters and executes over http with private headers and orderly shutdown",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/mcp-remote-proxy.test.ts :: scoped remote MCP subprocess filters and executes over event-stream with private headers and orderly shutdown",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/mcp-remote-proxy.test.ts :: scoped remote MCP subprocess filters and executes over sse with private headers and orderly shutdown",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/secret-requests.e2e.test.ts :: keeps a file secret and a ref secret out of every record, and the bot uses each once",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/setup-import.test.ts :: finding what another AI tool already set up on this computer lists each valid skill once by name, Claude Code first, skipping dot folders, loose files and broken SKILL.md",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/setup-import.test.ts :: finding what another AI tool already set up on this computer offers a skill until it is brought in, again once it or its copy changes, and never one another folder's skill named so",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/setup-import.test.ts :: finding what another AI tool already set up on this computer never lists, opens or returns a credential, session, history or transcript file",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/setup-import.test.ts :: finding what another AI tool already set up on this computer follows a linked skill folder only while it stays a skill folder in the home folder, never into a folder macOS guards or a tool's logins",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/setup-import.test.ts :: bringing skills in copies each skill's text files once, read-only, for every bot, and leaves out binary, oversized, linked and private files",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ComputerPanel.browser.test.ts :: Computer panel Works on lists neither on My Cloud, and says why",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SidebarProfileMenu.updates.test.ts :: offers the restart once an update has downloaded by itself",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/keys/KeysPage.dom.test.ts :: Boat's credit offer on the Boat card is always on the Boat card while the offer runs: with no key, a saved key, one a Cloud plan includes, and after its popup closed",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/routines/RoutineViews.test.ts :: routine list says a coded run result in the app language, and the run's own words otherwise",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/routines/RoutineViews.test.ts :: routine list retains visible records and latest results during a failed refresh",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/routines/RoutineViews.test.ts :: routine list does not show the empty state before hydration or on transport failure",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/routines/RoutineViews.test.ts :: routine list distinguishes a finished one-shot schedule from a successful run",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/routines/RoutineViews.test.ts :: routine list keeps the state badge where the list cannot pause, and swaps it for a switch where it can",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/routines/RoutineViews.test.ts :: routine list leaves a finished one-shot its badge: there is nothing to switch back on",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/routines/RoutineViews.test.ts :: routine list never advertises a stale next timestamp for a paused routine",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/routines/RoutineViews.test.ts :: routine list keeps showing the run at work as the latest while occurrences are skipped behind it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/routines/RoutineViews.test.ts :: routine list chooses a new pending run ahead of an older run that finished later",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-guest-shell.e2e.test.ts :: a guest's Codex turn has no shell: no environment, shell and file reads off; the owner's keeps them",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "server/cloud-guest-shell.e2e.test.ts :: a person typing into a Bot API thread whose engine needs its shell is told so in the API's words",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "src/components/SecretRequestCard.test.ts :: SecretRequestCard custom secrets says what the bot may do with it, in the bot's words and plainly, with no key link",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/Sidebar.pinned-circle-threads.test.ts :: pinned circle frame keeps a mascot crop (0) and does not force rounded-full",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/TeamWelcome.test.ts :: a new member's first screen in a team names the team and who invited them, shows who else is in it and the bots shared with them, says the privacy rule once, and offers one chat",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/TeamWelcome.test.ts :: a new member's first screen in a team an older Admin that never said who invited them, or nobody else and no bots yet: still plain, with one way on",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/TeamWelcome.test.ts :: its manners puts focus on the one action, not a ring on the heading, and a bot with no description gets a quiet line from what its copy carries",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/server-writes.e2e.test.ts :: a turn and a routine run cut by SIGTERM keep everything saved so far",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ChatView.live-status.test.ts :: Simple mode's working line is the bot's 28px avatar and one quiet friendly phrase, with the timer and size kept in its tooltip",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/TemplateCard.test.ts :: a template's chat card offers Save folder… and Upload on GitHub instead of Publish when publishing can't happen here",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-lending.test.ts :: the owner's routines a damaged or linked record grants nothing",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/grok-local.test.ts :: what the desktop app finds about Grok Bot finds only grok-bot-export files in Downloads, real files only, newest first",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/memory-store.test.ts :: resolveMemoryPath refuses a topic file that is a symlink out of the workspace",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/memory-store.test.ts :: resolveMemoryPath refuses when memory/ or memory/log itself links elsewhere",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/memory-store.test.ts :: resolveMemoryPath refuses when MEMORY.md itself is a symlink",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/pair/PairPage.test.ts :: opening My Cloud from the app needs no click and no code to type",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/pair/PairPage.test.ts :: My Cloud says where its connection starts, never 'the code shown on the server'",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/pair/PairPage.test.ts :: a team's Cloud is called by the team's name, a person's own Cloud My Cloud",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/plain-error.test.ts :: plainErrorLine reads \"Failed to fetch\" as a plain line",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/plain-error.test.ts :: plainErrorLine reads \"NetworkError when attempting to fetch resource.\" as a plain line",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-update.test.ts :: self-hosted update row explains servers that are updated elsewhere",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-update.test.ts :: the update row for another server the app shows keeps the rows of servers updated for their owner, and the row of this computer",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CallView.availability.test.ts :: call capability guidance tells a browser user only taking turns needs the desktop app",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CallView.availability.test.ts :: call capability guidance distinguishes a broken local speech service from an unsupported device",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ComputerPanel.takeover.test.ts :: taking control of a Local VM a desktop that never comes up gives the computer back and says so",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/EngineSetup.refresh.test.ts :: says plainly when the engine now runs the copy the app installed",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/app-settings/picture-file.test.ts :: a picture file a bot names refuses a file outside the bot's folders, by path, by .. or through a link",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/grok-move-mcp.test.ts :: the move MCP a Bot in Grok Bot talks to shakes hands on a version it knows, answers a ping and takes a notification without a reply",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/grok-move-mcp.test.ts :: the move MCP a Bot in Grok Bot talks to keeps a sent Bot as the importer reads it, whether it came as an object or as JSON text, and counts it in the status",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.owner.personal in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.computer.desktopOnly in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.computer.permissionsThenRestart in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.computer.notReadyDetail in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.computer.notReadyMacPermission in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.install.versionGone in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.install.notPlainFolder in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.install.unexpectedFolder in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.install.cannotWrite in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.setup.mausbotMissing in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.setup.mausbotOwnerOnly in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.secret.localService in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders serverError.share.ownBot in pt-BR and keeps its English fallback",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationUrlDeclined using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationUrlDeclinedWithUrl using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationUrlDeclinedGeneric using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationUrlDeclinedGenericWithUrl using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationFormDeclinedOne using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationFormDeclinedMany using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationFormDeclinedOneMessage using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationFormDeclinedManyMessage using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationFormDeclinedGenericOne using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationFormDeclinedGenericMany using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationFormDeclinedGenericOneMessage using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.elicitationFormDeclinedGenericManyMessage using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.codexElicitationDeclined using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.codexElicitationDeclinedGeneric using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.restartInterrupted using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.computerDesktopOnly using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.computerPermissionsThenRestart using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.computerNotReadyDetail using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders line, tool, failure and summary chat.notice.computerNotReadyMacPermission using the same coded contract",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/server-word-contracts.test.ts :: fixed server words across transport and renderer renders the routine line routines.server.retryAfterRestart without changing stored params",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/lib/team-bulk-settings.test.ts :: who can use a department's bots skips someone's own MausBot and a bot this person can't share, and never lists a bot's owner",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/EngineSetup.test.ts :: install from Settings on the server finishes the app's own signed-out copy in the app, never in a terminal",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/EngineSetup.test.ts :: API-key engine setup has no button on a remote client, whose settings hide the keys",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ServerList.test.ts :: each saved server says how it is reached and how it is doing, with one thing to do when it needs the person",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ServerList.test.ts :: the update note shows only for a server behind this app, with the command that fits its install, and hides",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/settings/SettingsWindow.test.ts :: the Settings window says which place a place page changes, and that account and app pages stay the same, without “place” for a person with one place",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/grok-move-tunnel.test.ts :: the Grok Bot link opens one quick tunnel to a listener of its own, hands over what a Bot sent, and closes both when ended",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/headless-cli.e2e.test.ts :: openmausbot headless: team apply → run --wait job → export rehearses a launch with a Chief and two teammates and exports what they made",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/headless-cli.e2e.test.ts :: openmausbot headless: team apply → run --wait job → export exports the team as a file that applies back unchanged, then renames and prunes from a second file",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/phone-relay.test.ts :: phones through MausBot Relay on a server ends a stream that stalls in its request headers or body",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/CallView.journeys.test.ts :: calling a bot off the Mac in a browser with no microphone support, says how to make the call, and no key is asked for",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/PhoneDevicesSection.page.test.ts :: Phone & devices with nothing paired and no way in on, shows one task: pair, with where to get the app in plain words and the ways in folded into one row",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/PhoneDevicesSection.page.test.ts :: Pair a device asks how the phone will reach this computer, as two choices with Same Wi-Fi first, before anything listens",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/PhoneDevicesSection.page.test.ts :: route words reads a route's state and the reach line in plain words",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ServerPairingCard.computer.dom.test.ts :: shows another computer the address with the code, and makes Copy link the main button",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/cloud-computer-lazy.e2e.test.ts :: a cloud computer starts only when the bot uses it with automatic replacement on, a computer whose machine is gone is replaced on its next use, and the bot and the person are told once",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/mcp-own-servers.e2e.test.ts :: a bot's server from a conversation folder is kept in its own folder, and a server that doesn't start rides along on no bot's turns",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/share.test.ts :: reading a folder from disk reads only the template's files and nothing a link points out to",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "scripts/testing/verification-docs.test.ts :: docs/verification recipes cite things that exist cite test files that exist",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "scripts/testing/verification-docs.test.ts :: docs/verification recipes cite things that exist are all reachable from README.md",
+      "baselineStatus": "passed",
+      "rerun": "passed",
+      "classification": "passed on isolated rerun"
+    },
+    {
+      "name": "src/components/RemoteAccessCheck.test.ts :: the connection check in Settings, shows the headline closed, and the steps and Copy diagnostics open",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/RemoteAccessCheck.test.ts :: the connection check under the pairing screen's failure message, lists the steps without a second headline",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/Sidebar.simple-mode.test.ts :: bot-first sidebar sizes bot portraits and row spacing in 'comfortable' density with threads true (advanced true)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/Sidebar.simple-mode.test.ts :: bot-first sidebar sizes bot portraits and row spacing in 'icons' density with threads true (advanced true)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/Sidebar.simple-mode.test.ts :: bot-first sidebar sizes bot portraits and row spacing in 'comfortable' density with threads false (advanced true)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/Sidebar.simple-mode.test.ts :: bot-first sidebar sizes bot portraits and row spacing in 'comfortable' density with threads false (advanced false)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/Sidebar.simple-mode.test.ts :: bot-first sidebar sizes bot portraits and row spacing in 'icons' density with threads false (advanced false)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/store.test.ts :: Store seedIfEmpty makes the new install's Chief its MausBot in chrome, introduced, and no bot after it takes chrome or silver in turn",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/RemoteComputerSection.test.ts :: remote connection Settings preserves six-digit companion pairing when the server bridge is unavailable",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/ServerPairingCard.test.ts :: pairing devices from a hosted server's settings on an OMB Cloud home, which is personal, offers no chat-only choice, lists only the owner's devices, and says why in one line",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/WorkspaceBackupSettings.test.ts :: Settings full backups uploads a raw file, validates it, and requires exact REPLACE with the staged ID",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/WorkspaceBackupSettings.test.ts :: Settings full backups does not restore client state before restart, then replaces only the initiating browser's allowlist",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/WorkspaceBackupSettings.test.ts :: Settings full backups keeps recovery intact and offers a retry when native restart fails (false)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/WorkspaceBackupSettings.test.ts :: Settings full backups keeps recovery intact and offers a retry when native restart fails (Error: Fixture restart unavailable)",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/saved-steps/store.test.ts :: RecipeStore refuses a bot id that is not a single folder name",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/mcp-sign-in-card.e2e.test.ts :: a bot adds an OAuth server and asks the person to sign in; they sign in on the provider's page and the bot carries on by itself with the server's tools",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/mcp-sign-in-card.test.ts :: the Sign in card sign_in posts a connector card with source mcp and no URL in text or card",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/message-file.test.ts :: message-linked files refuses traversal and a symlink that resolves outside the allowed root",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "server/message-file.test.ts :: message-linked files refuses a folder outside the root and leaves out symlinks that escape it",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "scripts/testing/file-size-ratchet.test.ts :: source files stay a readable size no listed file grows, and no new file over 1,000 lines goes unlisted",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/EnginesSettings.app-copy.test.ts :: keeps saying OpenCode now runs the app's copy once the switched copy is Ready, until dismissed",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/EnginesSettings.app-copy.test.ts :: forgets the notice when the person leaves Settings",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    },
+    {
+      "name": "src/components/SettingsCard.dom.test.ts :: a settings card in chat on a Cloud's page, a browser or another computer's window, says where it is set and draws no switch",
+      "baselineStatus": "failed",
+      "rerun": null,
+      "classification": "also fails on baseline"
+    }
+  ],
+  "unresolved": [],
+  "counting": "Distinct relative file path plus full test name; original shard results retained and targeted reruns classified separately.",
+  "revisionNotes": "Baseline 99225b3bd. Current shards span qualification revisions with targeted reruns after fixture fixes. Vitest portion only.",
+  "classificationCounts": {
+    "alsoFailsOnBaseline": 374,
+    "passedOnIsolatedRerun": 19,
+    "unresolved": 0
+  },
+  "suiteErrorFollowups": [
+    {
+      "file": "server/cloud-team-published-apps.e2e.test.ts",
+      "outcome": "Seven tests passed on each checkout in isolation."
+    },
+    {
+      "file": "server/phone-relay.e2e.test.ts",
+      "outcome": "The same two tests failed with fetch errors on each checkout. Original setup timeout retained separately."
+    }
+  ],
+  "reportHashes": [
+    {
+      "file": "shards/current-1.json",
+      "sha256": "0c92425348a95edfdf9876b2814006fb05f250bd792814f9b80e1cbed596f2bd"
+    },
+    {
+      "file": "shards/current-2.json",
+      "sha256": "d10f90bf27ac80d26fde8c144a7a8991439f0d2e4010add30ad599d26a87aaa6"
+    },
+    {
+      "file": "shards/current-3.json",
+      "sha256": "6715065b13b827dceaecaf603ee4fabbeee57388c942ac0913ae4f5a899c1f66"
+    },
+    {
+      "file": "shards/current-4.json",
+      "sha256": "8d702c745affb5e5f84c5596746f21c887d6a8d802ff9014e88c7c250ce38f0e"
+    },
+    {
+      "file": "shards/current-5.json",
+      "sha256": "44e1c366a330c9cc807e1194603a69ac8d45b2f757b89b3010b7600b87257fd1"
+    },
+    {
+      "file": "shards/current-6.json",
+      "sha256": "c21a4cd39c9c4cd6bd050044a579f2d3b997fe443203367d169406f543967674"
+    },
+    {
+      "file": "shards/current-7.json",
+      "sha256": "460a369e1bb8cc46704722a6ed469da4f09dd442b512d7b8832039c6cc6d4531"
+    },
+    {
+      "file": "shards/current-8.json",
+      "sha256": "bf49c0aeecfc782f8d5790d7fdf72db39fa24052a4e3e3bc1dc9908c60520b93"
+    },
+    {
+      "file": "shards/current-9.json",
+      "sha256": "ef2b3ddb7772f4112004e23908f78cec9d2b8fd1f17cf6ad3e4b086ad1837f31"
+    },
+    {
+      "file": "shards/current-10.json",
+      "sha256": "b8e2c12855092b4cf4a65ab604585b1348bb47d7094476bd70a1dc89746fadba"
+    },
+    {
+      "file": "shards/current-11.json",
+      "sha256": "815eaa553ed4cf38afdd7c8d5493713b731f8cc6cad70f6c0d0d068ee0d63df0"
+    },
+    {
+      "file": "shards/current-12.json",
+      "sha256": "99709d3a5ac5695f041ab8349d921c0389c0516b83e816a3906815f5a5db1bab"
+    },
+    {
+      "file": "shards/current-13.json",
+      "sha256": "7125e0284931c903dee25028089cca941febd5a9a21484f6e5ddd41a03f64c01"
+    },
+    {
+      "file": "shards/current-14.json",
+      "sha256": "3163ffb5cf77274d8e1927ac2a0905e1b6601731007af48bdeece18ee0b68ca0"
+    },
+    {
+      "file": "shards/current-15.json",
+      "sha256": "337bdf6655f143db7aac20d7f254ce6e19000cc7ebe15ab1a61beb14c1b0b9e4"
+    },
+    {
+      "file": "shards/current-16.json",
+      "sha256": "77a01726ade27787c5d367f00e254d0f004398cee1bfc68107529e060b01aa74"
+    },
+    {
+      "file": "shards/current-17.json",
+      "sha256": "c9dda7f7ba524fbdbb55c3458fff948d451af4fc5ba8360e70d94e7271d5fbec"
+    },
+    {
+      "file": "shards/current-18.json",
+      "sha256": "6146eec8497fa1b769ab3d95545f703ac41ece22a56ad94ff26e7e5329e738ed"
+    },
+    {
+      "file": "shards/current-19.json",
+      "sha256": "c889a4705d0e77b132202d36b7a8de94757759c37376043679df1a8f6921c2ab"
+    },
+    {
+      "file": "shards/current-20.json",
+      "sha256": "24b7ea97f5cce47471bb2248685c6c9288db225e0ae7ddd2cc3ec4ae3e3adf0b"
+    },
+    {
+      "file": "shards/current-21.json",
+      "sha256": "9600ffc989ddf90e4cd5ec757135ce087cd0400cfb0a42edb602ac94f9e59830"
+    },
+    {
+      "file": "shards/current-22.json",
+      "sha256": "6ca3ee63971a0db6217be7cbb9cedc3847f201c89d6d589bd12511fbdf06e8a2"
+    },
+    {
+      "file": "shards/current-23.json",
+      "sha256": "2a703505ca14fea85c51a9f6f839f8e8ab8a9deec12b44306377a0afe74ff305"
+    },
+    {
+      "file": "shards/current-24.json",
+      "sha256": "62efb96e04cba03a3cad6652df68376f02654e23f3d5c1f4d2e9b485d7c9ee00"
+    },
+    {
+      "file": "shards/current-25.json",
+      "sha256": "c7423a96d419929be70832fea1a42456b3d94e39b7367ef99ad30824eecd4032"
+    },
+    {
+      "file": "shards/current-26.json",
+      "sha256": "c188d30a95cefcbe2ef64da9644eb1fccdab7519074f59eb8d2521825440ca08"
+    },
+    {
+      "file": "shards/current-27.json",
+      "sha256": "f131e9f57327bd633d2c88f51583aa7978ba215fe6734d052768ad67f266d26e"
+    },
+    {
+      "file": "shards/current-28.json",
+      "sha256": "08d956316568f4253dcc8d7bec88c5db9952b0ab1136cc249099660d780d70b3"
+    },
+    {
+      "file": "shards/current-29.json",
+      "sha256": "a24abfcc87e3db72a1346281605e2ab1737c350658aa906257cc1ab431698bf9"
+    },
+    {
+      "file": "shards/current-30.json",
+      "sha256": "777bdd5baaadb5ac7d71f9bc1a124ce28bc4ba496e7a64fd7869797fd3f4e5fe"
+    },
+    {
+      "file": "shards/current-31.json",
+      "sha256": "284a302daa299664d9ceef249efdec671de54745be9a2d3e1aaf478a3bb46873"
+    },
+    {
+      "file": "shards/current-32.json",
+      "sha256": "9eb9c2d7037d07265661117d360ad1cf3a916e04c3c482cdb1ac065f2d67c46b"
+    },
+    {
+      "file": "shards/baseline-1.json",
+      "sha256": "506207ede7be86b1fbd8058561ecc790a25ff0471447f6b2bf6b0490511930f0"
+    },
+    {
+      "file": "shards/baseline-2.json",
+      "sha256": "9df86983b62f45c9403459b773d73f1dabf3179cb2107015bba62adfdac2d472"
+    },
+    {
+      "file": "shards/baseline-3.json",
+      "sha256": "1b4a758f6bc8ffa99d9dc7cde6e7690160e9d7be3c9b6111156d411aab6c24a4"
+    },
+    {
+      "file": "shards/baseline-4.json",
+      "sha256": "881ba2d68be6ed18200d4dcd3c0e315246e1cca620abfbc165331d7632863c09"
+    },
+    {
+      "file": "shards/baseline-5.json",
+      "sha256": "e72808c6caedae74e0cd80631c07fcf2645769fc84b3eae0323fdc48c13faa78"
+    },
+    {
+      "file": "shards/baseline-6.json",
+      "sha256": "ae827cd7ed640b88992e3cdbfab3bb162f072a07485f815983365b8fa4870b64"
+    },
+    {
+      "file": "shards/baseline-7.json",
+      "sha256": "149e82f20cbaab2936a40b8ca48abc3cac4b38b4aded6e4b277be7992a48bf1d"
+    },
+    {
+      "file": "shards/baseline-8.json",
+      "sha256": "cccd713aec4ea57e7509b01c7b6fa8119c3f64e4f8316eab34f77e86137f4546"
+    },
+    {
+      "file": "shards/baseline-9.json",
+      "sha256": "b6d8a4a58b747f13d1b369f86eaed817a188e5196ca44417b39c6ac82dff91d0"
+    },
+    {
+      "file": "shards/baseline-10.json",
+      "sha256": "0b179e43dae8fd07c5484ca281fbda6f84ca60786d042572c1dfd1b9e5386f27"
+    },
+    {
+      "file": "shards/baseline-11.json",
+      "sha256": "b97f5e19b6de58210b1582a6a7a211206073a32ae5d80acb338cb3129697e6e1"
+    },
+    {
+      "file": "shards/baseline-12.json",
+      "sha256": "ce25a595bc8220a59550d14e48321f34bc1c25be80edcde592899f397ae98b3a"
+    },
+    {
+      "file": "shards/baseline-13.json",
+      "sha256": "aad24a4508c1c20aa38d9e2f6408839d68fe85b259644b5e21d58e8739ba8178"
+    },
+    {
+      "file": "shards/baseline-14.json",
+      "sha256": "a4a3081a7378d6a04162cbf2b09b448a52b0c15c7e01e973bbbfab5b1e4e2062"
+    },
+    {
+      "file": "shards/baseline-15.json",
+      "sha256": "d7ca1381eaa085294e695d8cd1ec2134b03af4ad4a474e8579d4a8fa91c076ae"
+    },
+    {
+      "file": "shards/baseline-16.json",
+      "sha256": "4a7df802e2ce67035d0ac8c7ae7e3fa52fb8120b6f42c1d18ebe4c2fa0738bcb"
+    },
+    {
+      "file": "shards/baseline-17.json",
+      "sha256": "215ce4fafcfe865493d7b2c6fcd65b533df80328236ffa3b1f79a115d841a290"
+    },
+    {
+      "file": "shards/baseline-18.json",
+      "sha256": "bb1ceae24b1206a0565a6e2f7f1c2e5c6c69a6e299a0c7ef926074b1dbf9d682"
+    },
+    {
+      "file": "shards/baseline-19.json",
+      "sha256": "6a6341741b17d80f7de87584c9f8161214f75f1d9b7bdc4b17e8068306222282"
+    },
+    {
+      "file": "shards/baseline-20.json",
+      "sha256": "05c072e55777cad8a64c2829d833e6d2ee681f6a32e62ad52b3c69c2a457dea1"
+    },
+    {
+      "file": "shards/baseline-21.json",
+      "sha256": "92d0c413d817f6be9856fd1a085c3cc996c7f587e656c151aaa4e53fa890ae2b"
+    },
+    {
+      "file": "shards/baseline-22.json",
+      "sha256": "229d203557898abfd41b6e546cccf739fc812265b6984de90893759fd917348d"
+    },
+    {
+      "file": "shards/baseline-23.json",
+      "sha256": "d5bcf553e5f6e1bee6056621c53a9ced6390619957a046e82cc5e60638808d54"
+    },
+    {
+      "file": "shards/baseline-24.json",
+      "sha256": "1b13f5133b224a61ef5afad7a557447dd243305e8406f7d3df7f5ece23f9cafc"
+    },
+    {
+      "file": "shards/baseline-25.json",
+      "sha256": "e3bc8a72c37496377507d44976ed9b5c6daeb47fc9c190fce7d9f5cd429adc06"
+    },
+    {
+      "file": "shards/baseline-26.json",
+      "sha256": "6b3d9902a21cdce8830230c2b59ddefebe1fc2377652f6a2bbd903233d3f3197"
+    },
+    {
+      "file": "shards/baseline-27.json",
+      "sha256": "e4d5d9136a0e39219ffa7b2a2a1dd30a60d4fc43450287dfb56aa51c436cad87"
+    },
+    {
+      "file": "shards/baseline-28.json",
+      "sha256": "4812038932e7befcbaad5637f99adf28864a8de7b496fc3ce725740039eee345"
+    },
+    {
+      "file": "shards/baseline-29.json",
+      "sha256": "d5057c528fc9f634f1483f0625036a3fc6778e5bcd984963dd8eae539b2d823a"
+    },
+    {
+      "file": "shards/baseline-30.json",
+      "sha256": "5c4683dcca75d61206e604a3769682aed6ee77905763ac974c8437a545b67df5"
+    },
+    {
+      "file": "shards/baseline-31.json",
+      "sha256": "4adb54863e7c45415f200bdfdd8333ae0cf5bc65ae9b59adb792b8b8ac8e8dc8"
+    },
+    {
+      "file": "shards/baseline-32.json",
+      "sha256": "02bc90561604b9cbeec1dc4fdb92766606da791bf235c29a774c4725019304a2"
+    }
+  ]
+}

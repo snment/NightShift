@@ -47,7 +47,7 @@ See the [machine-readable summary](evidence/codex-home/2026-11-30-offline.json).
 
 ## Baseline limitations
 
-The additional legacy `codex-shared-home.test.ts` suite had nine failures on this
+The additional legacy `server/drivers/codex-shared-home.test.ts` suite had nine failures on this
 machine. Running that suite on untouched commit `99225b3bd` also produced nine
 failures. The suite expects file/directory symlinks that this Windows process
 cannot create: direct attempts fail with `EPERM`, and dependent assertions fail

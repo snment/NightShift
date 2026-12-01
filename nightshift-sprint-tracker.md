@@ -2,6 +2,33 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, Vitest triage complete and push review prepared
+
+Owner: Developer. All 32 shard pairs completed against 99225b3bd.
+The original current run recorded 393 failing distinct test names: 374
+also failed on baseline and 19 passed on isolated reruns, including fixes.
+Both renamed baseline cases are mapped explicitly. Published-apps passed
+isolated reruns on both checkouts. Phone-relay failed the same two tests
+on both checkouts; its original setup timeout remains separately recorded.
+No assertion failure remains unclassified.
+[Consolidated evidence](docs/verification/vitest-baseline-comparison.md).
+
+Server typecheck, scoped lint, and diff checks passed. One evidence JSON
+byte-order mark was removed. Current shards span local fixture revisions;
+the evidence distinguishes original results from verified reruns. Ancillary
+test runners were outside this Vitest comparison. Baseline failures and
+real Codex sign-out/refresh qualification remain outstanding.
+
+Phase 3 is now 10/15 Done. The accumulated committed diff is ready for
+user review. Push is pending the user's APPROVE for that exact diff.
+No merge or deployment is proposed. The unrelated working-tree entry
+packages/phone-protocol/src/carved-bodies.ts was preserved.
+
+Next: user approves the exact committed diff for publication to
+origin/verify/codex-home-qualification. Repo-connected readers must select
+that branch to see these updates.
+
+
 ### Work session: 2026-12-01, final triage in progress
 
 The user authorized all four remaining steps: investigate skill-bench and
@@ -393,13 +420,13 @@ What this changes:
 | --- | --- | --- |
 | Phase 1 — Review Loop | Completed | 2 / 2 done |
 | Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
-| Phase 3 — Live Search & Wiki | Active | 9 / 15 done, 2 blocked |
+| Phase 3 — Live Search & Wiki | Active | 10 / 15 done, 2 blocked |
 | Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Not started — finish line | 0 / 26 done (REL-01–REL-26) — breakdown in its own section below |
 | Backlog pool (no sprint) | Pool | 21 tasks |
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
 
-Phase 3 breakdown: 1 in To Do, 1 Deferred, 1 in In Progress, 1 in In Review, 2 Blocked, 9 Done.
+Phase 3 breakdown: 1 in To Do, 1 Deferred, 0 in In Progress, 1 in In Review, 2 Blocked, 10 Done.
 
 Gateway acceptance trials have passed. The active sprint now needs real-account sign-out/refresh qualification, full-suite failure triage, and review of the accumulated local changes. Do not restart Step 5 from `8e8461461` — that would repeat work already committed as `72eb6a83b`. The Production Release is the finish line the user set on 2026-11-30; it does not displace Phase 3 verification as the immediate next work, and it does not start without the user's instruction.
 
@@ -496,16 +523,7 @@ Status: active. Goal: Live search with citations and a Keeper-maintained wiki in
 
 ### In Progress
 
-| Task | Priority | Assignee | Label |
-| --- | --- | --- | --- |
-| Compare the Vitest suite against baseline | High | Developer | Phase 3 |
-
-The earlier report of 192 failures across 65 files ended before a final
-summary. On 2026-11-30 the Developer started a fresh Vitest run at 722c78917
-and prepared a detached worktree at 99225b3bd. Local logs and reports are under
-`.omb-scratch/suite-triage/`. Next, compare completed reports by test and rerun
-current-only failures in isolation before calling them regressions. Phase 3
-remains 9/15 Done.
+No tasks in progress.
 
 ### In Review
 
@@ -540,6 +558,7 @@ remains 9/15 Done.
 | Step 5: gateway implementation on SearXNG (`72eb6a83b`) — acceptance trials passed | High | Developer | Phase 3 · Step 5 |
 | Codex isolation failure handling (`59dd48386`) | Medium | Developer | Phase 3 · Codex |
 | Opt-in app-owned Codex home (`16e0e209a`) — implementation only, qualification pending | Medium | Developer | Phase 3 · Codex |
+| Compare the Vitest suite against baseline | High | Developer | Phase 3 |
 
 Details:
 
@@ -685,7 +704,7 @@ Details:
 ## Next actions, in order
 
 1. Gateway acceptance verification is complete for the Codex Researcher path: three fresh tasks and 6 of 6 matched gateway decisions/results passed. See [live evidence](docs/verification/codex-gateway-live.md). Keep native search disabled. Remaining real-account work is sign-out/reconnect and refresh qualification; failure triage can proceed independently.
-2. Triage the 192 full-suite failures against the baseline, with linked, dated evidence attached. Do not claim they are all pre-existing without that comparison, and do not treat the 192 count as verified until the evidence is linked.
+2. Vitest baseline triage is complete. Review the consolidated comparison and accumulated committed diff for push approval. Historical 192-failure figures remain unverified; the dated comparison above supersedes them.
 3. User reviews the remaining local commits (two ahead of remote, local HEAD `16e0e209a`), then approves the push. Review scope depends on recorded approval, not push status — already pushed does not prove already reviewed or approved, so any Phase 3 commit without a recorded approval is also in scope if the user asks. Verify remote HEAD after push and that `main` is still `21acf05`.
 4. Qualify the app-owned Codex home (`16e0e209a`): real sign-in and refresh, per `docs/verification/codex-native-home.md`. Sign-in is user-operated (guide, line 36) — you complete it; the developer supports fixture checks and evidence collection.
 5. Decide the wiki routine schedule. It stays disabled until then.
