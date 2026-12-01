@@ -93,7 +93,7 @@ describe("Codex at Full access", () => {
     process.env.FAKE_CODEX_DUMP = dump;
     instance = await CodexDriver.create({
       instanceId: "codex-floor", displayName: "Codex floor fixture", environment: {}, enabled: true,
-      config: { cli: FAKE_CODEX, fullAuto: false },
+      config: { cli: FAKE_CODEX, fullAuto: false, nativeHome: "app-owned" },
     });
     recorder = recordEvents(instance.adapter);
     await instance.adapter.sendTurn({ threadId, text: "go", cwd: scratch, approvalMode: "full" });

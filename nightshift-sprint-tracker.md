@@ -2,6 +2,20 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, safety-floor fixture corrected
+
+Developer set the fake Codex instance in self-answer-safety-floor.test.ts
+to use a disposable app-owned home. All 14 safety-floor tests and all 12
+isolation refusal tests passed. The production guard and safety-floor
+assertions are unchanged. Scoped lint passed. The local report is at
+.omb-scratch/suite-triage/safety-floor-after.json.
+
+Shards 5-8 started on the current checkout with the fixture fix and on
+baseline 99225b3bd. Next, compare completed reports by test name and run
+paired follow-ups for any unmatched failures. Full-suite triage remains
+In Progress.
+
+
 ### Work session: 2026-12-01, first four Vitest shards compared
 
 Developer collected four reports per checkout. Current had 32 failures
