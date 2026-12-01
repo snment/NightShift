@@ -1,0 +1,39 @@
+{
+  "current": {
+    "passed": 22,
+    "failed": 9,
+    "pending": 0,
+    "suiteErrors": []
+  },
+  "baseline": {
+    "passed": 3,
+    "failed": 9,
+    "pending": 0,
+    "suiteErrors": []
+  },
+  "sharedFailures": 7,
+  "currentOnly": [
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: keepChatsOutOfCodexHistory leaves the environment unchanged for unavailable logins and already app-owned homes",
+      "status": "failed",
+      "other": "absent"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: keepChatsOutOfCodexHistory leaves the environment unchanged when no login file or managed credential settings prevent isolation",
+      "status": "failed",
+      "other": "absent"
+    }
+  ],
+  "baselineOnly": [
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: keepChatsOutOfCodexHistory keeps the person's home when the login may be in the keyring, cannot be linked, or the home is MausBot's already",
+      "status": "failed",
+      "other": "absent"
+    },
+    {
+      "name": "server/drivers/codex-shared-home.test.ts :: keepChatsOutOfCodexHistory keeps the person's home when it has no login file or a system-wide setting may put the login in the keyring",
+      "status": "failed",
+      "other": "absent"
+    }
+  ]
+}

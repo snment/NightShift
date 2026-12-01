@@ -2,6 +2,20 @@
 
 ## Current repository handoff
 
+### Work session: 2026-11-30, focused baseline comparison
+
+Both broad Vitest runs stopped without final JSON reports. The historical
+192 failures remain unverified. The focused home suites finished with 22
+passing and 9 failing tests at 722c78917, versus 3 passing and 9 failing at
+99225b3bd. Seven failures match by file and test name. The other two failures
+on each side are in shared-home cases whose names and assertions changed.
+The 19 tests in the two new home/isolation suites passed.
+[Focused comparison](docs/verification/evidence/codex-home/2026-11-30-test-comparison.json).
+
+Full-suite triage remains In Progress. Next, collect the pending Codex driver
+comparison and run the broader suite in smaller shards with separate reports.
+
+
 ### Work session: 2026-11-30, Codex reconnect verified
 
 Owner: Developer, this agent. The user reported logging out and back in to
@@ -191,7 +205,7 @@ What this changes:
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
 
-Phase 3 breakdown: 2 in To Do, 1 Deferred, 0 in In Progress, 1 in In Review, 2 Blocked, 9 Done.
+Phase 3 breakdown: 1 in To Do, 1 Deferred, 1 in In Progress, 1 in In Review, 2 Blocked, 9 Done.
 
 Gateway acceptance trials have passed. The active sprint now needs real-account sign-out/refresh qualification, full-suite failure triage, and review of the accumulated local changes. Do not restart Step 5 from `8e8461461` — that would repeat work already committed as `72eb6a83b`. The Production Release is the finish line the user set on 2026-11-30; it does not displace Phase 3 verification as the immediate next work, and it does not start without the user's instruction.
 
@@ -274,10 +288,8 @@ Status: active. Goal: Live search with citations and a Keeper-maintained wiki in
 
 | Task | Priority | Assignee | Label |
 | --- | --- | --- | --- |
-| Triage the 192 full-suite failures against the baseline | High | Reviewer | Phase 3 |
 | Decide the wiki routine schedule (weekly Mon 07:00 UTC, currently disabled) | Medium | You | Phase 3 |
 
-- **Triage the 192 full-suite failures** — Worker-reported: the full-suite run ended without a summary, 192 failures observed across 65 files. Some reproduced on the untouched baseline, but they cannot all be called pre-existing yet. This figure has no linked, dated evidence in this tracker — attach it before treating the count as verified. This blocks a responsible push of the remaining local commits.
 - **Decide the wiki routine schedule** — Worker-reported cost of about $0.13–$0.14 even with nothing new (unverified, no linked dated evidence in this tracker); weekly was the recommendation. Stays `enabled: false` until decided.
 
 ### Deferred
@@ -290,7 +302,16 @@ Status: active. Goal: Live search with citations and a Keeper-maintained wiki in
 
 ### In Progress
 
-No tasks in progress.
+| Task | Priority | Assignee | Label |
+| --- | --- | --- | --- |
+| Compare the Vitest suite against baseline | High | Developer | Phase 3 |
+
+The earlier report of 192 failures across 65 files ended before a final
+summary. On 2026-11-30 the Developer started a fresh Vitest run at 722c78917
+and prepared a detached worktree at 99225b3bd. Local logs and reports are under
+`.omb-scratch/suite-triage/`. Next, compare completed reports by test and rerun
+current-only failures in isolation before calling them regressions. Phase 3
+remains 9/15 Done.
 
 ### In Review
 
