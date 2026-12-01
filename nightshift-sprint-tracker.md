@@ -12,8 +12,15 @@ on each side are in shared-home cases whose names and assertions changed.
 The 19 tests in the two new home/isolation suites passed.
 [Focused comparison](docs/verification/evidence/codex-home/2026-11-30-test-comparison.json).
 
-Full-suite triage remains In Progress. Next, collect the pending Codex driver
-comparison and run the broader suite in smaller shards with separate reports.
+The broader Codex comparison finished with 115 passed, 238 failed, and 1
+pending at 722c78917 versus 323 passed, 11 failed, and 1 pending at 99225b3bd.
+Nine failures match by path and test name. Of the 229 unmatched current
+failures, two are the renamed shared-home cases above and 227 passed on baseline.
+Raw reports are in .omb-scratch/suite-triage/focused-{current,baseline}.json.
+Several driver failures occur before the fake app-server records a turn.
+Full-suite triage remains In Progress. Next, isolate one newly failing
+fake app-server test and verify whether the fail-closed home guard rejects
+its fixture before launch. Then rerun the driver suite before reviewing the push.
 
 
 ### Work session: 2026-11-30, Codex reconnect verified
