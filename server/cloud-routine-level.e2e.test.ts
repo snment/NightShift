@@ -80,7 +80,7 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-co
     instances: {
       ...Object.fromEntries(["cursor", "githubCopilot", "openaiCompat", "qwen", "hermes", "pi"].map((id) => [id, { driver: "not-a-real-driver" }])),
       claude: { driver: "claudeAgent", displayName: "Claude", config: { cli: claude } },
-      codex: { driver: "codex", displayName: "Codex", config: { cli: codex } },
+      codex: { driver: "codex", displayName: "Codex", config: { cli: codex, nativeHome: "app-owned" } },
     },
   }));
   const port = await freePortBlock([0, 1]);

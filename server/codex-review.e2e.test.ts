@@ -54,7 +54,7 @@ beforeAll(async () => {
         threadId: "codex-thread-1", turnId: "turn-1", reviewId: "review-1", review: { status: "timedOut" },
         action: { type: "command", command: "git status --short" },
       } },
-    ]) }, config: { cli: fake, fullAuto: false } },
+    ]) }, config: { cli: fake, fullAuto: false, nativeHome: "app-owned" } },
   } }));
   await start();
 }, 30_000);

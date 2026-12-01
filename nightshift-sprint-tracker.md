@@ -14,10 +14,9 @@ The published-apps suite-level setup error did not reproduce in isolated
 reruns: both checkouts passed all seven tests. Local reports are
 published-apps-{current,baseline}.json in the same triage directory.
 
-Two additional Codex end-to-end fixtures now specify app-owned homes;
-their rerun is pending in codex-e2e-after.json. Cloud startup and independent
-thread cases are rerunning in noncodex-recheck.json. Those fixture edits
-remain uncommitted until their results are checked. Continue reviewing
+Two additional Codex end-to-end fixtures now specify app-owned homes.
+Their rerun passed all tests in codex-e2e-after.json. Cloud startup and
+independent thread cases are rerunning in noncodex-recheck.json. Continue reviewing
 these runs and new shard results. Full-suite triage remains In Progress.
 
 
