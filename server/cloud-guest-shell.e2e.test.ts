@@ -91,7 +91,7 @@ if (process.argv[2] !== "--version") { process.env.FAKE_CLAUDE_DUMP = ${JSON.str
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
     instances: {
       ...Object.fromEntries(["cursor", "githubCopilot", "openaiCompat", "qwen", "hermes", "pi", "claude"].map((id) => [id, { driver: "not-a-real-driver" }])),
-      codex: { driver: "codex", displayName: "Codex", config: { cli: codex } },
+      codex: { driver: "codex", displayName: "Codex", config: { cli: codex, nativeHome: "app-owned" } },
       held: { driver: "claudeAgent", displayName: "Held", config: { cli: held("claude") } },
       teammate: { driver: "claudeAgent", displayName: "Teammate", config: { cli: held("teammate") } },
       // An engine that cannot run a turn without its own shell (ACP).

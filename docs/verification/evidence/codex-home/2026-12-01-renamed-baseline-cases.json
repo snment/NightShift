@@ -1,0 +1,43 @@
+{
+  "baseline": "99225b3bd",
+  "mappings": [
+    {
+      "file": "server/drivers/codex-shared-home.test.ts",
+      "currentTitle": "leaves the environment unchanged for unavailable logins and already app-owned homes",
+      "baselineTitle": "keeps the person's home when the login may be in the keyring, cannot be linked, or the home is MausBot's already",
+      "currentStatus": "failed",
+      "baselineStatus": "failed",
+      "currentError": [
+        "AssertionError: expected undefined to be 'C:\\Users\\SNMENT\\AppData\\Local\\Temp\\om…' // Object.is equality",
+        "    at C:/Users/SNMENT/workspace/NightShift/server/drivers/codex-shared-home.test.ts:222:34",
+        "    at file:///C:/Users/SNMENT/workspace/NightShift/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+      ],
+      "baselineError": [
+        "AssertionError: expected undefined to be 'C:\\Users\\SNMENT\\AppData\\Local\\Temp\\om…' // Object.is equality",
+        "    at C:/Users/SNMENT/workspace/NightShift/.omb-scratch/suite-triage/baseline/server/drivers/codex-shared-home.test.ts:221:34",
+        "    at file:///C:/Users/SNMENT/workspace/NightShift/.omb-scratch/suite-triage/baseline/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+      ],
+      "classification": "renamed baseline failure",
+      "reason": "Both fail at the unchanged assertion expecting a linked isolated home; this Windows process cannot create the required file symlinks."
+    },
+    {
+      "file": "server/drivers/codex-shared-home.test.ts",
+      "currentTitle": "leaves the environment unchanged when no login file or managed credential settings prevent isolation",
+      "baselineTitle": "keeps the person's home when it has no login file or a system-wide setting may put the login in the keyring",
+      "currentStatus": "failed",
+      "baselineStatus": "failed",
+      "currentError": [
+        "AssertionError: expected undefined to be 'C:\\Users\\SNMENT\\AppData\\Local\\Temp\\om…' // Object.is equality",
+        "    at C:/Users/SNMENT/workspace/NightShift/server/drivers/codex-shared-home.test.ts:244:54",
+        "    at file:///C:/Users/SNMENT/workspace/NightShift/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+      ],
+      "baselineError": [
+        "AssertionError: expected undefined to be 'C:\\Users\\SNMENT\\AppData\\Local\\Temp\\om…' // Object.is equality",
+        "    at C:/Users/SNMENT/workspace/NightShift/.omb-scratch/suite-triage/baseline/server/drivers/codex-shared-home.test.ts:243:54",
+        "    at file:///C:/Users/SNMENT/workspace/NightShift/.omb-scratch/suite-triage/baseline/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+      ],
+      "classification": "renamed baseline failure",
+      "reason": "Both fail at the unchanged assertion expecting a linked isolated home; this Windows process cannot create the required file symlinks."
+    }
+  ]
+}

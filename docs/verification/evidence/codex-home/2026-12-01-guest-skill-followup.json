@@ -1,0 +1,16 @@
+{
+  "passed": 31,
+  "failed": 0,
+  "pending": 0,
+  "files": [
+    {
+      "file": "cloud-guest-shell.e2e.test.ts",
+      "status": "passed"
+    },
+    {
+      "file": "run-skill-bench.test.ts",
+      "status": "passed"
+    }
+  ],
+  "skillBenchCodeChanged": false
+}

@@ -2,6 +2,24 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, guest-shell and skill-bench follow-up
+
+Developer changed the guest-shell fake Codex configuration to app-owned.
+The guest-shell and skill-bench suites then passed all 31 tests. Skill-bench
+required no code change; its earlier failure did not reproduce. Scoped lint
+and git diff --check passed. Local report:
+.omb-scratch/suite-triage/guest-skill-after.json.
+
+Both unmatched shared-home cases were mapped to renamed baseline cases
+that fail at the same assertions.
+[Mapping evidence](docs/verification/evidence/codex-home/2026-12-01-renamed-baseline-cases.json).
+
+The first 27 shard pairs have completed; shard 28 is active. Finish 28-32,
+review the automatic comparison, consolidate all follow-ups, then prepare
+an exact committed diff for user push approval. Full-suite triage remains
+In Progress.
+
+
 ### Work session: 2026-12-01, follow-up at shard 21
 
 The first 21 shard pairs finished. Two approval rendering cases passed
