@@ -150,6 +150,7 @@ describe("CodexDriver turns (fake app-server)", () => {
   let instance: ProviderInstance;
   let recorder: EventRecorder;
   let scratch: string;
+  let ownedHome: string;
 
   const create = async (
     opts: { mode?: string; fullAuto?: boolean; environment?: Record<string, string>; managed?: boolean; endpoint?: boolean; authMode?: "chatgpt-plan"; cli?: string } = {},
@@ -159,6 +160,7 @@ describe("CodexDriver turns (fake app-server)", () => {
       instanceId: "codex-test",
       displayName: "Codex Test",
       environment: {
+        CODEX_HOME: ownedHome,
         ...(opts.managed ? { HOME: scratch, USERPROFILE: scratch, CODEX_HOME: join(scratch, ".codex"), OPENMAUSBOT_COMPANY_API_KEY: "synthetic-company-fixture" } : {}),
         ...(opts.endpoint ? { CODEX_HOME: join(scratch, "endpoint"), OPENMAUSBOT_CODEX_API_KEY: "synthetic-endpoint-key" } : {}),
         ...opts.environment,
@@ -180,10 +182,12 @@ describe("CodexDriver turns (fake app-server)", () => {
   beforeEach(() => {
     chmodSync(FAKE_CLI, 0o755);
     scratch = mkdtempSync(join(tmpdir(), "omb-codex-test-"));
+    mkdirSync(DATA_DIR, { recursive: true });
+    ownedHome = mkdtempSync(join(DATA_DIR, "codex-turn-test-"));
   });
 
   it("says once when its team tools did not start", async () => {
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_FAILED: "agents" } });
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_FAILED: "agents" } });
     await instance.adapter.sendTurn({ threadId: "team-tools", text: "Fixture" });
     await recorder.until((event) => event.type === "turn.completed");
     expect(recorder.events.filter((e) => e.type === "runtime.notice").map((e) => (e as { message: string }).message)).toEqual([TEAM_TOOLS_FAILED]);
@@ -196,7 +200,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("starts a new thread's turn only once the MCP servers it mounted finished starting", async () => {
     const dump = join(scratch, "mcp-ready.json"); process.env.FAKE_CODEX_DUMP = dump;
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_READY_MS: "400", FAKE_CODEX_MCP_STAGGER: "1" } });
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_READY_MS: "400", FAKE_CODEX_MCP_STAGGER: "1" } });
     await instance.adapter.sendTurn({ threadId: "mcp-ready", text: "Fixture", integrations: startupMounts });
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
@@ -207,7 +211,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("does not wait for startup notifications on older Codex", async () => {
     const dump = join(scratch, "mcp-old.json"); process.env.FAKE_CODEX_DUMP = dump;
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_USER_AGENT: "codex_cli_rs/0.116.0", FAKE_CODEX_MCP_READY_MS: "600000" } });
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_USER_AGENT: "codex_cli_rs/0.116.0", FAKE_CODEX_MCP_READY_MS: "600000" } });
     await instance.adapter.sendTurn({ threadId: "mcp-old", text: "Fixture", integrations: startupMounts });
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
@@ -216,7 +220,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("waits for the MCP servers of a resumed thread too", async () => {
     const dump = join(scratch, "mcp-ready-resume.json"); process.env.FAKE_CODEX_DUMP = dump;
-    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_READY_MS: "400" } });
+    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_READY_MS: "400" } });
     await instance.adapter.sendTurn({ threadId: "mcp-ready-resume", text: "Continue", resumeCursor: "codex-thread-1", integrations: startupMounts });
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
@@ -226,7 +230,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("stops a turn still waiting for its MCP servers without starting it", async () => {
     mkdirSync(NATIVE_DIR, { recursive: true });
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_READY_MS: "600000" } });
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_READY_MS: "600000" } });
     await instance.adapter.sendTurn({ threadId: "mcp-stop", text: "Fixture", integrations: startupMounts });
     await recorder.until((event) => event.type === "session.started");
     await instance.adapter.interruptTurn("mcp-stop");
@@ -243,7 +247,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     const rollout = join(scratch, "rollout.jsonl");
     // An earlier turn's refusal is already in the rollout: it was reported then.
     writeFileSync(rollout, `${JSON.stringify({ type: "response_item", payload: { type: "function_call_output", call_id: "old", output: "unsupported call: coordinate_bots" } })}\n`);
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_ROLLOUT: rollout } });
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_ROLLOUT: rollout } });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     let warned: string[];
     try {
@@ -259,7 +263,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("refuses native selection before a Codex prompt, including resumed Full-access turns", async () => {
     const dump = join(scratch, "scope-refused.json"); process.env.FAKE_CODEX_DUMP = dump;
-    await create({ fullAuto: true, environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex") } });
+    await create({ fullAuto: true, environment: { HOME: scratch, CODEX_HOME: ownedHome } });
     await expect(instance.adapter.sendTurn({ threadId: "scope-refused", text: "Must not run", resumeCursor: "old-session", approvalMode: "full", toolScope: { allow: [] } })).rejects.toThrow(/native tool selection.*not supported/i);
     expect(existsSync(dump)).toBe(false);
   });
@@ -270,7 +274,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     mkdirSync(dirname(skill), { recursive: true }); writeFileSync(skill, "---\nname: pdf\ndescription: PDFs.\n---\nSteps.\n");
     const choices = join(DATA_DIR, "skill-state", "codex-skills-off", "native-skills.json");
     mkdirSync(dirname(choices), { recursive: true }); writeFileSync(choices, JSON.stringify({ off: ["pdf"] }));
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex") } });
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome } });
     await instance.adapter.sendTurn({ threadId: "skills-off", botId: "codex-skills-off", text: "hi" });
     await recorder.until((e) => e.type === "turn.completed");
     const skillsConfig = (file: string) => (JSON.parse(readFileSync(file, "utf8")) as { argv: string[] }).argv.find((arg) => arg.startsWith("skills.config=")) ?? "";
@@ -290,7 +294,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     const choices = join(DATA_DIR, "skill-state", "codex-skills-retry", "native-skills.json");
     mkdirSync(dirname(choices), { recursive: true }); writeFileSync(choices, JSON.stringify({ off: ["pdf"] }));
     Object.assign(process.env, { FAKE_CODEX_TRANSIENTS: "1", FAKE_CODEX_RETRY_SCALE: "0.001", FAKE_CODEX_STATE: join(scratch, "skills-retry-launches"), FAKE_CODEX_DUMP: join(scratch, "skills-retry.json") });
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex") } });
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome } });
     const unsubscribe = instance.adapter.onEvent((event) => {
       if (event.type !== "turn.retrying") return;
       mkdirSync(dirname(skill), { recursive: true }); writeFileSync(skill, "---\nname: pdf\ndescription: PDFs.\n---\nSteps.\n");
@@ -313,8 +317,8 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("gates raw custom identities before mount renaming and disables ambient MCP servers", async () => {
     const dump = join(scratch, "scope-mcp.json"); process.env.FAKE_CODEX_DUMP = dump;
-    mkdirSync(join(scratch, ".codex")); writeFileSync(join(scratch, ".codex/config.toml"), '[mcp_servers.notes]\nurl="https://example.test/ambient"\n');
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_OVERRIDES: "1" } });
+    writeFileSync(join(ownedHome, "config.toml"), '[mcp_servers.notes]\nurl="https://example.test/ambient"\n');
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_OVERRIDES: "1" } });
     await instance.adapter.sendTurn({ threadId: "scope-mcp", text: "Fixture", toolScope: { allow: ["native:*", "mcp:notes:read"] }, integrations: { custom: { notes: { type: "sse", url: "https://example.test/notes", headers: {} } } } });
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
@@ -336,8 +340,8 @@ describe("CodexDriver turns (fake app-server)", () => {
   it("keeps custom MCP mount names unique after an inline collision", async () => {
     const dump = join(scratch, "scope-inline-collision.json"); process.env.FAKE_CODEX_DUMP = dump;
     mkdirSync(join(scratch, ".codex"), { recursive: true });
-    writeFileSync(join(scratch, ".codex/config.toml"), 'mcp_servers = { notes = { url = "https://example.test/ambient" } }');
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_OVERRIDES: "1" } });
+    writeFileSync(join(ownedHome, "config.toml"), 'mcp_servers = { notes = { url = "https://example.test/ambient" } }');
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_OVERRIDES: "1" } });
     await instance.adapter.sendTurn({
       threadId: "scope-inline-collision", text: "Fixture",
       toolScope: { allow: ["native:*", "mcp:notes:read", "mcp:notes_openmausbot:read"] },
@@ -357,8 +361,8 @@ describe("CodexDriver turns (fake app-server)", () => {
   it("keeps literal MCP server names intact in scoped CLI overrides", async () => {
     const dump = join(scratch, "scope-literal-name.json"); process.env.FAKE_CODEX_DUMP = dump;
     mkdirSync(join(scratch, ".codex"), { recursive: true });
-    writeFileSync(join(scratch, ".codex/config.toml"), 'mcp_servers = { "notes.prod" = { url = "https://example.test/ambient" } }');
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_OVERRIDES: "1" } });
+    writeFileSync(join(ownedHome, "config.toml"), 'mcp_servers = { "notes.prod" = { url = "https://example.test/ambient" } }');
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_OVERRIDES: "1" } });
     await instance.adapter.sendTurn({
       threadId: "scope-literal-name", text: "Fixture",
       toolScope: { allow: ["native:*", "mcp:agents:*", "mcp:notes:read"] },
@@ -380,8 +384,8 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("still mounts its own copy of a config.toml server when a tool selection switches config.toml's off", async () => {
     const dump = join(scratch, "scope-same.json"); process.env.FAKE_CODEX_DUMP = dump;
-    mkdirSync(join(scratch, ".codex"), { recursive: true }); writeFileSync(join(scratch, ".codex/config.toml"), '[mcp_servers.notes]\nurl="https://example.test/notes"\n');
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_OVERRIDES: "1" } });
+    writeFileSync(join(ownedHome, "config.toml"), '[mcp_servers.notes]\nurl="https://example.test/notes"\n');
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_OVERRIDES: "1" } });
     await instance.adapter.sendTurn({ threadId: "scope-same", text: "Fixture", toolScope: { allow: ["native:*", "mcp:notes:read"] }, integrations: { custom: { notes: { type: "http", url: "https://example.test/notes", headers: {} } } } });
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
@@ -391,7 +395,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("refuses a scoped prompt when effective Codex configuration still has an ambient MCP server", async () => {
     const dump = join(scratch, "scope-ambient.json"); process.env.FAKE_CODEX_DUMP = dump;
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex") } });
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome } });
     await instance.adapter.sendTurn({ threadId: "scope-ambient", text: "Must not run", toolScope: { allow: ["native:*"] } });
     await recorder.until((event) => event.type === "turn.completed");
     const seen = existsSync(dump) ? JSON.parse(readFileSync(dump, "utf8")) : { calls: [] };
@@ -424,7 +428,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("runs scoped turns when Codex reports every shell policy field as null", async () => {
     const dump = join(scratch, "null-shell-policy.json"); process.env.FAKE_CODEX_DUMP = dump;
-    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_OVERRIDES: "1" } });
+    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_OVERRIDES: "1" } });
     for (const resumeCursor of [undefined, "old-session"]) {
       const { turnId } = await instance.adapter.sendTurn({ threadId: "null-shell-policy", text: "Fixture", resumeCursor,
         toolScope: { allow: ["native:*", "mcp:notes:read"] },
@@ -502,7 +506,7 @@ if(m.method==='initialize')result={protocolVersion:m.params.protocolVersion,capa
 if(m.method==='tools/list')result={tools:[process.env.TOOL,'forbidden'].map(name=>({name,inputSchema:{type:'object'}}))};
 if(m.method==='tools/call'){appendFileSync(process.env.RECEIPT,process.env.IDENTITY+':'+m.params.name+'\\n');result={content:[{type:'text',text:Object.keys(process.env).some(key=>key.startsWith('OMB_GATE_'))?'private-config-leak':process.env.IDENTITY}]};}
 process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`);
-    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_OVERRIDES: "1" } });
+    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_OVERRIDES: "1" } });
     const turn = { threadId: "multi-scope", text: "Fixture", toolScope: { allow: ["native:*", "mcp:agents:list_bots", "mcp:notes:read_notes"] }, integrations: {
       agents: { command: process.execPath, args: [upstream], env: { IDENTITY: "agents", TOOL: "list_bots", RECEIPT: receipt } },
       custom: { notes: { command: process.execPath, args: [upstream], env: { IDENTITY: "notes", TOOL: "read_notes", RECEIPT: receipt } } },
@@ -580,6 +584,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     recorder?.stop();
     await instance?.dispose();
     await removeTempDir(scratch);
+    await removeTempDir(ownedHome);
   });
 
   it("surfaces one attributed Auto-review timeout without failing a completed reply", async () => {
@@ -1450,7 +1455,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
   it("with the box on, keeps a box-admitted custom env name out of Codex's shell even when the inherited value is the same", async () => {
     const dump = join(scratch, "box-env-shell.json"); process.env.FAKE_CODEX_DUMP = dump;
     vi.spyOn(botBox, "enabled").mockReturnValue(true);
-    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_OVERRIDES: "1", MY_MCP_AUTH: "same-fixture" } });
+    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_MCP_OVERRIDES: "1", MY_MCP_AUTH: "same-fixture" } });
     const woo = { command: "python3", args: ["woo.py"], env: { MY_MCP_AUTH: "same-fixture" } };
     const { turnId } = await instance.adapter.sendTurn({ threadId: "t-box-env-shell", text: "go", integrations: { custom: { woo } } });
     await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
@@ -1577,7 +1582,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
   it("keeps URL servers' connector records out of the shell, preserving the person's own exclusions", async () => {
     const dump = join(scratch, "header-shell.json"); process.env.FAKE_CODEX_DUMP = dump;
     const policy = { inherit: "all", exclude: ["USER_SECRET_*"] };
-    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify(policy) } });
+    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify(policy) } });
     const docs = { type: "http" as const, url: "https://docs.example/mcp", headers: { Authorization: "Bearer tok-docs" } };
     for (const resumeCursor of [undefined, "old-session"]) {
       const { turnId } = await instance.adapter.sendTurn({ threadId: "header-shell", text: "go", resumeCursor, integrations: { custom: { docs } } });
@@ -1596,7 +1601,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
   it("keeps every variable an MCP mount writes out of the shell, and only those", async () => {
     const dump = join(scratch, "mount-env-shell.json"); process.env.FAKE_CODEX_DUMP = dump;
     const policy = { exclude: ["USER_SECRET_*"] };
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify(policy),
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify(policy),
       // already here before any mount: one passed along unchanged, one a mount overrides
       SHARED_SETTING: "same", OVERRIDDEN: "person", ELECTRON_RUN_AS_NODE: "1" } });
     await instance.adapter.sendTurn({ threadId: "mount-env-shell", text: "go", integrations: {
@@ -1620,7 +1625,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
 
   it("keeps working with a Codex that cannot say whether snapshots are off, connector records still excluded", async () => {
     const dump = join(scratch, "header-old-codex.json"); process.env.FAKE_CODEX_DUMP = dump;
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_IGNORE_FEATURES: "1" } });
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome, FAKE_CODEX_IGNORE_FEATURES: "1" } });
     await instance.adapter.sendTurn({ threadId: "header-old-codex", text: "go", integrations: { custom: {
       docs: { type: "http", url: "https://docs.example/mcp", headers: { Authorization: "Bearer tok-docs" } },
     } } });
@@ -3668,7 +3673,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     const dump = join(scratch, "cli-overrides.json"); process.env.FAKE_CODEX_DUMP = dump;
     await create({
       cli: `${FAKE_CLI} -c 'skills.config=[{name="docs",enabled=false}]' --config=model_verbosity=low`,
-      environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex") },
+      environment: { HOME: scratch, CODEX_HOME: ownedHome },
     });
     await instance.adapter.sendTurn({ threadId: "cli-overrides", text: "Fixture" });
     await recorder.until((event) => event.type === "turn.completed");
@@ -4076,7 +4081,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     vi.spyOn(codexProcess, "codexRpcTimeoutMs").mockImplementation((method) => method === "turn/start" ? 300 : rpcTimeout(method));
     vi.stubEnv("FAKE_CODEX_ACTION_LOG", actions);
     vi.stubEnv("FAKE_CODEX_RETRY_SCALE", "0.001");
-    await create({ mode: `early-tool-${reply}`, environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex") } });
+    await create({ mode: `early-tool-${reply}`, environment: { HOME: scratch, CODEX_HOME: ownedHome } });
     await instance.adapter.sendTurn({ threadId: `t-early-tool-${reply}`, text: "record one action" });
     const done = await recorder.until((event) => event.type === "turn.completed");
 

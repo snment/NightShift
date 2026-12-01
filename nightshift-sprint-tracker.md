@@ -2,6 +2,22 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, Codex driver fixture corrected
+
+Developer reproduced the team-tools failure in isolation. Ordinary fake
+app-server turns were configured with a personal-style home and no file
+login, so the isolation guard could refuse them before launch. Generic turn
+fixtures now use a disposable home inside the test data directory. Tests that
+explicitly exercise personal sign-in and provider routing retain their own
+homes. Production code is unchanged.
+
+Three selected tests that previously failed now pass. Scoped lint passed.
+The driver, shared-home, owned-home, and isolation suites are rerunning
+together. The report will be at .omb-scratch/suite-triage/fixture-current.json
+once the run finishes. Next, compare the completed report against baseline
+and investigate remaining differences. Full-suite triage is still In Progress.
+
+
 ### Work session: 2026-11-30, focused baseline comparison
 
 Both broad Vitest runs stopped without final JSON reports. The historical
