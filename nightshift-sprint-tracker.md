@@ -2,6 +2,20 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, remaining Codex fixtures corrected
+
+Developer moved the shell policy, MCP settings, and sign-in recovery fixtures
+to disposable app-owned homes. Tests that explicitly check personal home
+linking still exercise that path. Production code is unchanged.
+The grouped rerun passed 47 tests and the separate shell-filter case passed,
+covering all 36 driver failures that passed on baseline. Scoped lint and
+git diff --check passed. Two driver failures and nine shared-home failures
+from the previous run still need to be compared in the next combined report.
+
+Next: compare the combined Codex report against the baseline and run the
+broader suite in smaller shards. Full-suite triage remains In Progress.
+
+
 ### Work session: 2026-12-01, Codex fixture rerun complete
 
 Developer compared the four-suite rerun after 30dc6c12c with the earlier

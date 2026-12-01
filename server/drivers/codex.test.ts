@@ -407,7 +407,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     const dump = join(scratch, "shell-policy.json"); process.env.FAKE_CODEX_DUMP = dump;
     const policy = { inherit: "all", ignore_default_excludes: true, exclude: ["USER_SECRET_*"],
       include_only: ["*"], set: { SAFE_FIXTURE_LABEL: "retained" } };
-    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"),
+    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: ownedHome,
       FAKE_CODEX_MCP_OVERRIDES: "1", FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify(policy) } });
     for (const resumeCursor of [undefined, "old-session"]) {
       const { turnId } = await instance.adapter.sendTurn({ threadId: "scoped-shell", text: "Fixture", approvalMode, resumeCursor,
@@ -447,7 +447,7 @@ describe("CodexDriver turns (fake app-server)", () => {
   it("keeps a person's shell filters and adds the gate pattern as an exclude filter", async () => {
     const dump = join(scratch, "shell-filters.json"); process.env.FAKE_CODEX_DUMP = dump;
     const policy = { inherit: "all", filters: { "USER_SECRET_*": "exclude", "KEEP_*": "include", "omb_gate_config_*": "include" } };
-    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"),
+    await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: ownedHome,
       FAKE_CODEX_MCP_OVERRIDES: "1", FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify(policy) } });
     for (const resumeCursor of [undefined, "old-session"]) {
       const { turnId } = await instance.adapter.sendTurn({ threadId: "shell-filters", text: "Fixture", resumeCursor,
@@ -465,7 +465,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("refuses a scoped prompt when inherited shell snapshots cannot be disabled", async () => {
     const dump = join(scratch, "unsafe-shell-snapshot.json"); process.env.FAKE_CODEX_DUMP = dump;
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"),
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome,
       FAKE_CODEX_MCP_OVERRIDES: "1", FAKE_CODEX_IGNORE_FEATURES: "1" } });
     const { turnId } = await instance.adapter.sendTurn({ threadId: "unsafe-shell-snapshot", text: "Must not run.",
       toolScope: { allow: ["native:*", "mcp:notes:read"] },
@@ -484,7 +484,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     { exclude: ["SAFE_*"], filters: { "OTHER_*": "exclude" } }, { include_only: ["PATH"], filters: { "OTHER_*": "exclude" } },
   ])("refuses a scoped prompt with a malformed shell policy %j", async (policy) => {
     const dump = join(scratch, "invalid-shell-policy.json"); process.env.FAKE_CODEX_DUMP = dump;
-    await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"),
+    await create({ environment: { HOME: scratch, CODEX_HOME: ownedHome,
       FAKE_CODEX_MCP_OVERRIDES: "1", FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify(policy) } });
     const { turnId } = await instance.adapter.sendTurn({ threadId: "invalid-shell-policy", text: "Must not run.",
       toolScope: { allow: ["native:*", "mcp:notes:read"] },
@@ -1362,7 +1362,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
   });
 
   it("mounts a custom server under its own name when the user's config.toml already has one by that name", async () => {
-    const codexHome = join(scratch, "collision-codex-home");
+    const codexHome = ownedHome;
     mkdirSync(codexHome, { recursive: true });
     writeFileSync(join(codexHome, "config.toml"), '[mcp_servers.fibery]\nurl = "https://mcp-eu-svc.fibery.io/mcp"\n');
     await create({ environment: { CODEX_HOME: codexHome } });
@@ -1387,7 +1387,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
   });
 
   it("does not mount a second copy of a server the user's config.toml already runs, as one brought in from there", async () => {
-    const codexHome = join(scratch, "same-server-codex-home");
+    const codexHome = ownedHome;
     mkdirSync(codexHome, { recursive: true });
     writeFileSync(join(codexHome, "config.toml"), '[mcp_servers.sentry]\ncommand = "npx"\nargs = ["-y", "@sentry/mcp-server"]\n');
     await create({ environment: { CODEX_HOME: codexHome } });
@@ -3744,8 +3744,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
 
   describe("Codex's own retries and a refused ChatGPT sign-in", () => {
     const signedIn = () => {
-      const codexHome = join(scratch, ".codex");
-      mkdirSync(codexHome, { recursive: true });
+      const codexHome = ownedHome;
       writeFileSync(join(codexHome, "auth.json"), JSON.stringify({ tokens: { refresh_token: "expired-fixture" } }));
       return { HOME: scratch, USERPROFILE: scratch, CODEX_HOME: codexHome };
     };
@@ -3875,8 +3874,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
 
     it.each([["this computer", undefined], ["My Cloud", "home"]])("ends the turn at once, without starting Codex, when Codex has no login on %s", async (_where, role) => {
       if (role) vi.stubEnv("OMB_CLOUD_ROLE", role);
-      const codexHome = join(scratch, ".codex");
-      mkdirSync(codexHome, { recursive: true });
+      const codexHome = ownedHome;
       await create({ mode: "logged-out", environment: { HOME: scratch, USERPROFILE: scratch, CODEX_HOME: codexHome } });
       await expect(instance.snapshot()).resolves.toMatchObject({ authenticated: false });
       const spawn = vi.spyOn(procs, "spawnCli");
@@ -3888,8 +3886,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     });
 
     it("says Codex isn't signed in when Codex ran a turn holding no login", async () => {
-      const codexHome = join(scratch, ".codex");
-      mkdirSync(codexHome, { recursive: true });
+      const codexHome = ownedHome;
       await create({ environment: { HOME: scratch, USERPROFILE: scratch, CODEX_HOME: codexHome, FAKE_CODEX_MISSING_BEARER: "1", FAKE_CODEX_STATE: join(scratch, "launches") } });
       const { done, errors } = await runTurn("t-no-bearer");
       expect(errors).toEqual([expect.objectContaining({ message: codexNotSignedIn(), setup: true })]);
@@ -3901,8 +3898,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       ["ran the turn", "api-key-configured", { FAKE_CODEX_MISSING_BEARER: "1" }],
       ["refused turn/start", "unauthorized", {}],
     ])("asks Codex about its login again once Codex %s without the login it reported", async (_failed, mode, failure) => {
-      const codexHome = join(scratch, ".codex");
-      mkdirSync(codexHome, { recursive: true });
+      const codexHome = ownedHome;
       await create({ mode, environment: { HOME: scratch, USERPROFILE: scratch, CODEX_HOME: codexHome, FAKE_CODEX_STATE: join(scratch, "launches"), ...failure } });
       await expect(runTurn("t-login-gone")).resolves.toMatchObject({ errors: [expect.objectContaining({ message: codexNotSignedIn() })] });
       process.env.FAKE_CODEX_MODE = "logged-out";
