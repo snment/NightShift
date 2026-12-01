@@ -2,6 +2,20 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, Codex fixture rerun complete
+
+Developer compared the four-suite rerun after 30dc6c12c with the earlier
+run. The rerun finished with 306 passed, 47 failed, and 1 pending, down
+from 238 failures. The owned-home and isolation suites passed. Nine failures
+remain in shared-home and 38 in the driver suite. Of the driver failures,
+36 had passed on baseline. They include scoped shell policy, custom MCP
+configuration, and sign-in recovery cases. The local report is at
+.omb-scratch/suite-triage/fixture-current.json.
+
+Full-suite triage remains In Progress. Next, isolate a remaining case from
+each group and check its home setup before changing fixtures or driver code.
+
+
 ### Work session: 2026-12-01, Codex driver fixture corrected
 
 Developer reproduced the team-tools failure in isolation. Ordinary fake
