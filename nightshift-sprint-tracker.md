@@ -12,8 +12,14 @@ unresolved among the tests compared so far.
 [Comparison evidence](docs/verification/evidence/codex-home/2026-12-01-shards-1-8.json).
 
 Shards 9-32 are queued in the local runner, with one shard per checkout
-running at a time. Next, compare new reports and rerun any failures without
-matching baseline results. Full-suite triage remains In Progress.
+running at a time. Baseline shard 9 finished with 1320 passed, 16 failed,
+and 118 pending. The current shard 9 is still running. A separate local
+finish-review.mjs process waits for shard 32 on both checkouts, runs baseline
+follow-ups for missing failing cases, and writes automatic-review.json.
+Both scripts are under .omb-scratch/suite-triage/. Review unresolved results
+when that process completes, then continue fixes and verification. Full-suite
+triage remains In Progress. The user requested continuous authorized work
+in this session without repeated prompts to continue.
 
 
 ### Work session: 2026-12-01, safety-floor fixture corrected
