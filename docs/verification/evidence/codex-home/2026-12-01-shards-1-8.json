@@ -1,0 +1,24 @@
+{
+  "currentShards": {
+    "range": "1-8",
+    "revisionBeforeFix": "cfe3135a5",
+    "fixtureFix": "3b08747c8"
+  },
+  "baseline": "99225b3bd",
+  "includesBaselineFollowup": true,
+  "currentFailuresByBaselineStatus": {
+    "failed": 81,
+    "passed": 8
+  },
+  "baselinePassingCasesVerifiedAfterFixtureFix": [
+    "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access still answers by itself while the floor is off",
+    "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access raises a never-list command as a request instead of accepting it",
+    "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access hands the harness the same command line when the working directory is unknown, and the harness denies it",
+    "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access reads a legacy argv request as the command line it runs, and the harness denies it",
+    "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access still answers an ordinary legacy argv request by itself",
+    "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access raises a command the floor cannot read, and the harness leaves it for a card",
+    "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access is not held back on a Windows server, where the floor is not applied",
+    "server/drivers/self-answer-safety-floor.test.ts :: Codex at Full access goes on answering every other command by itself"
+  ],
+  "unresolvedCurrentFailuresAgainstPassingBaseline": []
+}

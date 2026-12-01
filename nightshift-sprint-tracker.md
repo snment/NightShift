@@ -2,6 +2,20 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, first eight Vitest shards compared
+
+Developer matched all 89 failures from the first eight shards against
+baseline by file and test name, including the baseline follow-up. 81 also
+failed at 99225b3bd. Eight passed on baseline, and all eight now pass with
+the safety-floor fixture fix in 3b08747c8. No branch-only failure remains
+unresolved among the tests compared so far.
+[Comparison evidence](docs/verification/evidence/codex-home/2026-12-01-shards-1-8.json).
+
+Shards 9-32 are queued in the local runner, with one shard per checkout
+running at a time. Next, compare new reports and rerun any failures without
+matching baseline results. Full-suite triage remains In Progress.
+
+
 ### Work session: 2026-12-01, safety-floor fixture corrected
 
 Developer set the fake Codex instance in self-answer-safety-floor.test.ts
