@@ -93,7 +93,7 @@ describe("approval summary from driver event through persisted card to renderer"
     }));
     const instance = await CodexDriver.create({
       instanceId: "approval-contract", displayName: "Fixture", enabled: true, environment: {},
-      config: { cli: fileURLToPath(new URL("../../server/testing/fake-codex-app-server.ts", import.meta.url)), fullAuto: false },
+      config: { cli: fileURLToPath(new URL("../../server/testing/fake-codex-app-server.ts", import.meta.url)), fullAuto: false, nativeHome: "app-owned" },
     });
     const recorder = recordEvents(instance.adapter);
     try {
