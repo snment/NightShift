@@ -58,19 +58,34 @@ pre-existing. These failures do not exercise the new unlinked app-owned home.
 
 The separate historical claim of 192 failures across 65 files remains unverified.
 
-## Next action: user-operated sign-in
+## Real account verification and remaining checks
 
-Use [the owned-home sign-in guide](codex-native-home.md) with this reviewed local
-branch. Choose a separate acceptance data directory outside the repository and
-outside the live app's data directory. Set `OMB_DATA_DIR` explicitly before
-resolving the owned home; do not leave it pointing at the live app by default.
-The native instance must use `nativeHome: "app-owned"`, with no billing-route
-options. Keep Ask approval settings.
+The separate acceptance profile passed a real production-driver turn and
+three unattended Researcher gateway trials on 2026-11-30. After the user
+reported logout and login, another native turn passed and authentication
+remained present after driver recreation. See the
+[live gateway and reconnect evidence](codex-gateway-live.md).
 
-Complete sign-in yourself, confirm the intended account, and run a small native
-turn. Keep the acceptance instance stopped before any configuration change.
-Do not send tokens or one-time codes to an agent or copy personal auth files.
+The signed-out interval was not observed. Real sign-out persistence and a
+provider token refresh exchange remain unverified. The acceptance home
+remains separate from live app data. Sign-in stays user-operated.
 
-After sign-in, qualify real restart/sign-out/refresh behavior, then perform the
-three unattended gateway research trials in isolated acceptance data. Offline
-qualification does not approve a push, a production migration, or a deployment.
+## Test fixture comparison
+
+The combined Codex run after the fixture corrections at 109d61eda passed
+342 tests, failed 11, and had one pending test. Baseline 99225b3bd passed
+323 tests, failed 11, and had one pending test. Nine failures match by file
+and full test name. Two shared-home cases have revised names and assertions
+on the branch. The two driver failures also failed on baseline.
+
+Supporting login, identity, process, plan token, endpoints, catalog, and
+device auth suites passed 76 tests on each checkout, with one pending.
+The review-loop and headless team-apply batch passed 176 tests on each.
+Generic fake-server turn fixtures now use disposable app-owned homes.
+Personal-home linking tests retain their dedicated homes.
+
+Full-suite triage is ongoing. See the
+[first eight shards comparison](evidence/codex-home/2026-12-01-shards-1-8.json)
+and the canonical sprint tracker for subsequent results. A completed
+comparison qualifies the local changes for review. Push approval remains
+subject to the repository's exact-diff rule.
