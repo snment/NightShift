@@ -2,6 +2,20 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, combined Codex comparison complete
+
+The run with the fixture changes at 109d61eda ended with 342 passed,
+11 failed, and one pending. Baseline 99225b3bd ended with 323 passed,
+11 failed, and one pending. All 19 extra tests passed. Nine failures match
+by name, including both driver failures. The other two on each side are
+the shared-home cases with revised names and assertions. No test that
+passed on baseline failed in this combined run. Local evidence:
+.omb-scratch/suite-triage/fixture-final.json and focused-baseline.json.
+
+Next: compare the review-loop and team-apply batch, then continue the
+broader comparison. Full-suite triage remains In Progress.
+
+
 ### Work session: 2026-12-01, Codex supporting suites compared
 
 Developer ran the login, identity, process, plan token, endpoints, catalog,
