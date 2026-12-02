@@ -585,7 +585,6 @@ No tasks in review.
 - **Verify live WebSearch/WebFetch logging in fresh trials** — All three live Claude trials failed with HTTP 403 (subscription refusal) before any tool ran, so live logging counts are unverified. On the Codex path this is covered by the gateway trial instead.
 
 
-- **Qualify the app-owned Codex home: real sign-in and refresh**. Offline qualification and review completed on `verify/codex-home-qualification`; a custom-provider regression was fixed. See [qualification evidence](docs/verification/codex-home-qualification.md). Blocked on user-operated sign-in to separate acceptance data, followed by real-account restart/sign-out/refresh checks. No real sign-in or token renewal is claimed.
 
 ### Done
 
@@ -613,7 +612,7 @@ Details:
 - **Native Codex search disabled (`8e8461461`)** — Codex native search has no equivalent approval hook, so it stays off rather than run unlogged. It remains disabled after gateway acceptance too — per `docs/nightshift-search-gateway.md` (line 3), native hosted search remains disabled and the gateway is the only search path.
 - **Step 5 gateway implementation (`72eb6a83b`)** — The NightShift-controlled search gateway exists. This task is the implementation only; verifying it and completing its acceptance trials is the separate To Do task above.
 - **Codex isolation failure handling (`59dd48386`)** — Newer Codex change, previously absent from this tracker. Recorded here as implemented per the 2026-11-30 local-repo check.
-- **Opt-in app-owned Codex home (`16e0e209a`)** — Newer Codex change, previously absent from this tracker. Implementation exists at `16e0e209a` (also the local HEAD); real sign-in and refresh qualification remain pending (see To Do) per `docs/verification/codex-native-home.md` (line 3).
+- **Opt-in app-owned Codex home**: implementation, offline tests, user-operated reconnect, observed sign-out persistence, proactive real refresh, and a post-refresh turn are verified. See [qualification evidence](docs/verification/codex-home-qualification.md).
 
 - **Step 5: verify the gateway and complete acceptance trials**. Passed on 2026-11-30: three real Codex Researcher tasks reached Done in fresh conversations; six gateway calls matched six decisions/results; every packet passed same-task source provenance checks. See [live acceptance evidence](docs/verification/codex-gateway-live.md), including attribution notes and the retained setup failures. This does not qualify real refresh/sign-out or the multiplayer release.
 
@@ -747,7 +746,7 @@ Details:
 
 ## Next actions, in order
 
-1. Gateway acceptance verification is complete for the Codex Researcher path: three fresh tasks and 6 of 6 matched gateway decisions/results passed. See [live evidence](docs/verification/codex-gateway-live.md). Keep native search disabled. Remaining real-account work is sign-out/reconnect and refresh qualification; failure triage can proceed independently.
+1. Gateway acceptance, Vitest baseline triage, and native Codex authentication qualification are complete. Keep native search disabled. Publish the local authentication follow-up after exact-diff approval.
 2. Vitest baseline triage is complete. Review the consolidated comparison and accumulated committed diff for push approval. Historical 192-failure figures remain unverified; the dated comparison above supersedes them.
 3. User reviews the remaining local commits (two ahead of remote, local HEAD `16e0e209a`), then approves the push. Review scope depends on recorded approval, not push status — already pushed does not prove already reviewed or approved, so any Phase 3 commit without a recorded approval is also in scope if the user asks. Verify remote HEAD after push and that `main` is still `21acf05`.
 4. Qualify the app-owned Codex home (`16e0e209a`): real sign-in and refresh, per `docs/verification/codex-native-home.md`. Sign-in is user-operated (guide, line 36) — you complete it; the developer supports fixture checks and evidence collection.
@@ -764,7 +763,7 @@ Everything in the Production Release (REL-01–REL-26) and the rest of the backl
 - Search backend: SearXNG default (self-hosted Docker, $0, no key, AGPL — run as a separate unmodified service, JSON API, pinned engine set). Brave Search API is the documented fallback (config + key only, no code change).
 - Search gateway: implementation committed as `72eb6a83b`; acceptance verification and trials are still outstanding (see Next actions). Do not rebuild it from `8e8461461`.
 - Fetch: tier 1 plain fetch only. Tier 2 (Crawl4AI / Obscura readers) is unimplemented, per `docs/nightshift-search-gateway.md` line 81 — tracked as Deferred in Phase 3. Public pages only, no login or paywall bypass.
-- Codex changes: isolation failure handling (`59dd48386`) and an opt-in app-owned Codex home (`16e0e209a`) are implemented. Real sign-in and refresh qualification for the app-owned Codex home remain pending per `docs/verification/codex-native-home.md`; real sign-in is user-operated (guide, line 36), with the developer supporting fixture checks and evidence collection.
+- Codex isolation and app-owned home changes are implemented and qualified. Observed sign-out persistence, user-operated reconnect, proactive real refresh, and a post-refresh turn passed. See [qualification evidence](docs/verification/codex-home-qualification.md).
 - Native search: native Codex/hosted search remains disabled permanently, including after gateway acceptance, per `docs/nightshift-search-gateway.md` (line 3). The gateway is the only search path.
 - Gateway reference: use the gateway documentation in the repo, `docs/nightshift-search-gateway.md`. `nightshift-phase3-step5-search-gateway.md` is not in the repository.
 - Live verification ownership: the real Monday scan is user-operated production acceptance. Agent verification must use isolated fixtures only, per `AGENTS.md`.
