@@ -2,6 +2,28 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, real Codex authentication qualified
+
+Owner: Developer, with user-operated reconnect. Same-home CLI status,
+a real turn, and driver recreation verified reconnect. The installed
+0.172.0 app-server then accepted account/read with refreshToken true.
+It returned a ChatGPT account and modified the credential file. The
+probe inspected metadata without reading credential contents. Another
+real production-driver turn returned NIGHTSHIFT_ISOLATED_OK with zero
+tool requests and no runtime errors; authentication survived recreation.
+The supported proactive refresh flow was exercised.
+[Authentication evidence](docs/verification/evidence/codex-home/2026-12-02-auth-qualification.json).
+
+Together with the prior observed sign-out, the native home task is Done.
+Phase 3 is 12/15 Done locally. Remaining tasks are Claude live logging
+(Blocked), wiki schedule (user decision), and tier-2 fetching (Deferred).
+The approved remote commit remains bcfac94f5, with its 10/15 snapshot.
+These follow-up results require approval of a new exact diff before push.
+
+Next, publish this authentication follow-up after approval so Muse can
+read the current 12/15 tracker on verify/codex-home-qualification.
+
+
 ### Work session: 2026-12-01, approved push verified and real sign-out passed
 
 The user approved exact commit bcfac94f5. It was pushed to
@@ -445,13 +467,13 @@ What this changes:
 | --- | --- | --- |
 | Phase 1 — Review Loop | Completed | 2 / 2 done |
 | Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
-| Phase 3 — Live Search & Wiki | Active | 11 / 15 done, 2 blocked |
+| Phase 3 — Live Search & Wiki | Active | 12 / 15 done, 1 blocked |
 | Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Not started — finish line | 0 / 26 done (REL-01–REL-26) — breakdown in its own section below |
 | Backlog pool (no sprint) | Pool | 21 tasks |
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
 
-Phase 3 breakdown: 1 in To Do, 1 Deferred, 0 in In Progress, 0 in In Review, 2 Blocked, 11 Done.
+Phase 3 breakdown: 1 in To Do, 1 Deferred, 0 in In Progress, 0 in In Review, 1 Blocked, 12 Done.
 
 Gateway acceptance trials have passed. The active sprint now needs real-account sign-out/refresh qualification, full-suite failure triage, and review of the accumulated local changes. Do not restart Step 5 from `8e8461461` — that would repeat work already committed as `72eb6a83b`. The Production Release is the finish line the user set on 2026-11-30; it does not displace Phase 3 verification as the immediate next work, and it does not start without the user's instruction.
 
@@ -559,7 +581,6 @@ No tasks in review.
 | Task | Priority | Assignee | Label |
 | --- | --- | --- | --- |
 | Verify live WebSearch/WebFetch logging in fresh trials | High | Researcher | Phase 3 · Step 4 |
-| Qualify the app-owned Codex home: real sign-in and refresh | High | You + Developer | Phase 3 · Codex |
 
 - **Verify live WebSearch/WebFetch logging in fresh trials** — All three live Claude trials failed with HTTP 403 (subscription refusal) before any tool ran, so live logging counts are unverified. On the Codex path this is covered by the gateway trial instead.
 
@@ -581,6 +602,7 @@ No tasks in review.
 | Opt-in app-owned Codex home (`16e0e209a`) — implementation only, qualification pending | Medium | Developer | Phase 3 · Codex |
 | Compare the Vitest suite against baseline | High | Developer | Phase 3 |
 | Review the remaining local commits and approve the push | High | You | Phase 3 |
+| Qualify the app-owned Codex home: real sign-in and refresh | High | You + Developer | Phase 3 · Codex |
 
 Details:
 

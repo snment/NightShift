@@ -1,0 +1,46 @@
+{
+  "scope": "Designated external acceptance profile, native app-owned Codex home",
+  "reconnect": {
+    "checkedAt": "2026-12-02T04:48:53.227Z",
+    "scope": "Real Codex driver smoke in designated acceptance home",
+    "realSignInVerified": true,
+    "turnCompleted": true,
+    "stopReason": null,
+    "errors": [],
+    "reply": "NIGHTSHIFT_ISOLATED_OK",
+    "toolsRequested": 0,
+    "authenticatedAfterDriverRestart": true
+  },
+  "refresh": {
+    "checkedAt": "2026-12-02T04:49:51.852Z",
+    "scope": "Proactive managed-auth refresh through installed Codex app-server in designated acceptance home",
+    "credentialContentsRead": false,
+    "cli": "T3 Code/0.172.0 (Windows 10.0.26300; x86_64) dumb (nightshift_acceptance; 1)",
+    "accountType": "chatgpt",
+    "refreshRequestSucceeded": true,
+    "credentialFileModified": true,
+    "verified": true
+  },
+  "postRefreshTurn": {
+    "checkedAt": "2026-12-02T04:50:11.106Z",
+    "scope": "Real Codex driver smoke in designated acceptance home",
+    "realSignInVerified": true,
+    "turnCompleted": true,
+    "stopReason": null,
+    "errors": [],
+    "reply": "NIGHTSHIFT_ISOLATED_OK",
+    "toolsRequested": 0,
+    "authenticatedAfterDriverRestart": true
+  },
+  "protocol": {
+    "cliVersion": "0.172.0",
+    "source": "codex app-server generate-json-schema",
+    "schemaSha256": "84e65e42389d5b084664b18ddeedf30db7375a9d466787ff6efabd102f98ea65",
+    "method": "account/read",
+    "params": {
+      "refreshToken": true
+    },
+    "description": "When `true`, requests a proactive token refresh before returning.\n\nIn managed auth mode this triggers the normal refresh-token flow. In external auth mode this flag is ignored. Clients should refresh tokens themselves and call `account/login/start` with `chatgptAuthTokens`."
+  },
+  "verified": true
+}

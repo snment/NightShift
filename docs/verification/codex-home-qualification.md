@@ -66,9 +66,19 @@ reported logout and login, another native turn passed and authentication
 remained present after driver recreation. See the
 [live gateway and reconnect evidence](codex-gateway-live.md).
 
-The signed-out interval was not observed. Real sign-out persistence and a
-provider token refresh exchange remain unverified. The acceptance home
-remains separate from live app data. Sign-in stays user-operated.
+On 2026-12-02 UTC, driver sign-out persisted after instance recreation and
+a fresh CLI status check. The user reconnected. The installed app-server
+accepted account/read with refreshToken true, returned a ChatGPT account,
+and rewrote the credential file. The probe checked file metadata only.
+A subsequent real production-driver turn returned NIGHTSHIFT_ISOLATED_OK,
+and authentication remained present after driver recreation.
+
+[Sign-out evidence](evidence/codex-home/2026-12-02-signout.json) and
+[refresh and reconnect evidence](evidence/codex-home/2026-12-02-auth-qualification.json)
+record these checks. The refresh used the supported proactive request,
+whose generated schema describes the managed-auth refresh-token flow.
+The acceptance home remains separate from live app data. Sign-in stays
+user-operated.
 
 ## Test fixture comparison
 
