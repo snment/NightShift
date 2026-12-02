@@ -2,6 +2,31 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-01, approved push verified and real sign-out passed
+
+The user approved exact commit bcfac94f5. It was pushed to
+origin/verify/codex-home-qualification, and git ls-remote confirmed
+bcfac94f5ab5b4a4ad51030b9f0afa83478a28ad. Repo-connected readers can
+read the approved tracker on that branch. The pre-push hook reported ENOENT
+for its lint and source-guard commands and deferred them to CI. The recorded
+scoped lint, server typecheck, and verification documentation tests passed.
+
+Developer then signed out through the production Codex driver in the
+separate acceptance home. Authentication was false after sign-out and
+after instance recreation. A fresh CLI process returned Not logged in,
+exit 1. [Sign-out evidence](docs/verification/evidence/codex-home/2026-12-02-signout.json).
+The UTC evidence date is December 2; local work-session date is December 1.
+
+A user-operated reconnect window is open. Next, the user completes browser
+login, then verify reconnect and continue real-refresh qualification.
+Real refresh remains unverified. No personal home or live app data was used.
+These post-push notes and sign-out evidence are local pending inclusion in
+a later approved diff. The approved remote commit remains bcfac94f5.
+
+Phase 3 is 11/15 Done locally, with review and push complete. The remote
+tracker at the approved commit records 10/15 until this follow-up is pushed.
+
+
 ### Work session: 2026-12-01, Vitest triage complete and push review prepared
 
 Owner: Developer. All 32 shard pairs completed against 99225b3bd.
@@ -420,13 +445,13 @@ What this changes:
 | --- | --- | --- |
 | Phase 1 — Review Loop | Completed | 2 / 2 done |
 | Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
-| Phase 3 — Live Search & Wiki | Active | 10 / 15 done, 2 blocked |
+| Phase 3 — Live Search & Wiki | Active | 11 / 15 done, 2 blocked |
 | Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Not started — finish line | 0 / 26 done (REL-01–REL-26) — breakdown in its own section below |
 | Backlog pool (no sprint) | Pool | 21 tasks |
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
 
-Phase 3 breakdown: 1 in To Do, 1 Deferred, 0 in In Progress, 1 in In Review, 2 Blocked, 10 Done.
+Phase 3 breakdown: 1 in To Do, 1 Deferred, 0 in In Progress, 0 in In Review, 2 Blocked, 11 Done.
 
 Gateway acceptance trials have passed. The active sprint now needs real-account sign-out/refresh qualification, full-suite failure triage, and review of the accumulated local changes. Do not restart Step 5 from `8e8461461` — that would repeat work already committed as `72eb6a83b`. The Production Release is the finish line the user set on 2026-11-30; it does not displace Phase 3 verification as the immediate next work, and it does not start without the user's instruction.
 
@@ -527,11 +552,7 @@ No tasks in progress.
 
 ### In Review
 
-| Task | Priority | Assignee | Label |
-| --- | --- | --- | --- |
-| Review the remaining local commits and approve the push | High | You | Phase 3 |
-
-- **Review the remaining local commits and approve the push** — Most of Phase 3 is already pushed: remote `nightshift/phase0` is at `99225b3bd`. Only two local commits remain ahead, at local HEAD `16e0e209a` (15 commits in total after `825ae1f49`). Already pushed does not prove already reviewed or approved — review scope depends on recorded approval, not on push status. If no approval is recorded for a pushed commit, it is in scope for review. Push of the remaining commits only after gateway acceptance verification and the failure triage. `origin/main` is still `21acf05`.
+No tasks in review.
 
 ### Blocked
 
@@ -559,6 +580,7 @@ No tasks in progress.
 | Codex isolation failure handling (`59dd48386`) | Medium | Developer | Phase 3 · Codex |
 | Opt-in app-owned Codex home (`16e0e209a`) — implementation only, qualification pending | Medium | Developer | Phase 3 · Codex |
 | Compare the Vitest suite against baseline | High | Developer | Phase 3 |
+| Review the remaining local commits and approve the push | High | You | Phase 3 |
 
 Details:
 

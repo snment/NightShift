@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-02T04:46:20.553Z",
+  "scope": "Production driver sign-out and instance recreation in separate acceptance home",
+  "realRefreshVerified": false,
+  "authenticatedBefore": true,
+  "authenticatedAfterSignOut": false,
+  "authenticatedAfterRecreation": false,
+  "verified": true,
+  "freshCliSignedOut": true,
+  "cliExitCode": 1
+}
