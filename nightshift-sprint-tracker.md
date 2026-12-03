@@ -2,6 +2,39 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-03, wiki routine stays manual
+
+The user chose Keep manual for now. The Keeper wiki schedule remains
+disabled in nightshift/team.yaml. The stored Monday 07:00 UTC schedule
+will run only if it is enabled later. The scheduling decision is Done;
+this records the user's choice without claiming a manual wiki run.
+
+Phase 3 is now 13/15 Done locally. Claude live logging is still Blocked
+by the recorded subscription refusal, and tier-2 fetching is Deferred.
+The published branch remains eb3f4a750 with its 12/15 snapshot. This
+tracker-only follow-up is ready for the next exact-diff push approval.
+
+Next, publish the decision after approval. Resuming Claude qualification
+requires working Claude subscription access; tier-2 fetching remains
+deferred until explicitly brought into scope.
+
+
+### Work session: 2026-12-03, authentication follow-up push verified
+
+The user approved eb3f4a750. Push to
+origin/verify/codex-home-qualification succeeded; git ls-remote confirmed
+eb3f4a7508d0335965caeb96a2eefce374c02769. That branch now contains the
+12/15 tracker and real authentication evidence for repo-connected readers.
+The pre-push lint and source-guard commands again reported ENOENT and
+deferred to CI; the previously recorded scoped checks passed.
+
+Next, resolve the user's wiki routine choice: manual or Monday 07:00 UTC.
+The choice is pending and the configured routine remains disabled.
+Claude live logging remains blocked by the recorded subscription refusal;
+tier-2 fetching is deferred. This local push receipt can be included with
+the next approved tracker change.
+
+
 ### Work session: 2026-12-01, real Codex authentication qualified
 
 Owner: Developer, with user-operated reconnect. Same-home CLI status,
@@ -467,13 +500,13 @@ What this changes:
 | --- | --- | --- |
 | Phase 1 — Review Loop | Completed | 2 / 2 done |
 | Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
-| Phase 3 — Live Search & Wiki | Active | 12 / 15 done, 1 blocked |
+| Phase 3 — Live Search & Wiki | Active | 13 / 15 done, 1 blocked |
 | Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Not started — finish line | 0 / 26 done (REL-01–REL-26) — breakdown in its own section below |
 | Backlog pool (no sprint) | Pool | 21 tasks |
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
 
-Phase 3 breakdown: 1 in To Do, 1 Deferred, 0 in In Progress, 0 in In Review, 1 Blocked, 12 Done.
+Phase 3 breakdown: 0 in To Do, 1 Deferred, 0 in In Progress, 0 in In Review, 1 Blocked, 13 Done.
 
 Gateway acceptance trials have passed. The active sprint now needs real-account sign-out/refresh qualification, full-suite failure triage, and review of the accumulated local changes. Do not restart Step 5 from `8e8461461` — that would repeat work already committed as `72eb6a83b`. The Production Release is the finish line the user set on 2026-11-30; it does not displace Phase 3 verification as the immediate next work, and it does not start without the user's instruction.
 
@@ -554,11 +587,7 @@ Status: active. Goal: Live search with citations and a Keeper-maintained wiki in
 
 ### To Do
 
-| Task | Priority | Assignee | Label |
-| --- | --- | --- | --- |
-| Decide the wiki routine schedule (weekly Mon 07:00 UTC, currently disabled) | Medium | You | Phase 3 |
-
-- **Decide the wiki routine schedule** — Worker-reported cost of about $0.13–$0.14 even with nothing new (unverified, no linked dated evidence in this tracker); weekly was the recommendation. Stays `enabled: false` until decided.
+No tasks in To Do.
 
 ### Deferred
 
@@ -602,6 +631,7 @@ No tasks in review.
 | Compare the Vitest suite against baseline | High | Developer | Phase 3 |
 | Review the remaining local commits and approve the push | High | You | Phase 3 |
 | Qualify the app-owned Codex home: real sign-in and refresh | High | You + Developer | Phase 3 · Codex |
+| Decide the wiki routine schedule: manual, disabled | Medium | You | Phase 3 |
 
 Details:
 
@@ -750,7 +780,7 @@ Details:
 2. Vitest baseline triage is complete. Review the consolidated comparison and accumulated committed diff for push approval. Historical 192-failure figures remain unverified; the dated comparison above supersedes them.
 3. User reviews the remaining local commits (two ahead of remote, local HEAD `16e0e209a`), then approves the push. Review scope depends on recorded approval, not push status — already pushed does not prove already reviewed or approved, so any Phase 3 commit without a recorded approval is also in scope if the user asks. Verify remote HEAD after push and that `main` is still `21acf05`.
 4. Qualify the app-owned Codex home (`16e0e209a`): real sign-in and refresh, per `docs/verification/codex-native-home.md`. Sign-in is user-operated (guide, line 36) — you complete it; the developer supports fixture checks and evidence collection.
-5. Decide the wiki routine schedule. It stays disabled until then.
+5. Wiki routine decision is complete: keep manual, with the schedule disabled.
 6. After the push only: apply the Codex team config to the live workspace, then the user runs the live-workspace verification (`start.ps1` + sign-in/token + a real Monday scan) as production acceptance. Agent verification uses isolated fixtures only. Both are backlog tasks above — they do not happen as part of the push itself.
 
 Everything in the Production Release (REL-01–REL-26) and the rest of the backlog pool waits for its own instruction. The release is the finish line, but Phase 3 verification above is still the immediate work — do not skip it to start release, swarm, or trial work. When the release does start, its first decision is the REL-01 route choice; substitution needs no Execution Policy "flip" (the rules coexist — see REL-15), only its takeover/reclaim mechanics defined. In particular, do not restart Orgo, move hosting, install Paseo, or start the Orgo host + bot browser task because it appears in this tracker.
