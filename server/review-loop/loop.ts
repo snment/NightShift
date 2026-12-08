@@ -10,8 +10,10 @@ import { SOURCE_LINE_EXAMPLE, rerankNote, validateResearchPacket } from "./resea
 import {
   DIFF_ACTIONS, MAX_REVIEW_ROUNDS, REVIEW_ROLES, ROUTINE_TAG, TEAM_MEMORY_FILE, WIKI_FOLDER, researchPacketPath, routingTag, withTag, isWorkTaskStatus,
   type DiffAction, type DiffApproval, type ReviewRole, type RoleUsage, type TurnUsage, type UsageRole, type WorkTask,
+  type WorkspaceOwnership,
 } from "./model.ts";
 import type { NewWorkTask, WorkTaskStore } from "./store.ts";
+import type { WorkspaceRoomStore } from "./workspace-rooms.ts";
 
 export type LoopActor = { kind: "person"; id: string } | { kind: "bot"; id: string } | { kind: "system"; id: "review-loop" };
 
@@ -42,6 +44,8 @@ export interface ReviewLoopDeps {
   roles(): Partial<Record<ReviewRole, string>>;
   /** Where a task's worktree lives; never inside the base checkout's tracked tree. */
   worktreeRoot: string;
+  /** The workspace-room registry; one room is bound to each task worktree when it is created. */
+  rooms?: WorkspaceRoomStore;
   audit(event: TaskAuditEvent): void;
   /** One line in the task's room (the team channel). */
   post?(task: WorkTask, text: string): void;
@@ -198,6 +202,7 @@ export class ReviewLoop {
    * the restart caught between being saved and being handed out is handed out. */
   recoverAfterRestart(busy: (botId: string, threadId: string | undefined) => boolean): RestartedTask[] {
     const found: RestartedTask[] = [];
+    this.deps.rooms?.reconcile(this.deps.store.list());
     for (const task of this.deps.store.list()) {
       if (isUnrouted(task)) {
         this.post(task, `NightShift restarted before "${task.title}" (${task.slug}) was handed out; handing it out now.`);
@@ -608,10 +613,24 @@ ${this.promptFor(role, next)}`);
     } catch (error) {
       return this.block(task, `could not create ${task.branch}: ${(error as Error).message.split("\n")[0]}`);
     }
-    if (task.worktree_path === path) return task;
+    if (task.worktree_path === path) return this.ensureRoom(task);
     const next = this.update(task, (t) => { t.worktree_path = path; }, null);
     this.audit("task.branch-created", next, SYSTEM, { branch: next.branch, base: next.base_branch, worktree: path });
-    return next;
+    return this.ensureRoom(next);
+  }
+
+  /** The room store is authoritative; this keeps the task's persisted ownership mirror current for readers. */
+  syncWorkspaceOwnership(taskId: string, ownership: WorkspaceOwnership): WorkTask | undefined {
+    const task = this.deps.store.get(taskId);
+    if (!task) return undefined;
+    return this.update(task, (next) => { next.ownership = structuredClone(ownership); }, null);
+  }
+
+  private ensureRoom(task: WorkTask): WorkTask {
+    if (!this.deps.rooms || !task.worktree_path) return task;
+    const room = this.deps.rooms.bind(task);
+    if (JSON.stringify(task.ownership ?? null) === JSON.stringify(room.ownership)) return task;
+    return this.update(task, (t) => { t.ownership = structuredClone(room.ownership); }, null);
   }
 
   private startReview(task: WorkTask): WorkTask {

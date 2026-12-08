@@ -3,14 +3,17 @@ import { PASS, type RouteHandler } from "../routes/table.ts";
 import { LoopError, type LoopActor, type ReviewLoop, type TransitionEvent } from "./loop.ts";
 import type { TeamMemory } from "./memory.ts";
 import type { TeamWiki } from "./wiki.ts";
-import type { DiffAction } from "./model.ts";
+import { JOIN_MODES, type DiffAction, type JoinMode, type WorkspacePrincipal } from "./model.ts";
 import { SERVICE_PERSON_REFUSAL, serviceCaller } from "./human-approval.ts";
+import { RoomError, type WorkspaceRoom, type WorkspaceRoomStore } from "./workspace-rooms.ts";
 
 export interface WorkTaskRouteDeps {
   loop: ReviewLoop;
   memory?: TeamMemory;
   wiki?: TeamWiki;
   botExists(id: string): boolean;
+  /** Workspace rooms bound to task worktrees; omitted where rooms are not enabled. */
+  rooms?: WorkspaceRoomStore;
   /** The person behind a request, for the audit log. */
   person(auth: RequestAuth): string;
   /** Why this request may not approve a MEMORY.md or wiki change or a diff (human-approval.ts), or null. */
@@ -21,6 +24,14 @@ const TASK = /^\/api\/tasks\/([\w-]+)$/;
 const TRANSITION = /^\/api\/tasks\/([\w-]+)\/transition$/;
 const REQUEST_APPROVAL = /^\/api\/tasks\/([\w-]+)\/request-approval$/;
 const APPROVE_DIFF = /^\/api\/tasks\/([\w-]+)\/approve-diff$/;
+const ROOM = /^\/api\/tasks\/([\w-]+)\/room$/;
+const ROOM_JOIN = /^\/api\/tasks\/([\w-]+)\/room\/join$/;
+const ROOM_LEAVE = /^\/api\/tasks\/([\w-]+)\/room\/leave$/;
+const ROOM_MODE = /^\/api\/tasks\/([\w-]+)\/room\/mode$/;
+const ROOM_CLAIM = /^\/api\/tasks\/([\w-]+)\/room\/execution\/claim$/;
+const ROOM_HANDOFF = /^\/api\/tasks\/([\w-]+)\/room\/execution\/handoff$/;
+const ROOM_RELEASE = /^\/api\/tasks\/([\w-]+)\/room\/execution\/release$/;
+const ROOM_RECOVERY_CLEAR = /^\/api\/tasks\/([\w-]+)\/room\/recovery\/clear$/;
 const PROPOSAL = /^\/api\/team-memory\/proposals\/([\w-]+)$/;
 const DECIDE = /^\/api\/team-memory\/proposals\/([\w-]+)\/decide$/;
 const WIKI_PROPOSAL = /^\/api\/team-wiki\/proposals\/([\w-]+)$/;
@@ -43,6 +54,43 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
     }
     if (serviceCaller(auth) && !declining) throw new LoopError(403, SERVICE_PERSON_REFUSAL);
     return { kind: "person", id: deps.person(auth) };
+  };
+  const roomPrincipal = (auth: RequestAuth, body: Record<string, unknown>): WorkspacePrincipal => {
+    const bot = text(body.as_bot)?.trim();
+    if (bot) {
+      if (auth.kind === "session") throw new RoomError(403, "a signed-in person cannot act as a bot");
+      if (!deps.botExists(bot)) throw new RoomError(400, `unknown bot: ${bot}`);
+      return { kind: "bot", id: bot };
+    }
+    // Joining as a person requires that person's own session; a CLI or bot shell cannot claim another identity.
+    if (auth.kind !== "session") throw new RoomError(403, "join a workspace room with your own sign-in");
+    const id = auth.session.email ?? auth.session.label;
+    if (!id) throw new RoomError(403, "the session has no person identity");
+    return { kind: "human", id };
+  };
+  const roomFor = (taskId: string) => {
+    if (!deps.rooms) throw new RoomError(404, "workspace rooms are not enabled");
+    const task = loop.get(taskId);
+    if (!task) throw new RoomError(404, `no task ${taskId}`);
+    return deps.rooms.byTask(task.id) ?? deps.rooms.bind(task);
+  };
+  const synced = (taskId: string, room: WorkspaceRoom): WorkspaceRoom => {
+    loop.syncWorkspaceOwnership(taskId, room.ownership);
+    return room;
+  };
+  const epochOf = (body: Record<string, unknown>): number | undefined => {
+    if (!("expected_epoch" in body)) return undefined;
+    if (typeof body.expected_epoch !== "number" || !Number.isInteger(body.expected_epoch)) {
+      throw new RoomError(400, "expected_epoch must be an integer");
+    }
+    return body.expected_epoch;
+  };
+  const targetOf = (body: Record<string, unknown>): WorkspacePrincipal => {
+    const to = body.to as { kind?: unknown; id?: unknown } | undefined;
+    if (!to || (to.kind !== "human" && to.kind !== "bot") || typeof to.id !== "string" || !to.id.trim()) {
+      throw new RoomError(400, "to must be { kind: 'human' | 'bot', id }");
+    }
+    return { kind: to.kind, id: to.id.trim() };
   };
   return async ({ req, res, path, method, auth, json, readBody }) => {
     const memoryPath = path === "/api/team-memory/proposals" || path.startsWith("/api/team-memory/proposals/");
@@ -114,6 +162,54 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
         }, actor);
         return json(res, 201, { task });
       }
+      if (deps.rooms) {
+        let roomPath = ROOM.exec(path);
+        if (roomPath && method === "GET") return json(res, 200, { room: roomFor(roomPath[1]!) });
+        roomPath = ROOM_JOIN.exec(path);
+        if (roomPath && method === "POST") {
+          const body = (await readBody(req)) as Record<string, unknown>;
+          const mode = text(body.join_mode) ?? "watch";
+          return json(res, 200, { room: deps.rooms.join(roomFor(roomPath[1]!).id, roomPrincipal(auth, body), mode as JoinMode) });
+        }
+        roomPath = ROOM_LEAVE.exec(path);
+        if (roomPath && method === "POST") {
+          const body = (await readBody(req)) as Record<string, unknown>;
+          return json(res, 200, { room: deps.rooms.leave(roomFor(roomPath[1]!).id, roomPrincipal(auth, body)) });
+        }
+        roomPath = ROOM_MODE.exec(path);
+        if (roomPath && method === "POST") {
+          const body = (await readBody(req)) as Record<string, unknown>;
+          const mode = text(body.join_mode);
+          if (!mode || !JOIN_MODES.includes(mode as JoinMode)) return json(res, 400, { error: `join_mode must be one of ${JOIN_MODES.join(", ")}` });
+          return json(res, 200, { room: deps.rooms.setJoinMode(roomFor(roomPath[1]!).id, roomPrincipal(auth, body), mode as JoinMode) });
+        }
+        roomPath = ROOM_CLAIM.exec(path);
+        if (roomPath && method === "POST") {
+          const body = (await readBody(req)) as Record<string, unknown>;
+          const room = roomFor(roomPath[1]!);
+          const principal = roomPrincipal(auth, body);
+          const sessionId = auth.kind === "session" ? auth.session.id : null;
+          return json(res, 200, { room: synced(roomPath[1]!, deps.rooms.claimExecution(room.id, principal, { session_id: sessionId, expected_epoch: epochOf(body) })) });
+        }
+        roomPath = ROOM_HANDOFF.exec(path);
+        if (roomPath && method === "POST") {
+          const body = (await readBody(req)) as Record<string, unknown>;
+          const room = roomFor(roomPath[1]!);
+          return json(res, 200, { room: synced(roomPath[1]!, deps.rooms.handoff(room.id, roomPrincipal(auth, body), targetOf(body), epochOf(body))) });
+        }
+        roomPath = ROOM_RELEASE.exec(path);
+        if (roomPath && method === "POST") {
+          const body = (await readBody(req)) as Record<string, unknown>;
+          const room = roomFor(roomPath[1]!);
+          return json(res, 200, { room: synced(roomPath[1]!, deps.rooms.releaseExecution(room.id, roomPrincipal(auth, body), epochOf(body))) });
+        }
+        roomPath = ROOM_RECOVERY_CLEAR.exec(path);
+        if (roomPath && method === "POST") {
+          if (auth.kind !== "session") throw new RoomError(403, "only a signed-in person can clear recovery-pending");
+          const room = roomFor(roomPath[1]!);
+          return json(res, 200, { room: synced(roomPath[1]!, deps.rooms.clearRecovery(room.id)) });
+        }
+      }
       let m = TASK.exec(path);
       if (m && method === "GET") return json(res, 200, { task: loop.get(m[1]!) });
       if (m && method === "PATCH") {
@@ -152,7 +248,7 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
       }
       return json(res, 405, { error: `${method} ${path} is not a task route` });
     } catch (error) {
-      if (error instanceof LoopError) return json(res, error.status, { error: error.message });
+      if (error instanceof LoopError || error instanceof RoomError) return json(res, error.status, { error: error.message });
       throw error;
     }
   };

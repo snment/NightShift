@@ -16,6 +16,7 @@ import { TeamWiki, WIKI_APPROVAL_TOOL, WIKI_PROPOSALS_FILE, wikiBlocksIn, type W
 import { wikiPassPrompt } from "./wiki-pass.ts";
 import { ROUTINE_TAG, routingTag, TEAM_MEMORY_FILE, type DiffApproval, type ReviewRole, type TurnUsage, type WorkTask } from "./model.ts";
 import { WorkTaskStore } from "./store.ts";
+import { WORKSPACE_ROOMS_FILE, WorkspaceRoomStore } from "./workspace-rooms.ts";
 
 export const WORK_TASKS_FILE = "work-tasks.json";
 export const WIKI_PASSES_FILE = "wiki-passes.json";
@@ -53,6 +54,8 @@ export interface NightShiftLoopDeps {
   /** Whether this conversation of the bot's still exists. */
   hasThread?(botId: string, threadId: string): boolean;
   git?: TaskGit;
+  /** Supplied by createNightShift so the same registry backs the loop and the room routes. */
+  rooms?: WorkspaceRoomStore;
   packetProvenance?(taskId: string, sources: readonly import("./research-packet.ts").PacketSource[]): string[];
   /** Why the Researcher cannot search under the current permission policy, or null when it can. */
   researchUnavailable?(botId: string): string | null;
@@ -130,6 +133,8 @@ function wikiPasses(file: string) {
 
 export interface NightShift {
   loop: ReviewLoop;
+  /** One workspace room per task worktree; used for membership and ownership by the task routes. */
+  rooms: WorkspaceRoomStore;
   memory: TeamMemory;
   /** Keeper's proposed docs/wiki/ pages, each saved only on a person's approval of its exact diff. */
   wiki: TeamWiki;
@@ -149,7 +154,8 @@ export interface NightShift {
 }
 
 export function createNightShift(deps: NightShiftLoopDeps & { cwdOf(botId: string): string | undefined }): NightShift {
-  const loop = createNightShiftLoop(deps);
+  const rooms = deps.rooms ?? new WorkspaceRoomStore(join(deps.dataDir, WORKSPACE_ROOMS_FILE));
+  const loop = createNightShiftLoop({ ...deps, rooms });
   /** The task the loop hands this bot its turns on in this conversation. */
   const workTask = (botId: string, threadId: string) => loop.taskInThread(botId, threadId, deps.store.bot(botId)?.threadId);
   /** Where the loop hands this bot its turns: a conversation one of its tasks lives in, else its own chat while it holds none. */
@@ -210,6 +216,7 @@ export function createNightShift(deps: NightShiftLoopDeps & { cwdOf(botId: strin
   };
   return {
     loop,
+    rooms,
     memory,
     wiki,
     resolveCard: (threadId, requestId, behavior, person, refusal = null) =>
@@ -304,6 +311,7 @@ export function createNightShiftLoop(deps: NightShiftLoopDeps): ReviewLoop {
     store = new WorkTaskStore(file);
   }
   const { store: bots } = deps;
+  const rooms = deps.rooms ?? new WorkspaceRoomStore(join(deps.dataDir, WORKSPACE_ROOMS_FILE));
   const keeper = () => bots.bots.find((bot) => bot.name === ROLE_BOT_NAMES.keeper);
   /** A routine task gets its own Researcher conversation, so one run's context never carries into the next. */
   const researchThread = (botId: string, task: WorkTask): string | null => {
@@ -322,6 +330,7 @@ export function createNightShiftLoop(deps: NightShiftLoopDeps): ReviewLoop {
     git: deps.git ?? localGit,
     packetProvenance: deps.packetProvenance,
     worktreeRoot: join(deps.dataDir, "worktrees"),
+    rooms,
     roles: () => {
       const roles: Partial<Record<ReviewRole, string>> = {};
       for (const [role, name] of Object.entries(ROLE_BOT_NAMES) as Array<[ReviewRole, string]>) {

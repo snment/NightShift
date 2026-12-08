@@ -47,6 +47,26 @@ export interface TurnUsage {
   reasoning?: number;
 }
 
+/** A person or bot that may join, own the execution of, or be handed a task's workspace. */
+export type WorkspacePrincipal = { kind: "human"; id: string } | { kind: "bot"; id: string };
+
+export const JOIN_MODES = ["watch", "shared-terminal", "edit"] as const;
+export type JoinMode = typeof JOIN_MODES[number];
+
+/** A worktree whose last write cannot be trusted, so the next owner must not execute until a person inspects it. */
+export type WorkspaceRecoveryState =
+  | { status: "clean" }
+  | { status: "recovery-pending"; reason: string; snapshotRef: string | null; detectedAt: number };
+
+/** Ownership of one task workspace. Every server-mediated mutating call carries `ownership_epoch`; a mismatch is a conflict. */
+export interface WorkspaceOwnership {
+  session_id: string | null;
+  execution_owner: WorkspacePrincipal | null;
+  ownership_epoch: number;
+  last_owner_activity_at: number;
+  recovery_state: WorkspaceRecoveryState;
+}
+
 export type DiffAction = "push" | "merge" | "pr" | "deploy";
 export const DIFF_ACTIONS: readonly DiffAction[] = ["push", "merge", "pr", "deploy"];
 
@@ -81,6 +101,8 @@ export interface WorkTask {
   branch: string;
   base_branch: string;
   worktree_path: string | null;
+  /** Ownership of this task's workspace room; absent on tasks created before rooms existed. */
+  ownership?: WorkspaceOwnership;
   review_round: number;
   review_notes: string | null;
   /** Branch head the Reviewer last read, so a later round reviews only the hunks after it. */
