@@ -2,6 +2,38 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-07, Production Release started: REL-01 and operating choices decided
+
+The user authorized starting Production Release (`REL-01`–`REL-26`) and locked in
+**REL-01** plus all seven operating choices:
+- **REL-01 (Done):** Route C starts with **Tailscale-in-WSL first** (live partner join from Milestone A).
+- **Expected team size:** 2 partners (small core team, 2–5 scale).
+- **Concurrent bot limit:** up to 8 concurrent bots/workers per sprint (1 per worktree).
+- **Budget:** no hard spend cap yet (track usage & alert only; persisted request records + explicit restart reconciliation still required by REL-26).
+- **Deployment target & isolation boundary (REL-20 / REL-21):** container or VM per workspace (Docker/Podman/VM) — replaces Linux-only bubblewrap as the production boundary.
+- **Editing model (REL-19):** **simultaneous same-file collaborative editing** (reopens REL-19 as a larger CRDT/OT + mediated bot-write design instead of per-file locking).
+- **Takeover triggers (REL-15 / REL-19):** explicit handoff, partner marked away (plus team lead override), or 1 hour of inactivity.
+- **Swarm behaviour (REL-16):** Antigravity `/swarm` style (Coordinator splits by disjoint files + frozen interfaces, parallel workers + adversarial verifiers, parks idle at $0, local preview integration merge after verifier pass; human exact-diff `APPROVE` for `main`/push/deploy).
+
+Production Release progress is now **1 / 26 Done** (`REL-01` Done; `REL-02`–`REL-26` open).
+Companion architecture plan updated to Revision 3 (`nightshift-multiplayer-harness-architecture-plan.md`).
+Next: finalize the remaining open design details (reopened REL-19 collaborative editing + interrupted-write recovery, REL-20 container/VM workspace boundary), assign owners/estimates, and begin Milestone A foundation work.
+
+### Work session: 2026-12-07, e38a385bc pushed to nightshift/phase0 and verify/codex-home-qualification
+
+User-approved commit `e38a385bc` was fast-forward pushed to both
+`origin/verify/codex-home-qualification` (`92990853b..e38a385bc`) and
+`origin/nightshift/phase0` (`99225b3bd..e38a385bc`), and local
+`nightshift/phase0` was updated to `e38a385bc`. `git ls-remote` confirmed:
+- `refs/heads/nightshift/phase0`: `e38a385bc68cf4e696f606b749eb7fa9f275f2e5`
+- `refs/heads/verify/codex-home-qualification`: `e38a385bc68cf4e696f606b749eb7fa9f275f2e5`
+- `refs/heads/main`: `21acf05ca7d28a937e4b27558e2e7c7885018b43` (untouched)
+
+All local checks (lint, typecheck, file-size ratchet, vocabulary guard,
+`check:electron`, and `packaged-user-data.node-test.mjs`) passed before push;
+the pre-push hook again deferred after Windows `ENOENT`. This local push
+receipt is uncommitted and can accompany the next substantive tracker change.
+
 ### Work session: 2026-12-07, Electron file-size ratchet fixed and guards green
 
 Extracted `preservePackagedUserDataPath(app)` out of `electron/main.mjs` into
@@ -552,7 +584,7 @@ What this changes:
 | Phase 1 — Review Loop | Completed | 2 / 2 done |
 | Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
 | Phase 3 — Live Search & Wiki | Active | 13 / 15 done, 1 blocked |
-| Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Not started — finish line | 0 / 26 done (REL-01–REL-26) — breakdown in its own section below |
+| Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Active — planning / Milestone A unlocked | 1 / 26 done (REL-01 Done; REL-02–REL-26 open) — breakdown in its own section below |
 | Backlog pool (no sprint) | Pool | 21 tasks |
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
@@ -697,21 +729,19 @@ Details:
 
 - **Step 5: verify the gateway and complete acceptance trials**. Passed on 2026-11-30: three real Codex Researcher tasks reached Done in fresh conversations; six gateway calls matched six decisions/results; every packet passed same-task source provenance checks. See [live acceptance evidence](docs/verification/codex-gateway-live.md), including attribution notes and the retained setup failures. This does not qualify real refresh/sign-out or the multiplayer release.
 
-## Production Release — Multiplayer Harness & Swarm (one release, not started)
+## Production Release — Multiplayer Harness & Swarm (one release, active)
 
-Status: not started — **this is the finish line, as ONE production release**. The former "Sprint 4 (AQ layer)" and "Sprint 5 (harness)" overlapped and are merged here: one release, two implementation milestones inside it (Milestone A: joinable-session core; Milestone B: harness, bots, swarm, production). No task in this release is "later backlog" — all 26 are release scope. **Canonical milestone mapping (use this everywhere, including the architecture plan):** *Prerequisite (not a milestone, no REL IDs)* = Phase 3 verification (Next actions 1–6); *Milestone A* = REL-01–REL-10; *Milestone B* = REL-11–REL-26. Foundation work the architecture plan groups early (worktree-lifecycle extension, ownership/takeover, isolation boundary, Grok qualification, CI) is tracked under its REL IDs wherever they sit — REL-05/REL-08 in Milestone A and REL-18/REL-19/REL-20/REL-25 in Milestone B — and may be sequenced early by dependency without creating a third milestone. There is no Milestone C. **Estimates: to be provided by the implementers for every task (shown as TBD until they do). Target date: to be agreed with the user.** The user does not invent engineering estimates — implementers estimate; the user agrees priorities and the target date. Until estimates exist and priorities/target date are agreed, this is a scoped release plan, **not a committed sprint** — do not call it one. Owners: tasks marked Unassigned get a named owner before work starts; no task starts ownerless. Do not start this release without the user's instruction. Gate at release start: REL-01 route choice decided. Source-link status: the AQ/Orgo history summarised here has no source links attached in this file and is unconfirmed until they are added.
+Status: active (2026-12-07) — **this is the finish line, as ONE production release**. The former "Sprint 4 (AQ layer)" and "Sprint 5 (harness)" overlapped and are merged here: one release, two implementation milestones inside it (Milestone A: joinable-session core; Milestone B: harness, bots, swarm, production). No task in this release is "later backlog" — all 26 are release scope. **Canonical milestone mapping (use this everywhere, including the architecture plan):** *Prerequisite (not a milestone, no REL IDs)* = Phase 3 verification (Next actions 1–6); *Milestone A* = REL-01–REL-10; *Milestone B* = REL-11–REL-26. Foundation work the architecture plan groups early (worktree-lifecycle extension, ownership/takeover, isolation boundary, Grok qualification, CI) is tracked under its REL IDs wherever they sit — REL-05/REL-08 in Milestone A and REL-18/REL-19/REL-20/REL-25 in Milestone B — and may be sequenced early by dependency without creating a third milestone. There is no Milestone C. **Estimates: to be provided by the implementers for every task (shown as TBD until they do). Target date: to be agreed with the user.** Owners: tasks marked Unassigned get a named owner before work starts; no task starts ownerless. Gate at release start: REL-01 route choice decided (2026-12-07: Tailscale-in-WSL first). Source-link status: the AQ/Orgo history summarised here has no source links attached in this file and is unconfirmed until they are added.
 
-**Operating choices still to fill in (before implementation — owners and acceptance criteria are then finalised against these choices):**
+**Operating choices (decided by user, 2026-12-07):**
 
-- **Expected team size:** TBD — how many partners/humans the release must support concurrently.
-- **Concurrent bot limit:** TBD — maximum bots/sessions/workers running at once (caps REL-16 swarm concurrency and REL-24 load testing).
-- **Budget:** TBD — per-run / per-sprint / monthly spend ceiling for bot and model usage, and what happens at exhaustion (REL-16 parks at zero further spend).
-- **Deployment target (with its isolation boundary):** TBD — where the production harness runs (e.g. the parked Orgo option, another host, or self-hosted) — decides REL-21's deployment/upgrade/rollback work **and** REL-20's enforceable boundary. The bot box is bubblewrap-based and Linux-only, so a Windows-first target needs an equivalent boundary chosen explicitly (WSL2-hosted boxes, containers, or VM per workspace); "Windows with path checks" does not meet REL-20.
-- **Editing model:** to confirm — enforced per-file ownership + version-checked saves (REL-19). Simultaneous same-file collaborative editing is not in this release under that model; wanting it is a separate, larger decision that reopens REL-19.
-- **Takeover triggers:** TBD — the precise conditions and authority for a bot to take over an absent human's task, and for the human to reclaim it (defined in REL-15 / REL-19; examples to confirm or replace: explicit hand-off, marked away, missed check-in).
-- **Precise swarm behaviour wanted:** TBD — how closely the Antigravity-like swarm should behave (Coordinator split rule, verifier model, concurrency, when it parks vs escalates) — decides REL-16's specification; the request for a swarm does not by itself select an implementation such as Paseo (see REL-17).
-
-Until these choices are filled in, do not finalise owners or acceptance criteria that depend on them, and do not treat the release as ready to implement.
+- **Expected team size:** **2 partners** (small core team scale, 2–5 concurrent humans).
+- **Concurrent bot limit:** **Up to 8 concurrent bots/workers per sprint** (1 per worktree; sizes REL-16 swarm concurrency and REL-24 load testing).
+- **Budget:** **No hard spend cap yet — track usage & alert only** (REL-16 tracks per-task/per-swarm spend and alerts; persisted request records and explicit restart reconciliation still apply per REL-26).
+- **Deployment target (with its isolation boundary):** **Container or VM per workspace (Docker/Podman/VM)** — enforceable OS/container isolation boundary for REL-20 and deployment target for REL-21 (replaces Linux-only bubblewrap assumption).
+- **Editing model:** **Simultaneous same-file collaborative editing** — explicitly **reopens REL-19 as a larger design** (CRDT/OT shared editing + mediated bot-write integration, replacing the earlier per-file-lock proposal).
+- **Takeover triggers:** **Explicit handoff, partner marked away (plus team lead override), or 1 hour of inactivity** (defined in REL-15 / REL-19).
+- **Precise swarm behaviour wanted:** **Antigravity `/swarm` style** — Coordinator splits by disjoint files + frozen interfaces, parallel workers + adversarial verifiers, parks idle at $0, local preview integration merge after verifier pass, human exact-diff `APPROVE` for `main`/push/deploy (REL-16).
 
 **Release acceptance test (the release is not Done until ALL of this passes):** two partners and several Grok bots complete one sprint together, demonstrating: joining a session; working in separate worktrees; **safe takeover** (a bot replaces an unavailable human under the REL-19 ownership rules, and the human reclaims cleanly — including returning while the bot is mid-edit); **revoked access** (a removed team member loses session, worktree, and credential access, verified by test); **failed workers** (a swarm worker fails, is cancelled, or the budget is exhausted — in-flight work is cancelled at a safe checkpoint under the REL-16 reservation rules, remaining work is retried within limits or escalated, never silently lost or silently overspent); **preview authorization** (a non-member is denied a workspace preview and a revoked member's open preview disconnects, per REL-08); resolving conflicting changes under the REL-19 editing model (per-file ownership + version-checked saves — no silent overwrite); and **recovery from a restart without duplicate execution** — no task is executed twice and no commit is duplicated after the server restarts mid-work. For external model/API requests there is **no absolute "no duplicate charge" guarantee**: after a crash, a request may have incurred a charge before its result was recorded. Recovery must instead show: every external request is persisted (request record written before or atomically with dispatch, with its outcome state), uncertain operations are **never blindly replayed**, and every uncertain outcome is **explicitly reconciled** (checked against the provider/usage record and marked charged-succeeded, charged-failed, or not-charged) before the task resumes or is retried.
 
@@ -721,7 +751,7 @@ Goal: a joinable system like AQ — partner live-join, shared sessions, and a bo
 
 | ID | Task | Column | Priority | Owner | Depends on | Estimate |
 | --- | --- | --- | --- | --- | --- | --- |
-| REL-01 | Decide Route C route: Tailscale-in-WSL first, or solo + GitHub sync first (intermediate milestone only — see Details) | Backlog | High | You | — | TBD |
+| REL-01 | Decide Route C route: Tailscale-in-WSL first (decided 2026-12-07) | Done | High | You | — | Done |
 | REL-02 | Partner live-join: a partner can join a live NightShift session | Backlog | Critical | Unassigned | REL-01, REL-07 | TBD |
 | REL-03 | New chat / new branch per feature workflow | Backlog | Medium | Unassigned | REL-01 | TBD |
 | REL-04 | Shared terminal inside a joined session | Backlog | Medium | Unassigned | REL-02 | TBD |

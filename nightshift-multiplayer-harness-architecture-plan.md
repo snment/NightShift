@@ -5,7 +5,7 @@ Repository handoff: this draft has unresolved review findings recorded in the
 Read those findings before implementation; importing this plan does not approve
 its proposed mechanisms.
 
-Revision 2, 2026-11-30 (fixes the Revision 1 factual error on worktrees and the enforcement gaps from review). Companion to the sprint tracker (board `nightshift-sprint-tracker` + `nightshift-sprint-tracker.md`, REL-01–REL-26). Grounded in the actual code on `snment/NightShift`, branch `nightshift/phase0` at `99225b3bd` (read via GitHub 2026-11-30). Does not authorise starting any of this work. Phase 3 verification (gateway acceptance, 192-failure triage, commit review, Codex home qualification) stays first.
+Revision 3, 2026-12-07 (records user-approved REL-01 and operating choices from the 2026-12-07 planning session; aligns milestone mapping and terminal audit secret redaction; reopens §2.4/REL-19 for simultaneous same-file collaborative editing). Companion to the sprint tracker (`nightshift-sprint-tracker.md`, REL-01–REL-26). Grounded in `snment/NightShift`, branch `nightshift/phase0` at `e38a385bc`. Remaining open design specs before Milestone B coding: reopened REL-19 collaborative editing + mediated bot writes, interrupted-write recovery, and REL-20 container/VM workspace lifecycle.
 
 ## 1. What exists today (verified in repo)
 
@@ -31,54 +31,60 @@ Principle: extend the review loop, the existing worktree lifecycle, the bot box,
 
 ### 2.2 Sessions, live join, shared terminal
 - Session object per task workspace: presence (human/bot), join mode per member (watch / shared-terminal-by-grant / edit), single `execution_owner`.
-- Terminal: new `server/harness/terminal.ts` — one PTY per workspace (node-pty on Windows; tmux where available), WebSocket stream to room members. Input accepted only from execution owner or a member with an explicit grant; every input line audit-logged. Terminal process runs inside the bot box (§2.5) so its filesystem view is the workspace only.
+- Terminal: new `server/harness/terminal.ts` — one PTY per workspace (container/VM-hosted PTY, tmux where available), WebSocket stream to room members. Input accepted only from execution owner or a member with an explicit grant; terminal audit records redact/exclude secrets (hidden-echo prompts, credential/token patterns) rather than logging raw input lines verbatim. Terminal process runs inside the workspace container/VM (§2.5) so its filesystem view is the workspace only.
 
 ### 2.3 Takeover that actually stops writes (REL-19)
-Ownership epochs alone do NOT stop an already-running shell/native editor — it can keep writing without another checked API call. Takeover therefore requires, in order:
+Ownership epochs alone do NOT stop an already-running shell/native editor — it can keep writing without another checked API call. Takeover triggers (decided 2026-12-07): explicit handoff, partner marked away (plus team lead override), or 1 hour of inactivity. Takeover requires, in order:
 1. **Fence:** bump `ownership_epoch`; all server-mediated mutating calls check epoch.
-2. **Stop processes:** terminate the outgoing owner's process tree inside the box (PID namespace kill / box teardown) and **confirm stopped** (process exit observed, not assumed). New owner does not proceed until confirmation or a bounded timeout escalates to a human.
-3. **Revoke write access:** unbind/remount the worktree read-only for the old box (bot-box mount plan is per-process, so a fresh box for the new owner gets the write bind; the old box is gone).
-4. **Checkpoint:** outgoing owner (or server, if it died) writes handoff packet from worktree state; uncommitted changes stay in the worktree for the new owner.
+2. **Stop processes:** terminate the outgoing owner's process tree inside the workspace container/VM and **confirm stopped** (process exit observed, not assumed). New owner does not proceed until confirmation or a bounded timeout escalates to a human.
+3. **Revoke write access:** detach/stop the outgoing owner's container/VM write mount; a fresh runtime for the new owner receives the write bind, so no stale process retains a writable view.
+4. **Interrupted-write recovery & checkpoint:** flush or reconcile in-flight writes atomically (or hold the workspace in `recovery-pending` for inspection if a partial write cannot be safely recovered), then write a handoff packet from worktree state; uncommitted changes stay in the worktree for the new owner.
 Tests: bot mid-edit takeover, shell command running at takeover, bot process killed externally (stale worker), human returns while bot editing, disconnect/reconnect.
 
-### 2.4 Shared editing — one implementation choice (reconciles tracker vs plan)
-Git cannot recover an edit silently overwritten before commit, so "preserve simultaneous same-file edits" needs a mechanism. **Chosen model (user to confirm): enforced file ownership + version-checked saves.**
-- Each file in a workspace has at most one editor at a time (per-file ownership, visible in UI, auto-released on save/idle timeout). Different files may be edited simultaneously by different contributors.
-- Every save is version-checked (base content hash must match; mismatch → conflict surfaced, never silent overwrite). Server-mediated editor saves go through this check; native engine edits inside the box are detected by hash change and attributed.
-- Same-file simultaneous editing (collaborative/OT) is explicitly NOT in this release; the tracker wording "preservation of simultaneous same-file edits" is satisfied by *preventing* silent loss (ownership + version check), not by merging keystrokes. If the user wants true collaborative editing, that is a separate, larger decision.
+### 2.4 Shared editing — reopened for simultaneous same-file collaborative editing (REL-19)
+User decision (2026-12-07): **simultaneous same-file collaborative editing** is in scope, which explicitly reopens REL-19 as a larger design (replacing the earlier per-file-lock proposal).
+- Human-to-human editing in a joined workspace uses a shared CRDT/OT document state per open file so two partners can edit the same file concurrently without silent overwrites.
+- Native bot writes inside a workspace container/VM cannot safely race a live collaborative buffer directly; REL-19 must specify mediated bot-write integration (e.g., bot patches/edits applied against the CRDT document version or staged in a bot working copy and merged into the shared document, with conflict surfacing when needed) before REL-11/REL-15 implementation.
 
 ### 2.5 Isolation: enforceable boundary (REL-20)
-Tool-level path checks are advisory only — shell commands and native engine edits bypass them. Production isolation = the **bot box** (bubblewrap: private mounts, PID namespace, loopback-only network + egress/harness gates, seccomp). Per workspace: worktree bound read-write, everything else as `plan.ts` already specifies; credentials only from that bot's engine home; revoked team access = kill boxes + drop sessions + rotate harness-gate tokens, verified by post-revocation test.
-**Deployment-target consequence (operating choice):** bubblewrap is Linux-only. If the production target stays Windows-first, an equivalent enforceable boundary must be chosen (WSL2-hosted boxes, containers, or VM per workspace) — "Windows with path checks" does not meet REL-20. This choice gates Milestone A estimates.
+Tool-level path checks are advisory only — shell commands and native engine edits bypass them. User decision (2026-12-07): production isolation = **container or VM per workspace (Docker/Podman/VM)** rather than Linux-only bubblewrap. Each workspace container/VM mounts only its own task worktree and scoped bot engine home; credentials are never shared across workspaces or partner sessions; revoked team access kills the member's containers/VMs, drops sessions and previews, and rotates harness-gate tokens, verified by post-revocation tests.
 
-### 2.6 Budgets: reservations, not just caps (REL-16)
-- Every external model request **reserves** estimated cost against the task/swarm budget before dispatch (persisted request record — same record used for no-blind-replay reconciliation, §2.8). Reservation settles to actual cost on completion; uncertain outcomes reconcile explicitly (charged-succeeded / charged-failed / not-charged) before any retry.
-- At budget exhaustion: no new reservations; **in-flight work** is cancelled at the next safe checkpoint (current tool call finishes or is killed per §2.3 stop procedure), workers park, swarm reports spent vs cap. Existing workers never silently continue spending.
+### 2.6 Budgets and usage tracking (REL-16)
+User decision (2026-12-07): **no hard spend cap yet — track usage & alert only.**
+- Every external model request still writes a persisted request record before dispatch (for usage tracking, alerting, and REL-26 no-blind-replay restart reconciliation).
+- Alerts surface per-task and per-swarm spend in monitoring (REL-23); hard reservations/in-flight budget cancellation can be layered on later if a spend ceiling is enabled.
 
-### 2.7 Preview authorization (REL-11/12)
+### 2.7 Preview authorization (REL-08)
 - Preview route requires: authenticated session + workspace membership check on every request **and** on WebSocket upgrade; per-workspace origin/port separation (no shared origin across workspaces); revocation drops live preview sockets immediately; preview serves only that workspace's build output, never server data or other worktrees. Tests: non-member denied, revoked member's open preview dies, cross-workspace URL guessing fails.
 
 ### 2.8 Human/bot substitution (REL-15), Grok qualification (REL-18), swarm (REL-16/17)
-- Substitution: `assignee` + substitution record on task; trigger = operating choice (explicit reassign vs absence timeout); transfer uses §2.3 takeover; coexists with Execution Policy bot-unavailable wait rule.
+- Substitution: `assignee` + substitution record on task; triggers = explicit handoff, partner marked away (+ team lead override), or 1 hour of inactivity; transfer uses §2.3 takeover; coexists with Execution Policy bot-unavailable wait rule.
 - Grok: `drivers/grok.ts` qualification — user-operated sign-in, bot credentials separate (engine-homes), coding tools through Ask hook + decision-log rows, approvals, cancellation, concurrent sessions, restart recovery, usage accounting, subagent-tool hook test.
-- Swarm Coordinator (`server/harness/coordinator.ts`, proposed — REL-17 trial decides route): read-only plan, frozen interfaces, disjoint file ownership, child tasks via existing loop, idle parking, local integration branch for preview after verifier pass; merge-to-main/push/deploy via `human-approval.ts`. Failure: reassign once then Blocked; cancellation preserves worktree inspectable; retry cap = existing `MAX_REVIEW_ROUNDS`; budget per §2.6.
+- Swarm Coordinator (`server/harness/coordinator.ts`): Antigravity `/swarm` style (decided 2026-12-07) — read-only plan, frozen interfaces, disjoint file ownership, up to 8 concurrent workers in separate worktrees/containers + adversarial verifiers, idle parking at $0, local integration branch for preview after verifier pass; merge-to-main/push/deploy via `human-approval.ts`. Failure: reassign once then Blocked; cancellation preserves worktree inspectable; retry cap = existing `MAX_REVIEW_ROUNDS`; usage tracked and alerted per §2.6.
 
 ### 2.9 Production readiness (REL-21–26)
-Deployment/upgrades/rollback (rehearsed), backup + performed restore, monitoring/audit + cost visibility, load testing at swarm concurrency, CI green as release gate (early, from first change), recovery with persisted request records + reconciliation (no absolute no-duplicate-charge claim).
+Deployment/upgrades/rollback (rehearsed), backup + performed restore, monitoring/audit + cost visibility, load testing at team scale (2 partners, up to 8 concurrent bots/worktrees), CI green as release gate (early, from first change), recovery with persisted request records + reconciliation (no absolute no-duplicate-charge claim).
 
-## 3. Milestone mapping (one mapping, to tracker REL IDs)
+## 3. Milestone mapping (canonical, aligned with tracker REL IDs)
 
-- **Prerequisite (not REL):** Phase 3 verification — gateway acceptance, 192-failure triage, commit review by recorded approval, Codex home qualification, apply Codex team config, user-operated Monday scan, CI checked green.
-- **Tracker Milestone A (REL-01–REL-10):** Route C decision (live join required to finish; solo-first is intermediate only), worktree lifecycle extension + recovery, session/ownership + takeover (§2.3), editing model (§2.4), isolation boundary decision + bot-box per workspace (§2.5), Grok qualification, CI gate.
-- **Tracker Milestone B (REL-11–REL-26):** live join + terminal, previews with authorization (§2.7), substitution, swarm coordinator + trial, budgets (§2.6), board/PR sync, production readiness split, end-to-end acceptance (two partners + several bots: join, separate worktrees, replace unavailable human, safe reclaim mid-edit, revoked access, failed workers, restart recovery without duplicate execution).
+- **Prerequisite (not REL):** Phase 3 verification — gateway acceptance, Vitest baseline triage, commit review/push (`e38a385bc`), Codex home qualification, local guards green; live-workspace `start.ps1` + `team apply` + real Monday scan remain user-operated.
+- **Milestone A (REL-01–REL-10):** `REL-01` Done (Tailscale-in-WSL first); `REL-02` partner live-join; `REL-03` new chat/branch per feature; `REL-04` shared terminal; `REL-05` worktree-per-task rooms (extending existing `ensureBranch`/`ensureWorktree`); `REL-06` private vs shared rooms; `REL-07` multi-user login; `REL-08` per-workspace preview with explicit authorization; `REL-09` GitHub PR sync; `REL-10` board integration.
+- **Milestone B (REL-11–REL-26):** `REL-11` multiplayer sessions; `REL-12` independent workspaces; `REL-13` shared Grok bots; `REL-14` shared sprint board; `REL-15` human/bot substitution; `REL-16` Swarm Coordinator; `REL-17` swarm-approach side-trial (if needed); `REL-18` Grok bot qualification; `REL-19` session & task ownership + collaborative editing + takeover; `REL-20` container/VM workspace isolation; `REL-21`–`REL-26` production readiness (deployment/rollback, backup/restore, monitoring/audit, load test, early CI gate, restart recovery). Dependencies (`REL-18`, `REL-19`, `REL-20`, `REL-25`) may execute early without changing milestone membership.
 
 ## 4. Rules throughout (unchanged from tracker)
 
-All bots Ask. Merge-to-main/push/deploy need human exact-diff approval; local preview integration merges after verifier pass are the one exception, never pushed as-is. Native Codex search disabled permanently; gateway is the only search path. Isolated-fixture verification only (`AGENTS.md`). Real sign-ins + real Monday scan user-operated. No CreatorSupply/Clips in NightShift. agy/Gemini not a runtime backend. Implementers estimate; user agrees priorities + target date. Paseo/Up.computer/Antigravity = proposed approaches until REL-17 validates.
+All bots Ask. Merge-to-main/push/deploy need human exact-diff approval; local preview integration merges after verifier pass are the one exception, never pushed as-is. Native Codex search disabled permanently; gateway is the only search path. Isolated-fixture verification only (`AGENTS.md`). Real sign-ins + real Monday scan user-operated. No CreatorSupply/Clips in NightShift. agy/Gemini not a runtime backend. Implementers estimate; user agrees priorities + target date.
 
-## 5. Operating choices (user to fill before Milestone A estimates)
+## 5. Operating choices (decided by user, 2026-12-07)
 
-Team size; concurrent bot limit; budget (per run/per sprint); **deployment target with its isolation boundary** (Linux host + bubblewrap vs WSL2/containers/VM on Windows — §2.5); takeover triggers; precise swarm behavior; editing-model confirmation (§2.4: enforced file ownership + version-checked saves).
+- **Route C starting route (REL-01):** Tailscale-in-WSL first (live partner join from Milestone A).
+- **Expected team size:** 2 partners (small core team, 2–5 scale).
+- **Concurrent bot limit:** up to 8 concurrent bots/workers per sprint (1 per worktree).
+- **Budget:** no hard spend cap yet (track usage & alert only; persisted request records + restart reconciliation per REL-26).
+- **Deployment target & isolation boundary (REL-20/21):** container or VM per workspace (Docker/Podman/VM).
+- **Editing model (REL-19):** simultaneous same-file collaborative editing (reopens REL-19 as CRDT/OT + mediated bot-write design).
+- **Takeover triggers (REL-15/19):** explicit handoff, partner marked away (plus team lead override), or 1 hour of inactivity.
+- **Swarm behaviour (REL-16):** Antigravity `/swarm` style (Coordinator disjoint-file split + frozen interfaces, parallel workers + adversarial verifiers, idle at $0, local preview merge only; human `APPROVE` for `main`/push/deploy).
 
 ## 6. Risks / unknowns to verify early
 
