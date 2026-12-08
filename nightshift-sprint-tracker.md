@@ -2,6 +2,14 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-07, REL-19 and REL-20 design specs drafted
+
+Drafted code-grounded design specs for the two blocking architectural items:
+- [REL-19 collaborative editing, ownership, and takeover spec](docs/design/rel-19-collaborative-editing-and-takeover.md): server-authoritative `@codemirror/collab` simultaneous same-file editing, mediated bot-write integration (no silent overwrites), single execution owner + epoch fencing, 4-step takeover with 1-hour inactivity trigger, interrupted-write recovery (`recovery-pending`), and test matrix.
+- [REL-20 workspace container/VM isolation spec](docs/design/rel-20-workspace-container-isolation.md): Docker/Podman/VM-per-workspace hardening (extending `server/container-computer.ts` and `server/container-isolation.ts`), scoped Git access, `--network=none` + per-epoch harness/egress gates, live revocation, and negative-proof boundary tests.
+
+Next: user reviews/approves the REL-19 and REL-20 design specs (or requests adjustments), then begin Milestone A implementation (`REL-05` worktree-per-task rooms + `REL-07` multi-user login + `REL-25` early CI gate).
+
 ### Work session: 2026-12-07, Production Release started: REL-01 and operating choices decided
 
 The user authorized starting Production Release (`REL-01`–`REL-26`) and locked in

@@ -5,7 +5,7 @@ Repository handoff: this draft has unresolved review findings recorded in the
 Read those findings before implementation; importing this plan does not approve
 its proposed mechanisms.
 
-Revision 3, 2026-12-07 (records user-approved REL-01 and operating choices from the 2026-12-07 planning session; aligns milestone mapping and terminal audit secret redaction; reopens §2.4/REL-19 for simultaneous same-file collaborative editing). Companion to the sprint tracker (`nightshift-sprint-tracker.md`, REL-01–REL-26). Grounded in `snment/NightShift`, branch `nightshift/phase0` at `e38a385bc`. Remaining open design specs before Milestone B coding: reopened REL-19 collaborative editing + mediated bot writes, interrupted-write recovery, and REL-20 container/VM workspace lifecycle.
+Revision 3, 2026-12-07 (records user-approved REL-01 and operating choices from the 2026-12-07 planning session; aligns milestone mapping and terminal audit secret redaction; reopens §2.4/REL-19 for simultaneous same-file collaborative editing). Companion to the sprint tracker (`nightshift-sprint-tracker.md`, REL-01–REL-26). Grounded in `snment/NightShift`, branch `nightshift/phase0` at `e38a385bc`. Detailed design drafts for review: [`docs/design/rel-19-collaborative-editing-and-takeover.md`](docs/design/rel-19-collaborative-editing-and-takeover.md) and [`docs/design/rel-20-workspace-container-isolation.md`](docs/design/rel-20-workspace-container-isolation.md).
 
 ## 1. What exists today (verified in repo)
 
