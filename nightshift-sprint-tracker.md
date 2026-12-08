@@ -2,6 +2,33 @@
 
 ## Current repository handoff
 
+Handoff date: 2026-12-08. Local commit `48ee5bf2d` is the newest work; this session pushed nothing.
+
+### Work session: 2026-12-08, Milestone A foundation implemented (REL-05 / REL-07)
+
+Owner: Developer. Local commit **`48ee5bf2d`** on `verify/codex-home-qualification` (not pushed; exact-diff approval is still required). This is a foundation slice, not a completed task, and no release task moves to Done.
+
+Implemented, grounded in the existing worktree lifecycle (no second workspace system):
+- **`server/review-loop/workspace-rooms.ts`** — `WorkspaceRoomStore` persists one room per task worktree in `<data>/workspace-rooms.json` through `OwnedFile` (temp + fsync + rename). Rooms hold explicit `watch` / `shared-terminal` / `edit` members, a single `execution_owner`, a monotonic `ownership_epoch`, last-owner-activity time, and `clean` / `recovery-pending` state. Claim, handoff, release and recovery-clear are epoch-checked; a `recovery-pending` room refuses execution. `reconcile()` binds worktrees that have no room and fences rooms whose task or worktree disappeared, without auto-executing them.
+- **`server/review-loop/model.ts`** — adds `WorkspacePrincipal`, `JoinMode`, `WorkspaceRecoveryState`, `WorkspaceOwnership` and an optional `WorkTask.ownership` mirror, matching the approved REL-19 spec's field names.
+- **`server/review-loop/loop.ts` / `host.ts` / `server/index.ts`** — `ensureWorktree` binds the room (and mirrors initial ownership onto the task); `recoverAfterRestart` reconciles rooms; the production route table receives the same registry the loop uses.
+- **`server/review-loop/routes.ts`** — `/api/tasks/:id/room`, `/join`, `/leave`, `/mode`, `/execution/claim`, `/execution/handoff`, `/execution/release`, `/recovery/clear`. A person's identity comes from their own signed-in session; `as_bot` is accepted only from a loopback shell, so a signed-in person cannot claim a bot identity.
+
+Checks actually run (all green):
+- `pnpm exec vitest run server/review-loop/`: 11 files, 161 tests passed.
+- `pnpm exec vitest run server/review-loop/workspace-rooms.test.ts server/review-loop/workspace-room-routes.test.ts`: 2 files, 8 tests passed (isolated temp dirs and a stub `TaskGit`; no live app or user data).
+- `pnpm typecheck`: passed. `pnpm lint` (`oxlint --deny-warnings .`): passed.
+- `pnpm exec vitest run scripts/testing/file-size-ratchet.test.ts src/locales/vocabulary.test.ts`: 2 files, 7 tests passed.
+- `git diff --cached --check`: passed. Evidence: [workspace-rooms.test.ts](server/review-loop/workspace-rooms.test.ts), [workspace-room-routes.test.ts](server/review-loop/workspace-room-routes.test.ts).
+
+Open risks / decisions (none resolved by this slice):
+- Room join, mode change and recovery-clear authorize any signed-in person; team/room visibility checks belong to REL-06/REL-08 before those routes are Done. Recovery-clear also needs a human inspection of the diff, not just a session.
+- `WorkTask.ownership` is a mirror of the authoritative room store; the two atomic writes are not one transaction, so a crash between them can leave a stale mirror until the next bind/reconcile.
+- No preview wiring, presence, collaborative buffer, or process-stopping takeover yet (REL-04, REL-08, REL-11, REL-19, REL-20).
+- REL-25: local source guards passed, but no green, linked CI result for `48ee5bf2d` was checked; CI is not claimed green. A separate docs check (`scripts/testing/analytics-docs.test.ts`) fails on a pre-existing MausBot/NightShift wording mismatch between `docs/analytics.md` and `apps/docs/content/docs/security/analytics.mdx` — neither file is touched by this commit; `verification-docs.test.ts` and `modelgo-links.test.ts` passed.
+
+Next concrete action: review the exact diff for `48ee5bf2d`; then either continue with takeover/ownership integration (REL-19) and preview authorization (REL-08) or ask for `APPROVE` to push. No push, merge or deployment is proposed.
+
 ### Work session: 2026-12-07, REL-19 and REL-20 design specs drafted
 
 Drafted code-grounded design specs for the two blocking architectural items:
@@ -592,7 +619,7 @@ What this changes:
 | Phase 1 — Review Loop | Completed | 2 / 2 done |
 | Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
 | Phase 3 — Live Search & Wiki | Active | 13 / 15 done, 1 blocked |
-| Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Active — planning / Milestone A unlocked | 1 / 26 done (REL-01 Done; REL-02–REL-26 open) — breakdown in its own section below |
+| Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Active — planning / Milestone A implementation started | 1 / 26 done (REL-01 Done; REL-05 and REL-07 In Progress; the rest open) — breakdown in its own section below |
 | Backlog pool (no sprint) | Pool | 21 tasks |
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
@@ -763,9 +790,9 @@ Goal: a joinable system like AQ — partner live-join, shared sessions, and a bo
 | REL-02 | Partner live-join: a partner can join a live NightShift session | Backlog | Critical | Unassigned | REL-01, REL-07 | TBD |
 | REL-03 | New chat / new branch per feature workflow | Backlog | Medium | Unassigned | REL-01 | TBD |
 | REL-04 | Shared terminal inside a joined session | Backlog | Medium | Unassigned | REL-02 | TBD |
-| REL-05 | Worktree-per-task rooms: extend the existing task-worktree lifecycle with sessions, recovery, and previews (one room per task) | Backlog | Medium | Unassigned | REL-01 | TBD |
+| REL-05 | Worktree-per-task rooms: extend the existing task-worktree lifecycle with sessions, recovery, and previews (one room per task) | In Progress | Medium | Developer | REL-01 | 3d |
 | REL-06 | Private vs shared rooms, with who can see/join each | Backlog | Medium | Unassigned | REL-02 | TBD |
-| REL-07 | Multi-user login: each person signs in with their own login | Backlog | Medium | Unassigned | REL-01 | TBD |
+| REL-07 | Multi-user login: each person signs in with their own login | In Progress | Medium | Developer | REL-01 | 2d |
 | REL-08 | Per-workspace preview with explicit authorization: membership checks, revocation, WebSocket access, per-workspace separation | Backlog | Low | Unassigned | REL-05, REL-07, REL-20 | TBD |
 | REL-09 | GitHub PR sync for room/task branches | Backlog | Medium | Unassigned | REL-05 | TBD |
 | REL-10 | Board integration (board view of tasks/rooms) | Backlog | Low | Unassigned | REL-03 | TBD |
