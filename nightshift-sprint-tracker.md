@@ -2,6 +2,57 @@
 
 ## Current repository handoff
 
+### Work session: 2026-12-07, Electron file-size ratchet fixed and guards green
+
+Extracted `preservePackagedUserDataPath(app)` out of `electron/main.mjs` into
+`electron/packaged-user-data.mjs` (with unit tests in
+`electron/packaged-user-data.node-test.mjs`) and collapsed one multi-line
+import in `electron/main.mjs`, bringing `electron/main.mjs` from 3,163 to
+3,157 lines (under the 3,160-line ratchet cap).
+
+Checks run locally on `verify/codex-home-qualification`:
+- `node --test electron/packaged-user-data.node-test.mjs`: passed (2/2 tests).
+- `pnpm lint` (`oxlint --deny-warnings .`): passed (0 warnings, 0 errors on 6,983 files).
+- `pnpm vitest run scripts/testing/file-size-ratchet.test.ts src/locales/vocabulary.test.ts`: passed (2/2 files, 7/7 tests).
+- `pnpm check:electron`: passed (450 Electron modules syntax-checked).
+- `pnpm typecheck`: passed (`tsc -b`, `tsconfig.server.json`, `packages/phone-protocol/tsconfig.json`).
+
+Next: user reviews the final exact diff (`.omb-scratch/electron-ratchet-followup.patch`
+since `92990853b`, and `.omb-scratch/phase0-merge-review.patch` vs `99225b3bd`)
+and replies APPROVE to push `verify/codex-home-qualification` and update
+`nightshift/phase0`. Live-workspace `nightshift\start.ps1` + `team apply`
+remains user-operated.
+
+### Work session: 2026-12-05, local guards and merge review prepared
+
+Local verification on `verify/codex-home-qualification` (`92990853b`):
+- `pnpm lint` (`oxlint --deny-warnings .`): passed (0 warnings, 0 errors on 6,981 files).
+- `pnpm typecheck`: passed (`tsc -b`, `tsconfig.server.json`, `packages/phone-protocol/tsconfig.json`).
+- `pnpm i18n:check`: passed (16 languages, 11,018 English strings).
+- `src/locales/vocabulary.test.ts`: passed (6/6 tests).
+- `scripts/testing/file-size-ratchet.test.ts`: failed (`electron/main.mjs` is 3,163 lines vs 3,160 pinned in the ratchet; the +3 lines came from Phase 0 commit `d5c877d59`).
+- `gh run list --repo snment/NightShift --limit 5`: exited 0 with no workflow runs found.
+
+Merge-target and live-workspace check:
+- `verify/codex-home-qualification` (`92990853b`) is 34 commits ahead of local `nightshift/phase0` (`16e0e209a`, 39 changed files) and 43 changed files ahead of remote `origin/nightshift/phase0` (`99225b3bd`). Both descend from `844b91ecb`, whereas `origin/main` (`21acf05ca`) is 11,927 commits ahead of `844b91ecb`.
+- Exact diff from `99225b3bd` to `HEAD` written to `.omb-scratch/phase0-merge-review.patch` for review.
+- Live workspace checks (read-only): `$HOME\.openmausbot` and `$HOME\.nightshift-cli-token` are absent and `127.0.0.1:8799` is not listening.
+
+Next: decide whether to trim 3 lines from `electron/main.mjs` before landing, confirm target branch (`nightshift/phase0` vs `main`), and run user-operated `nightshift\start.ps1` + `team apply nightshift/team.yaml`.
+
+### Work session: 2026-12-03, manual wiki decision published
+
+User-approved commit 92990853b was pushed to
+origin/verify/codex-home-qualification. git ls-remote confirmed
+92990853bbb8ba1c1c0079549e146cbcee2fb438. That branch contains the
+manual wiki decision and 13/15 tracker for repo-connected readers.
+The pre-push hook again deferred lint and source guards after ENOENT.
+
+Claude live logging remains blocked on working subscription access.
+Tier-2 fetching remains deferred. This local push receipt is uncommitted
+and can accompany the next substantive tracker change.
+
+
 ### Work session: 2026-12-03, wiki routine stays manual
 
 The user chose Keep manual for now. The Keeper wiki schedule remains
