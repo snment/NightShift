@@ -1,0 +1,174 @@
+import { createServer, type Server } from "node:http";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { WebSocket } from "ws";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { json, readBody } from "../harness/http.ts";
+import type { RequestAuth } from "../request-auth.ts";
+import type { SessionRecord } from "../sessions.ts";
+import { PASS } from "../routes/table.ts";
+import { createUpgrades } from "../routes/upgrades.ts";
+import { removeTempDir } from "../testing/cleanup.ts";
+import type { TaskGit } from "./git.ts";
+import { ReviewLoop } from "./loop.ts";
+import { createWorkTaskRoutes } from "./routes.ts";
+import { WorkTaskStore } from "./store.ts";
+import { WorkspaceRoomStore } from "./workspace-rooms.ts";
+import { WorkspacePreview } from "./workspace-preview.ts";
+
+let root: string;
+let server: Server;
+let base: string;
+let auth: RequestAuth;
+let rooms: WorkspaceRoomStore;
+let preview: WorkspacePreview;
+let live: Set<string>;
+let visibleResult: boolean;
+let revoked: Array<(sessionId: string) => void>;
+let sockets: WebSocket[];
+let taskId: string;
+let worktree: string;
+
+const session = (email: string, id = "sess-1"): RequestAuth => ({
+  kind: "session", via: "bearer", scopes: ["client"],
+  session: { id, email, label: email, expiresAt: Date.now() + 60_000 } as unknown as SessionRecord,
+});
+
+const stubGit: TaskGit = {
+  ensureBranch: (_repo, _branch, _base, worktreePath) => worktreePath,
+  head: () => "head",
+  diffStat: () => ({ files: 0, lines: 0, paths: [] }),
+  diff: () => "",
+  readFile: () => null,
+};
+
+beforeEach(async () => {
+  root = mkdtempSync(join(tmpdir(), "nightshift-preview-"));
+  live = new Set(["sess-1", "sess-2"]);
+  visibleResult = true;
+  revoked = [];
+  sockets = [];
+  rooms = new WorkspaceRoomStore(join(root, "workspace-rooms.json"));
+  const loop = new ReviewLoop({
+    store: new WorkTaskStore(join(root, "work-tasks.json")), git: stubGit,
+    worktreeRoot: join(root, "worktrees"), rooms,
+    roles: () => ({ researcher: "r", builder: "b", reviewer: "v", keeper: "k" }), audit: () => undefined,
+  });
+  const task = loop.create({ title: "Preview task", project: "/repo", tags: ["research"], created_by: "t" }, { kind: "person", id: "t" });
+  taskId = task.id;
+  const room = rooms.byTask(task.id)!;
+  worktree = room.worktree_path;
+  mkdirSync(join(worktree, "assets"), { recursive: true });
+  writeFileSync(join(worktree, "index.html"), "<h1>ok</h1>");
+  writeFileSync(join(worktree, "assets", "app.js"), "console.log(1)");
+  mkdirSync(join(root, "worktrees", "outside"));
+  writeFileSync(join(root, "worktrees", "outside", "secret.txt"), "secret");
+  symlinkSync(join(root, "worktrees", "outside"), join(worktree, "leakdir"), "junction");
+  rooms.join(room.id, { kind: "human", id: "ada@example.test" });
+
+  preview = new WorkspacePreview({
+    rooms,
+    isLive: (id) => live.has(id),
+    visible: () => visibleResult,
+  });
+  const upgrades = createUpgrades();
+  const route = createWorkTaskRoutes({
+    loop, rooms, upgrades, preview,
+    botExists: (id) => ["r", "b", "v", "k"].includes(id),
+    isLive: (id) => live.has(id),
+    visible: () => visibleResult,
+    onRevoked: (fn) => { revoked.push(fn); },
+    person: (a) => (a.kind === "session" ? a.session.email ?? a.session.label : "loopback"),
+  });
+  auth = session("ada@example.test");
+  const handle = (req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    return route({ req, res, url, path: url.pathname, method: req.method!, auth, json, readBody })
+      .then((out) => { if (out === PASS) json(res, 404, { error: "pass" }); });
+  };
+  server = createServer((req, res) => { void handle(req, res); });
+  upgrades.attach(server, handle);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+});
+
+afterEach(async () => {
+  for (const socket of sockets) socket.terminate();
+  if (server) await new Promise<void>((resolve) => server.close(() => resolve()));
+  removeTempDir(root);
+});
+
+const call = async (path: string, method = "GET", as?: RequestAuth) => {
+  if (as) auth = as;
+  const res = await fetch(`${base}${path}`, { method });
+  return { status: res.status, text: await res.text() };
+};
+
+const openSocket = async (path: string, options?: { origin?: string }) => {
+  const ws = new WebSocket(`ws://127.0.0.1:${(server.address() as { port: number }).port}${path}`, undefined, options);
+  sockets.push(ws);
+  await new Promise<void>((resolve, reject) => { ws.once("open", () => resolve()); ws.once("error", reject); });
+  return ws;
+};
+
+const closed = (ws: WebSocket): Promise<void> => new Promise((resolve) => ws.once("close", () => resolve()));
+
+describe("workspace preview", () => {
+  it("serves only its own worktree files to a member", async () => {
+    expect(await call(`/api/tasks/${taskId}/preview/`)).toMatchObject({ status: 200, text: "<h1>ok</h1>" });
+    expect(await call(`/api/tasks/${taskId}/preview/assets/app.js`)).toMatchObject({ status: 200, text: "console.log(1)" });
+    expect((await call(`/api/tasks/${taskId}/preview/index.html`, "HEAD")).text).toBe("");
+    expect((await call(`/api/tasks/${taskId}/preview/%2e%2e%2fsecret.txt`)).status).toBe(404);
+    expect((await call(`/api/tasks/${taskId}/preview/leakdir/secret.txt`)).status).toBe(404);
+    expect((await call(`/api/tasks/${taskId}/preview/nope.txt`)).status).toBe(404);
+  });
+
+  it("refuses non-members, other identities, hidden rooms and dirty workspaces", async () => {
+    expect((await call(`/api/tasks/${taskId}/preview/`, "GET", { kind: "loopback", scopes: ["admin", "client"] })).status).toBe(403);
+    expect((await call(`/api/tasks/${taskId}/preview/`, "GET", session("grace@example.test", "sess-2"))).status).toBe(404);
+    visibleResult = false;
+    expect((await call(`/api/tasks/${taskId}/preview/`)).status).toBe(404);
+    visibleResult = true;
+    const room = rooms.byTask(taskId)!;
+    rooms.markRecoveryPending(room.id, "interrupted-write", null);
+    expect((await call(`/api/tasks/${taskId}/preview/`)).status).toBe(409);
+  });
+
+  it("authorizes a WebSocket upgrade on the same membership rules", async () => {
+    expect(await call(`/api/tasks/${taskId}/preview/socket`)).toMatchObject({ status: 426 });
+    auth = session("grace@example.test", "sess-2");
+    await expect(openSocket(`/api/tasks/${taskId}/preview/socket`)).rejects.toThrow();
+    auth = session("ada@example.test");
+    await expect(openSocket(`/api/tasks/${taskId}/preview/socket`, { origin: "https://elsewhere.test" })).rejects.toThrow();
+    const ws = await openSocket(`/api/tasks/${taskId}/preview/socket`);
+    expect(ws.readyState).toBe(WebSocket.OPEN);
+    expect(preview.size).toBe(1);
+  });
+
+  it("drops an open preview when its member leaves, session is revoked, or visibility ends", async () => {
+    const ws = await openSocket(`/api/tasks/${taskId}/preview/socket`);
+    auth = session("ada@example.test");
+    const gone = closed(ws);
+    const left = await call(`/api/tasks/${taskId}/room/leave`, "POST", session("ada@example.test"));
+    expect(left.status).toBe(200);
+    await gone;
+    expect(preview.size).toBe(0);
+
+    rooms.join(rooms.byTask(taskId)!.id, { kind: "human", id: "ada@example.test" });
+    const ws2 = await openSocket(`/api/tasks/${taskId}/preview/socket`);
+    const revokedGone = closed(ws2);
+    expect(revoked).toHaveLength(1);
+    revoked[0]!("sess-1");
+    await revokedGone;
+    expect(preview.size).toBe(0);
+
+    const ws3 = await openSocket(`/api/tasks/${taskId}/preview/socket`);
+    const visibilityGone = closed(ws3);
+    live.delete("sess-1");
+    expect(preview.recheck()).toBe(1);
+    await visibilityGone;
+    expect(preview.size).toBe(0);
+  });
+});

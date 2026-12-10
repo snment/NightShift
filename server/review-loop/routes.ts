@@ -1,4 +1,7 @@
-import type { RequestAuth } from "../request-auth.ts";
+import { WebSocketServer } from "ws";
+
+import { isSameOrigin, type RequestAuth } from "../request-auth.ts";
+import type { Upgrades } from "../routes/upgrades.ts";
 import { PASS, type RouteHandler } from "../routes/table.ts";
 import { LoopError, type LoopActor, type ReviewLoop, type TransitionEvent } from "./loop.ts";
 import type { TeamMemory } from "./memory.ts";
@@ -6,6 +9,7 @@ import type { TeamWiki } from "./wiki.ts";
 import { JOIN_MODES, type DiffAction, type JoinMode, type WorkspacePrincipal } from "./model.ts";
 import { SERVICE_PERSON_REFUSAL, serviceCaller } from "./human-approval.ts";
 import { RoomError, type WorkspaceRoom, type WorkspaceRoomStore } from "./workspace-rooms.ts";
+import { WorkspacePreview } from "./workspace-preview.ts";
 
 export interface WorkTaskRouteDeps {
   loop: ReviewLoop;
@@ -14,6 +18,13 @@ export interface WorkTaskRouteDeps {
   botExists(id: string): boolean;
   /** Workspace rooms bound to task worktrees; omitted where rooms are not enabled. */
   rooms?: WorkspaceRoomStore;
+  /** Upgrade gate shared with the product server; required for authorized preview sockets. */
+  upgrades?: Upgrades;
+  /** Overrides the preview service built from `rooms` in tests. */
+  preview?: WorkspacePreview;
+  isLive?(sessionId: string): boolean;
+  visible?(auth: RequestAuth, room: WorkspaceRoom): boolean;
+  onRevoked?(listener: (sessionId: string) => void): void;
   /** The person behind a request, for the audit log. */
   person(auth: RequestAuth): string;
   /** Why this request may not approve a MEMORY.md or wiki change or a diff (human-approval.ts), or null. */
@@ -32,6 +43,8 @@ const ROOM_CLAIM = /^\/api\/tasks\/([\w-]+)\/room\/execution\/claim$/;
 const ROOM_HANDOFF = /^\/api\/tasks\/([\w-]+)\/room\/execution\/handoff$/;
 const ROOM_RELEASE = /^\/api\/tasks\/([\w-]+)\/room\/execution\/release$/;
 const ROOM_RECOVERY_CLEAR = /^\/api\/tasks\/([\w-]+)\/room\/recovery\/clear$/;
+const PREVIEW_SOCKET = /^\/api\/tasks\/([\w-]+)\/preview\/socket$/;
+const PREVIEW_FILE = /^\/api\/tasks\/([\w-]+)\/preview\/(.*)$/;
 const PROPOSAL = /^\/api\/team-memory\/proposals\/([\w-]+)$/;
 const DECIDE = /^\/api\/team-memory\/proposals\/([\w-]+)\/decide$/;
 const WIKI_PROPOSAL = /^\/api\/team-wiki\/proposals\/([\w-]+)$/;
@@ -46,6 +59,10 @@ const text = (value: unknown): string | undefined => (typeof value === "string" 
  */
 export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
   const { loop } = deps;
+  const preview = deps.preview ?? (deps.rooms ? new WorkspacePreview({ rooms: deps.rooms, isLive: deps.isLive, visible: deps.visible }) : undefined);
+  const previewServer = deps.upgrades && preview ? new WebSocketServer({ noServer: true }) : undefined;
+  deps.upgrades?.route((path) => PREVIEW_SOCKET.test(path));
+  deps.onRevoked?.((sessionId) => { preview?.closeForSession(sessionId); });
   const actorOf = (auth: RequestAuth, body: Record<string, unknown>, declining = false): LoopActor => {
     const bot = text(body.as_bot)?.trim();
     if (bot) {
@@ -174,7 +191,11 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
         roomPath = ROOM_LEAVE.exec(path);
         if (roomPath && method === "POST") {
           const body = (await readBody(req)) as Record<string, unknown>;
-          return json(res, 200, { room: deps.rooms.leave(roomFor(roomPath[1]!).id, roomPrincipal(auth, body)) });
+          const room = roomFor(roomPath[1]!);
+          const principal = roomPrincipal(auth, body);
+          const left = deps.rooms.leave(room.id, principal);
+          preview?.closeForRoom(room.id, principal.id);
+          return json(res, 200, { room: left });
         }
         roomPath = ROOM_MODE.exec(path);
         if (roomPath && method === "POST") {
@@ -209,6 +230,32 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
           const room = roomFor(roomPath[1]!);
           return json(res, 200, { room: synced(roomPath[1]!, deps.rooms.clearRecovery(room.id)) });
         }
+      }
+      let previewPath = PREVIEW_SOCKET.exec(path);
+      if (previewPath && method === "GET") {
+        if (!preview || !previewServer) return json(res, 404, { error: "no such workspace preview" });
+        const pending = deps.upgrades?.pending(req);
+        if (!pending) return json(res, 426, { error: "WebSocket upgrade required" });
+        if (!isSameOrigin(req)) return json(res, 403, { error: "forbidden: cross-origin request" });
+        preview.recheck();
+        const authorized = preview.authorize(auth, previewPath[1]!);
+        if (!authorized.ok) return json(res, authorized.status, { error: authorized.error });
+        if (pending.socket.destroyed) return;
+        pending.release();
+        previewServer.handleUpgrade(req, pending.socket, pending.head, (ws) => {
+          preview.attach(ws, authorized.decision, auth);
+        });
+        res.detachSocket(pending.socket);
+        return;
+      }
+      previewPath = PREVIEW_FILE.exec(path);
+      if (previewPath && (method === "GET" || method === "HEAD")) {
+        if (!preview) return json(res, 404, { error: "no such workspace preview" });
+        preview.recheck();
+        const authorized = preview.authorize(auth, previewPath[1]!);
+        if (!authorized.ok) return json(res, authorized.status, { error: authorized.error });
+        if (!preview.serve(res, authorized.decision.room, previewPath[2]!, method)) return json(res, 404, { error: "no such file" });
+        return;
       }
       let m = TASK.exec(path);
       if (m && method === "GET") return json(res, 200, { task: loop.get(m[1]!) });

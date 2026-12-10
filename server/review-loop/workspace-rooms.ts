@@ -150,6 +150,11 @@ export class WorkspaceRoomStore {
     });
   }
 
+  isMember(roomId: string, principal: WorkspacePrincipal): boolean {
+    const room = this.rooms.find((one) => one.id === roomId);
+    return Boolean(room?.members.some((member) => samePrincipal(member.principal, principal)));
+  }
+
   leave(roomId: string, principal: WorkspacePrincipal): WorkspaceRoom {
     if (!this.get(roomId)) throw new RoomError(404, `no workspace room ${roomId}`);
     return this.mutate(roomId, (room) => {

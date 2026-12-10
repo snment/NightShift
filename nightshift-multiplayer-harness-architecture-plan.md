@@ -57,6 +57,7 @@ User decision (2026-12-07): **no hard spend cap yet — track usage & alert only
 
 ### 2.7 Preview authorization (REL-08)
 - Preview route requires: authenticated session + workspace membership check on every request **and** on WebSocket upgrade; per-workspace origin/port separation (no shared origin across workspaces); revocation drops live preview sockets immediately; preview serves only that workspace's build output, never server data or other worktrees. Tests: non-member denied, revoked member's open preview dies, cross-workspace URL guessing fails.
+- **Partial implementation (2026-12-10, local unpushed):** `server/review-loop/workspace-preview.ts` plus the preview routes in `server/review-loop/routes.ts` cover session/membership checks on HTTP and WebSocket upgrade, worktree-only file containment, and live socket closing on revocation/leave. Per-workspace origin/port separation is still missing, so REL-08 is not Done.
 
 ### 2.8 Human/bot substitution (REL-15), Grok qualification (REL-18), swarm (REL-16/17)
 - Substitution: `assignee` + substitution record on task; triggers = explicit handoff, partner marked away (+ team lead override), or 1 hour of inactivity; transfer uses §2.3 takeover; coexists with Execution Policy bot-unavailable wait rule.

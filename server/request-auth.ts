@@ -504,6 +504,10 @@ export const CLIENT_ALLOW: ReadonlyArray<{ methods: readonly string[]; path: Reg
   // alone, on a personal Cloud its owner alone (routes/team-slack.ts); off a Cloud they answer 404
   { methods: ["GET"], path: /^\/api\/slack\/team\/bots$/ },
   { methods: ["POST"], path: /^\/api\/slack\/team\/messages(?:\/[0-9a-f-]{36}\/stop)?$/ },
+  // Workspace-room viewing and joining: the room handler rechecks membership on every request; execution and recovery stay admin.
+  { methods: ["GET"], path: /^\/api\/tasks\/[\w-]+\/room$/ },
+  { methods: ["GET"], path: /^\/api\/tasks\/[\w-]+\/preview\// },
+  { methods: ["POST"], path: /^\/api\/tasks\/[\w-]+\/room\/(?:join|leave)$/ },
 ];
 
 export function requiredScope(method: string, path: string, features: { sharedComputers?: boolean } = {}): Scope {

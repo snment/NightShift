@@ -2,11 +2,28 @@
 
 ## Current repository handoff
 
-Handoff date: 2026-12-08. Local commit `48ee5bf2d` is the newest work; this session pushed nothing.
+Handoff date: 2026-12-10. Approved commit `1214c48f6` is pushed to both phase branches; `main` is untouched. The REL-08 foundation below is local-only and not pushed.
+
+### Work session: 2026-12-10, REL-08 preview authorization foundation implemented
+
+Owner: Developer. Local, unpushed work on top of `1214c48f6`. REL-08 stays **In Progress**: the authorization and revocation core is implemented and tested, but per-workspace origin/port separation is not, so the task is not Done.
+
+Implemented:
+- **`server/review-loop/workspace-preview.ts`** — `WorkspacePreview` authorizes a preview by requiring a signed-in, still-live session, an existing room whose workspace is not `recovery-pending`, and explicit `WorkspaceMember` membership (plus optional chat-room visibility when the room has a `room_id`). Denials for non-members and hidden rooms are 404 so a guessed URL cannot disclose another workspace. `serve()` reads only files resolved under `room.worktree_path`, rejecting `..`, absolute paths, backslashes and symlink/junction escapes (verified with a Windows junction), and sets strict sandbox/CSP/no-store headers. A socket registry tracks open previews by room, session and person and closes them on `recheck()`, session revocation, or room leave.
+- **`server/review-loop/routes.ts`** — `GET /api/tasks/:id/preview/<path>` (GET/HEAD) and `GET /api/tasks/:id/preview/socket` (WebSocket upgrade through the shared `upgrades` gate, with same-origin check and authorization rechecked at upgrade). `POST .../room/leave` now drops that member's preview sockets. Execution claim/handoff/release and recovery-clear remain admin-only.
+- **`server/review-loop/workspace-rooms.ts`** — adds `isMember()` as the shared membership predicate.
+- **`server/request-auth.ts`** — narrowly allows `client`-scope sessions to read `/api/tasks/:id/room` and `/preview/...` and to `POST .../room/join|leave`; execution and recovery routes stay `admin`.
+- **`server/index.ts`** — the existing `createWorkTaskRoutes` call now supplies the upgrade gate, session-liveness check, revocation hook and chat-room visibility predicate, with no change to the file's pinned line count.
+
+Checks actually run (all green): `pnpm exec vitest run server/review-loop/ server/request-auth.test.ts scripts/testing/index-route-ratchet.test.ts` (14 files, 234 tests); `pnpm exec vitest run server/review-loop/workspace-preview.test.ts` (4 tests, isolated temp worktrees and a stub `TaskGit`, no live app); `pnpm typecheck`; `pnpm lint`; `pnpm exec vitest run scripts/testing/file-size-ratchet.test.ts src/locales/vocabulary.test.ts` (7 tests); `pnpm exec vitest run scripts/ci-scope.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/verification-docs.test.ts scripts/testing/host-e2e.test.ts` (212 passed, 1 skipped). Evidence: [workspace-preview.ts](server/review-loop/workspace-preview.ts), [workspace-preview.test.ts](server/review-loop/workspace-preview.test.ts).
+
+Open risks / remaining for REL-08: no per-workspace origin or port yet — previews still share the product server's host, and the egress port registry has not been taught about a per-room listener; a per-room listener is required before REL-08 is Done. The chat-room visibility predicate is wired in production but is not exercised by a Team Cloud fixture here; `visible` denial is covered at the service level only. The `WorkTask.ownership` mirror remains non-transactional with the room store, and takeover/process-stopping (REL-19) is still unbuilt.
+
+Next concrete action: add a per-workspace preview listener with its own origin/port, register its ports in the egress registry, then verify revocation through the real `onSessionRevoked` path in an isolated fixture. No push is proposed for this slice.
 
 ### Work session: 2026-12-08, Milestone A foundation implemented (REL-05 / REL-07)
 
-Owner: Developer. Local commit **`48ee5bf2d`** on `verify/codex-home-qualification` (not pushed; exact-diff approval is still required). This is a foundation slice, not a completed task, and no release task moves to Done.
+Owner: Developer. Commits **`48ee5bf2d`** (implementation) and **`1214c48f6`** (handoff) on `verify/codex-home-qualification`, both pushed and verified on `origin/nightshift/phase0` and `origin/verify/codex-home-qualification` (see push receipt below). This is a foundation slice, not a completed task, and no release task moves to Done.
 
 Implemented, grounded in the existing worktree lifecycle (no second workspace system):
 - **`server/review-loop/workspace-rooms.ts`** — `WorkspaceRoomStore` persists one room per task worktree in `<data>/workspace-rooms.json` through `OwnedFile` (temp + fsync + rename). Rooms hold explicit `watch` / `shared-terminal` / `edit` members, a single `execution_owner`, a monotonic `ownership_epoch`, last-owner-activity time, and `clean` / `recovery-pending` state. Claim, handoff, release and recovery-clear are epoch-checked; a `recovery-pending` room refuses execution. `reconcile()` binds worktrees that have no room and fences rooms whose task or worktree disappeared, without auto-executing them.
@@ -27,7 +44,11 @@ Open risks / decisions (none resolved by this slice):
 - No preview wiring, presence, collaborative buffer, or process-stopping takeover yet (REL-04, REL-08, REL-11, REL-19, REL-20).
 - REL-25: local source guards passed, but no green, linked CI result for `48ee5bf2d` was checked; CI is not claimed green. A separate docs check (`scripts/testing/analytics-docs.test.ts`) fails on a pre-existing MausBot/NightShift wording mismatch between `docs/analytics.md` and `apps/docs/content/docs/security/analytics.mdx` — neither file is touched by this commit; `verification-docs.test.ts` and `modelgo-links.test.ts` passed.
 
-Next concrete action: review the exact diff for `48ee5bf2d`; then either continue with takeover/ownership integration (REL-19) and preview authorization (REL-08) or ask for `APPROVE` to push. No push, merge or deployment is proposed.
+**Push receipt (local, uncommitted — not part of the approved diff):** the user approved the exact diff at `1214c48f6`; it was fast-forward pushed to `origin/verify/codex-home-qualification` (`7f83cb1ab..1214c48f6`) and `origin/nightshift/phase0` (`7f83cb1ab..1214c48f6`). `git ls-remote` confirmed both at `1214c48f64a892f91fd19d47feea15bccdeafca3`; `origin/main` remains `21acf05ca7d28a937e4b27558e2e7c7885018b43`. The pre-push hook again deferred lint and source guards to CI after Windows `ENOENT`; those guards were run locally and passed (see checks above). No merge to `main` and no deployment. This receipt stays uncommitted under the repo's exact-diff rule and accompanies the next substantive tracker change.
+
+CI check (2026-12-10): `gh run list --repo snment/NightShift --commit 1214c48f6 --limit 5` and `gh run list --repo snment/NightShift --limit 10` both returned no runs. There is no green, linked CI result to record, so REL-25 stays gated.
+
+Next concrete action (2026-12-10): implement REL-08 preview authorization (owner Developer, assigned above) — membership checks on HTTP and WebSocket upgrade, per-workspace separation, live revocation — and tighten the coarse room join/recovery-clear authorization recorded above. Takeover integration (REL-19) follows in a later slice. No further push is proposed.
 
 ### Work session: 2026-12-07, REL-19 and REL-20 design specs drafted
 
@@ -793,7 +814,7 @@ Goal: a joinable system like AQ — partner live-join, shared sessions, and a bo
 | REL-05 | Worktree-per-task rooms: extend the existing task-worktree lifecycle with sessions, recovery, and previews (one room per task) | In Progress | Medium | Developer | REL-01 | 3d |
 | REL-06 | Private vs shared rooms, with who can see/join each | Backlog | Medium | Unassigned | REL-02 | TBD |
 | REL-07 | Multi-user login: each person signs in with their own login | In Progress | Medium | Developer | REL-01 | 2d |
-| REL-08 | Per-workspace preview with explicit authorization: membership checks, revocation, WebSocket access, per-workspace separation | Backlog | Low | Unassigned | REL-05, REL-07, REL-20 | TBD |
+| REL-08 | Per-workspace preview with explicit authorization: membership checks, revocation, WebSocket access, per-workspace separation | In Progress | Low | Developer | REL-05, REL-07, REL-20 | 3d |
 | REL-09 | GitHub PR sync for room/task branches | Backlog | Medium | Unassigned | REL-05 | TBD |
 | REL-10 | Board integration (board view of tasks/rooms) | Backlog | Low | Unassigned | REL-03 | TBD |
 
@@ -818,7 +839,7 @@ Goal: the finish line stated at the top of this file — a production-ready harn
 | REL-16 | Swarm Coordinator: Antigravity `/swarm` pattern (implementation approach proposed, not pre-selected — see REL-17), with the resolved merge rule and failure/cancel/retry rules plus budget reservations and in-flight cancellation at the limit | Backlog | Critical | Unassigned | REL-12, REL-13, REL-17 | TBD |
 | REL-17 | Swarm-approach side-trial: evaluate candidate primitives (e.g. Paseo) against the Up.computer baseline (draft only, not authorised) | Backlog | Medium | Unassigned | REL-01 | TBD |
 | REL-18 | Grok bot qualification (CORE): shared Grok coding bots pass auth, tools, approvals, cancellation, concurrency, restart, and usage checks | Backlog | Critical | You + Developer | REL-07, REL-20 | TBD |
-| REL-19 | Session & task ownership: join modes, single-execution-owner rules, per-file editing ownership + version-checked saves, takeover that stops and confirms processes stopped | Backlog | Critical | Unassigned | REL-02, REL-04 | TBD |
+| REL-19 | Session & task ownership: join modes, single-execution-owner rules, per-file editing ownership + version-checked saves, takeover that stops and confirms processes stopped | Backlog | Critical | Developer | REL-02, REL-04 | 5d |
 | REL-20 | Security isolation beyond worktrees: enforceable OS/container boundary (bot-box starting point), workspace/credential/process boundaries, boundary and revoked-access tests | Backlog | Critical | Unassigned | REL-05, REL-07 | TBD |
 | REL-21 | Production: deployment, upgrades, and rollback — documented, rehearsed, reversible | Backlog | Critical | Unassigned | REL-11–REL-20 | TBD |
 | REL-22 | Production: backups and tested restore — a restore is rehearsed, not just configured | Backlog | Critical | Unassigned | REL-21 | TBD |
