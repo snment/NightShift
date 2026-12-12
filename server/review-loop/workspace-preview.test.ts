@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { WebSocket } from "ws";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { OwnListeners } from "../browser/egress/registry.ts";
 import { json, readBody } from "../harness/http.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { SessionRecord } from "../sessions.ts";
@@ -95,6 +96,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  preview.closeAll();
   for (const socket of sockets) socket.terminate();
   if (server) await new Promise<void>((resolve) => server.close(() => resolve()));
   removeTempDir(root);
@@ -170,5 +172,34 @@ describe("workspace preview", () => {
     expect(preview.recheck()).toBe(1);
     await visibilityGone;
     expect(preview.size).toBe(0);
+  });
+
+  it("gives each workspace its own origin, checked on every request", async () => {
+    const opened = await call(`/api/tasks/${taskId}/preview/session`, "POST");
+    expect(opened.status).toBe(200);
+    const grantA = JSON.parse(opened.text) as { origin: string; token: string };
+    const url = new URL(grantA.origin);
+    expect(url.hostname).toBe("127.0.0.1");
+    expect(new OwnListeners("server").has(Number(url.port))).toBe(true);
+    expect(await (await fetch(`${grantA.origin}/index.html?token=${grantA.token}`)).text()).toBe("<h1>ok</h1>");
+    expect((await fetch(`${grantA.origin}/index.html?token=wrong`)).status).toBe(404);
+
+    const roomB = rooms.bind({
+      id: "wt-other", slug: "other", title: "other", description: "", project: "/repo", room_id: null,
+      owner_bot_id: null, status: "To Do", tags: [], research_path: null, handoff_path: null,
+      branch: "feat/other", base_branch: "main", worktree_path: join(root, "worktrees", "other"),
+      review_round: 0, review_notes: null, reviewed_head: null, diff_override: false,
+      blocked_reason: null, token_usage: {}, approvals: [], created_by: "t", created_at: 1, updated_at: 1,
+    });
+    rooms.join(roomB.id, { kind: "human", id: "ada@example.test" });
+    const grantB = await preview.open({
+      room: roomB, principal: { kind: "human", id: "ada@example.test" }, sessionId: "sess-1",
+    });
+    expect(grantB.origin).not.toBe(grantA.origin);
+    expect((await fetch(`${grantB.origin}/index.html?token=${grantA.token}`)).status).toBe(404);
+    expect((await fetch(`${grantA.origin}/index.html?token=${grantB.token}`)).status).toBe(404);
+
+    revoked[0]!("sess-1");
+    expect((await fetch(`${grantA.origin}/index.html?token=${grantA.token}`)).status).toBe(404);
   });
 });

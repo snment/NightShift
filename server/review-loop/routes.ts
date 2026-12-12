@@ -25,6 +25,8 @@ export interface WorkTaskRouteDeps {
   isLive?(sessionId: string): boolean;
   visible?(auth: RequestAuth, room: WorkspaceRoom): boolean;
   onRevoked?(listener: (sessionId: string) => void): void;
+  /** Registers shutdown cleanup for the per-room preview listeners. */
+  onClose?(listener: () => void): void;
   /** The person behind a request, for the audit log. */
   person(auth: RequestAuth): string;
   /** Why this request may not approve a MEMORY.md or wiki change or a diff (human-approval.ts), or null. */
@@ -43,6 +45,7 @@ const ROOM_CLAIM = /^\/api\/tasks\/([\w-]+)\/room\/execution\/claim$/;
 const ROOM_HANDOFF = /^\/api\/tasks\/([\w-]+)\/room\/execution\/handoff$/;
 const ROOM_RELEASE = /^\/api\/tasks\/([\w-]+)\/room\/execution\/release$/;
 const ROOM_RECOVERY_CLEAR = /^\/api\/tasks\/([\w-]+)\/room\/recovery\/clear$/;
+const PREVIEW_OPEN = /^\/api\/tasks\/([\w-]+)\/preview\/session$/;
 const PREVIEW_SOCKET = /^\/api\/tasks\/([\w-]+)\/preview\/socket$/;
 const PREVIEW_FILE = /^\/api\/tasks\/([\w-]+)\/preview\/(.*)$/;
 const PROPOSAL = /^\/api\/team-memory\/proposals\/([\w-]+)$/;
@@ -63,6 +66,7 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
   const previewServer = deps.upgrades && preview ? new WebSocketServer({ noServer: true }) : undefined;
   deps.upgrades?.route((path) => PREVIEW_SOCKET.test(path));
   deps.onRevoked?.((sessionId) => { preview?.closeForSession(sessionId); });
+  deps.onClose?.(() => { preview?.closeAll(); });
   const actorOf = (auth: RequestAuth, body: Record<string, unknown>, declining = false): LoopActor => {
     const bot = text(body.as_bot)?.trim();
     if (bot) {
@@ -231,7 +235,14 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
           return json(res, 200, { room: synced(roomPath[1]!, deps.rooms.clearRecovery(room.id)) });
         }
       }
-      let previewPath = PREVIEW_SOCKET.exec(path);
+      let previewPath = PREVIEW_OPEN.exec(path);
+      if (previewPath && method === "POST") {
+        if (!preview) return json(res, 404, { error: "no such workspace preview" });
+        const authorized = preview.authorize(auth, previewPath[1]!);
+        if (!authorized.ok) return json(res, authorized.status, { error: authorized.error });
+        return json(res, 200, await preview.open(authorized.decision));
+      }
+      previewPath = PREVIEW_SOCKET.exec(path);
       if (previewPath && method === "GET") {
         if (!preview || !previewServer) return json(res, 404, { error: "no such workspace preview" });
         const pending = deps.upgrades?.pending(req);

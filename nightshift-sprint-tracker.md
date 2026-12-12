@@ -2,7 +2,22 @@
 
 ## Current repository handoff
 
-Handoff date: 2026-12-10. Approved commit `1214c48f6` is pushed to both phase branches; `main` is untouched. The REL-08 foundation below is local-only and not pushed.
+Handoff date: 2026-12-12. Approved commit `1214c48f6` is pushed to both phase branches; `main` is untouched. The REL-08 work below is local-only and not pushed.
+
+### Work session: 2026-12-12, per-workspace preview origin and live revocation added
+
+Owner: Developer. Unpushed local work on top of `5684a9ec3`. REL-08 moves from In Progress to **In Review**: its three Done conditions are implemented and covered by isolated tests, but Done still needs an end-to-end fixture through the real `SessionRegistry.revokeMember` path (this slice verifies the injected `onSessionRevoked` hook instead).
+
+Implemented:
+- **`server/review-loop/workspace-preview.ts`** — `open()` lazily gives each workspace room its own loopback listener on an ephemeral port (`http://127.0.0.1:<port>`), so every room has a distinct origin. The main-origin route `POST /api/tasks/:id/preview/session` mints a 256-bit, 30-minute token after the normal session/membership authorization. Every HTTP request and WebSocket upgrade on the room origin revalidates the token against session liveness, room existence, `recovery-pending`, explicit membership and chat-room visibility, then serves only files contained under that room's `worktree_path`. Listener ports are added to the browser egress registry's own-port set automatically by its `tracing:net.server.listen:asyncEnd` subscription — verified in the test with `OwnListeners("server").has(port)`. `closeAll()` closes listeners, grants and sockets; it is registered for shutdown through the route factory's `onClose` hook.
+- **`server/review-loop/routes.ts`** / **`server/request-auth.ts`** / **`server/index.ts`** — add the `/preview/session` route, narrow `client`-scope access to it, and supply the shutdown hook without changing `index.ts`'s pinned line count.
+- Cross-room guessing is refused: a token from room A gets 404 on room B's origin, and vice versa. Revocation (`onSessionRevoked`) and room leave delete grants and close open preview sockets immediately; every request also runs `recheck()`.
+
+Checks actually run (all green): `pnpm exec vitest run server/review-loop/ server/request-auth.test.ts scripts/testing/index-route-ratchet.test.ts` (14 files, 235 tests); `pnpm exec vitest run server/review-loop/workspace-preview.test.ts` (5 tests, isolated temp worktrees/listeners, no live app); `pnpm exec vitest run scripts/ci-scope.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/verification-docs.test.ts scripts/testing/host-e2e.test.ts scripts/testing/file-size-ratchet.test.ts` (213 passed, 1 skipped); `pnpm typecheck`; `pnpm lint`. Evidence: [workspace-preview.ts](server/review-loop/workspace-preview.ts), [workspace-preview.test.ts](server/review-loop/workspace-preview.test.ts).
+
+Open risks: the room-origin credential travels in the query string (browsers cannot set WebSocket headers) and is short-lived but not logged-redacted yet; there is no UI that opens a preview, and no Team Cloud e2e fixture proving a real member revocation disconnects it. CI still has no recorded runs (`gh run list --repo snment/NightShift --limit 5` returned none on 2026-12-12), so REL-25 remains gated.
+
+Next concrete action: run one isolated fixture that revokes a real paired member through `SessionRegistry` and asserts the preview socket dies; then mark REL-08 Done and start REL-19 takeover integration. No push is proposed.
 
 ### Work session: 2026-12-10, REL-08 preview authorization foundation implemented
 
@@ -814,7 +829,7 @@ Goal: a joinable system like AQ — partner live-join, shared sessions, and a bo
 | REL-05 | Worktree-per-task rooms: extend the existing task-worktree lifecycle with sessions, recovery, and previews (one room per task) | In Progress | Medium | Developer | REL-01 | 3d |
 | REL-06 | Private vs shared rooms, with who can see/join each | Backlog | Medium | Unassigned | REL-02 | TBD |
 | REL-07 | Multi-user login: each person signs in with their own login | In Progress | Medium | Developer | REL-01 | 2d |
-| REL-08 | Per-workspace preview with explicit authorization: membership checks, revocation, WebSocket access, per-workspace separation | In Progress | Low | Developer | REL-05, REL-07, REL-20 | 3d |
+| REL-08 | Per-workspace preview with explicit authorization: membership checks, revocation, WebSocket access, per-workspace separation | In Review | Low | Developer | REL-05, REL-07, REL-20 | 3d |
 | REL-09 | GitHub PR sync for room/task branches | Backlog | Medium | Unassigned | REL-05 | TBD |
 | REL-10 | Board integration (board view of tasks/rooms) | Backlog | Low | Unassigned | REL-03 | TBD |
 

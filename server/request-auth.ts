@@ -508,6 +508,7 @@ export const CLIENT_ALLOW: ReadonlyArray<{ methods: readonly string[]; path: Reg
   { methods: ["GET"], path: /^\/api\/tasks\/[\w-]+\/room$/ },
   { methods: ["GET"], path: /^\/api\/tasks\/[\w-]+\/preview\// },
   { methods: ["POST"], path: /^\/api\/tasks\/[\w-]+\/room\/(?:join|leave)$/ },
+  { methods: ["POST"], path: /^\/api\/tasks\/[\w-]+\/preview\/session$/ },
 ];
 
 export function requiredScope(method: string, path: string, features: { sharedComputers?: boolean } = {}): Scope {

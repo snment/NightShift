@@ -1,6 +1,9 @@
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { Duplex } from "node:stream";
 import { isAbsolute, relative, resolve } from "node:path";
-import type { ServerResponse } from "node:http";
+import { WebSocketServer } from "ws";
 
 import type { RequestAuth } from "../request-auth.ts";
 import type { WorkspacePrincipal } from "./model.ts";
@@ -36,6 +39,23 @@ interface PreviewSocketEntry {
   person: string;
   stillAllowed(): boolean;
 }
+
+interface PreviewGrant {
+  token: string;
+  roomId: string;
+  sessionId: string;
+  person: string;
+  expiresAt: number;
+}
+
+interface PreviewListener {
+  server: Server;
+  port: number;
+  wss: WebSocketServer;
+}
+
+const GRANT_TTL_MS = 30 * 60_000;
+const MAX_GRANTS = 500;
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -79,6 +99,8 @@ function resolvePreviewFile(root: string, relPath: string): string | null {
 export class WorkspacePreview {
   private readonly deps: WorkspacePreviewDeps;
   private readonly sockets = new Set<PreviewSocketEntry>();
+  private readonly grants = new Map<string, PreviewGrant>();
+  private readonly listeners = new Map<string, PreviewListener>();
 
   constructor(deps: WorkspacePreviewDeps) {
     this.deps = deps;
@@ -100,6 +122,43 @@ export class WorkspacePreview {
     const principal: WorkspacePrincipal = { kind: "human", id };
     if (!this.deps.rooms.isMember(room.id, principal)) return { ok: false, status: 404, error: "no such workspace preview" };
     return { ok: true, decision: { room, principal, sessionId: auth.session.id } };
+  }
+
+  /** Opens (or reuses) this room's own loopback origin and mints a short-lived credential for that origin. */
+  async open(decision: PreviewDecision): Promise<{ origin: string; token: string }> {
+    if (this.deps.isLive && !this.deps.isLive(decision.sessionId)) throw new Error("session ended");
+    const roomId = decision.room.id;
+    let listener = this.listeners.get(roomId);
+    if (!listener) {
+      const server = createServer((req, res) => {
+        void this.handleListenerRequest(req, res, roomId).catch(() => {
+          if (!res.headersSent) res.writeHead(500).end();
+          else res.destroy();
+        });
+      });
+      const wss = new WebSocketServer({ noServer: true });
+      server.on("upgrade", (req, socket, head) => {
+        void this.handleListenerUpgrade(req, socket, head, roomId, wss).catch(() => socket.destroy());
+      });
+      await new Promise<void>((done, fail) => {
+        server.once("error", fail);
+        server.listen(0, "127.0.0.1", done);
+      });
+      const address = server.address();
+      if (!address || typeof address !== "object") {
+        server.close();
+        throw new Error("preview listener has no port");
+      }
+      listener = { server, port: address.port, wss };
+      this.listeners.set(roomId, listener);
+    }
+    this.pruneGrants();
+    const token = `pv_${randomBytes(32).toString("hex")}`;
+    this.grants.set(token, {
+      token, roomId, sessionId: decision.sessionId,
+      person: decision.principal.id, expiresAt: Date.now() + GRANT_TTL_MS,
+    });
+    return { origin: `http://127.0.0.1:${listener.port}`, token };
   }
 
   /** Returns false only when the path is not a file this room is allowed to serve. */
@@ -156,19 +215,96 @@ export class WorkspacePreview {
   }
 
   closeForSession(sessionId: string): number {
+    for (const [token, grant] of this.grants) if (grant.sessionId === sessionId) this.grants.delete(token);
     return this.closeWhere((entry) => entry.sessionId === sessionId);
   }
 
   closeForPerson(person: string): number {
+    for (const [token, grant] of this.grants) if (grant.person === person) this.grants.delete(token);
     return this.closeWhere((entry) => entry.person === person);
   }
 
   closeForRoom(roomId: string, person?: string): number {
+    for (const [token, grant] of this.grants) {
+      if (grant.roomId === roomId && (!person || grant.person === person)) this.grants.delete(token);
+    }
+    if (!person) {
+      const listener = this.listeners.get(roomId);
+      if (listener) {
+        listener.wss.close();
+        listener.server.close();
+        this.listeners.delete(roomId);
+      }
+    }
     return this.closeWhere((entry) => entry.roomId === roomId && (!person || entry.person === person));
   }
 
   closeAll(): number {
-    return this.closeWhere(() => true);
+    const closed = this.closeWhere(() => true);
+    this.grants.clear();
+    for (const listener of this.listeners.values()) {
+      listener.wss.close();
+      listener.server.close();
+    }
+    this.listeners.clear();
+    return closed;
+  }
+
+  private async handleListenerRequest(req: IncomingMessage, res: ServerResponse, roomId: string): Promise<void> {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    const valid = this.validate(url.searchParams.get("token") ?? undefined, roomId);
+    if (!valid) {
+      res.writeHead(404).end();
+      return;
+    }
+    this.recheck();
+    const relPath = url.pathname.replace(/^\/+/, "");
+    if (!this.serve(res, valid.room, relPath, req.method ?? "GET")) res.writeHead(404).end();
+  }
+
+  private async handleListenerUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer, roomId: string, wss: WebSocketServer): Promise<void> {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    const valid = this.validate(url.searchParams.get("token") ?? undefined, roomId);
+    if (!valid) {
+      socket.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+      socket.destroy();
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      const decision: PreviewDecision = {
+        room: valid.room,
+        principal: { kind: "human", id: valid.grant.person },
+        sessionId: valid.grant.sessionId,
+      };
+      this.attach(ws, decision, valid.auth);
+    });
+  }
+
+  private validate(token: string | undefined, roomId: string): { grant: PreviewGrant; room: WorkspaceRoom; auth: RequestAuth } | null {
+    if (!token) return null;
+    const grant = this.grants.get(token);
+    if (!grant || grant.roomId !== roomId || grant.expiresAt <= Date.now()) return null;
+    if (this.deps.isLive && !this.deps.isLive(grant.sessionId)) return null;
+    const room = this.deps.rooms.get(roomId);
+    if (!room || room.ownership.recovery_state.status === "recovery-pending") return null;
+    const principal: WorkspacePrincipal = { kind: "human", id: grant.person };
+    if (!this.deps.rooms.isMember(roomId, principal)) return null;
+    const auth = {
+      kind: "session", via: "bearer", scopes: [],
+      session: { id: grant.sessionId, email: grant.person, label: grant.person },
+    } as unknown as RequestAuth;
+    if (room.room_id && this.deps.visible && !this.deps.visible(auth, room)) return null;
+    return { grant, room, auth };
+  }
+
+  private pruneGrants(): void {
+    const now = Date.now();
+    for (const [token, grant] of this.grants) if (grant.expiresAt <= now) this.grants.delete(token);
+    while (this.grants.size > MAX_GRANTS) {
+      const oldest = [...this.grants.values()].sort((a, b) => a.expiresAt - b.expiresAt)[0];
+      if (!oldest) break;
+      this.grants.delete(oldest.token);
+    }
   }
 
   private closeWhere(match: (entry: PreviewSocketEntry) => boolean): number {
