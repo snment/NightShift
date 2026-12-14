@@ -8,7 +8,7 @@ From the 2026-12-07 operating choices:
 
 - **Enforceable boundary:** **Container or VM per workspace (Docker / Podman / VM)** — replaces Linux-only `bubblewrap` (`server/bot-box/plan.ts`) so the same hard OS/container boundary runs on Windows (Docker Desktop / Podman / WSL2 VM), macOS, and Linux.
 - **Scale target:** 2 partners + up to **8 concurrent bots/workers** (one isolated workspace container per active task/worktree).
-- **Non-negotiable rule:** Tool-level path checks are advisory only and never count as isolation. Shell commands, coding engines (Codex, Claude, Antigravity), and shared terminals run *inside* the workspace container/VM.
+- **Non-negotiable rule:** Tool-level path checks are advisory only and never count as isolation. Shell commands, coding engines (Codex, Claude, Antigravity, OpenCode), and shared terminals run *inside* the workspace container/VM.
 - **Zero cross-talk:** A process inside workspace A must be unable to read/write workspace B, read host `DATA_DIR` (`messages.db`, `config.json`, `work-tasks.json`, tokens), read another bot's or partner's credentials, or signal/inspect another workspace's processes.
 
 ---
@@ -46,7 +46,7 @@ Reuse and extend the existing container primitives in `server/container-computer
 
 **Explicitly never mounted:**
 - Host `DATA_DIR` (`~/.openmausbot`, `messages.db`, `config.json`, `work-tasks.json`, CLI tokens)
-- Host user `$HOME` or personal engine homes (`~/.codex`, `~/.claude`, Antigravity/personal provider dirs)
+- Host user `$HOME` or personal engine homes (`~/.codex`, `~/.claude`, OpenCode / Antigravity personal provider dirs)
 - Other tasks' worktrees or other bots' engine homes
 - Docker/Podman socket (`/var/run/docker.sock`)
 

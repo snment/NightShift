@@ -7,8 +7,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { OwnListeners } from "../browser/egress/registry.ts";
 import { json, readBody } from "../harness/http.ts";
-import type { RequestAuth } from "../request-auth.ts";
-import type { SessionRecord } from "../sessions.ts";
+import { resolveRequestAuth, type RequestAuth } from "../request-auth.ts";
+import { SessionRegistry, type SessionRecord } from "../sessions.ts";
 import { PASS } from "../routes/table.ts";
 import { createUpgrades } from "../routes/upgrades.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
@@ -201,5 +201,160 @@ describe("workspace preview", () => {
 
     revoked[0]!("sess-1");
     expect((await fetch(`${grantA.origin}/index.html?token=${grantA.token}`)).status).toBe(404);
+  });
+});
+
+describe("workspace preview real SessionRegistry revocation", () => {
+  let revokeRoot: string;
+  let revokeServer: Server;
+  let revokeBase: string;
+  let revokePort: number;
+  let revokeUpgrades: ReturnType<typeof createUpgrades>;
+  let closers: Array<() => void>;
+  let revokeSockets: WebSocket[];
+  let sessions: SessionRegistry;
+  let revokeTaskId: string;
+
+  beforeEach(async () => {
+    revokeRoot = mkdtempSync(join(tmpdir(), "nightshift-preview-revoke-"));
+    closers = [];
+    revokeSockets = [];
+    sessions = new SessionRegistry({ file: join(revokeRoot, "sessions.json") });
+    const roomStore = new WorkspaceRoomStore(join(revokeRoot, "workspace-rooms.json"));
+    const loop = new ReviewLoop({
+      store: new WorkTaskStore(join(revokeRoot, "work-tasks.json")),
+      git: stubGit,
+      worktreeRoot: join(revokeRoot, "worktrees"),
+      rooms: roomStore,
+      roles: () => ({ researcher: "r", builder: "b", reviewer: "v", keeper: "k" }),
+      audit: () => undefined,
+    });
+    const task = loop.create({ title: "Revoke preview task", project: "/repo", tags: ["research"], created_by: "t" }, { kind: "person", id: "t" });
+    revokeTaskId = task.id;
+    const room = roomStore.byTask(task.id)!;
+    mkdirSync(room.worktree_path, { recursive: true });
+    writeFileSync(join(room.worktree_path, "index.html"), "<h1>ok</h1>");
+
+    revokeUpgrades = createUpgrades();
+    const route = createWorkTaskRoutes({
+      loop,
+      rooms: roomStore,
+      upgrades: revokeUpgrades,
+      botExists: (id) => ["r", "b", "v", "k"].includes(id),
+      isLive: (id) => sessions.isLive(id),
+      onRevoked: (fn) => { sessions.onSessionRevoked(fn); },
+      onClose: (fn) => { closers.push(fn); },
+      person: (a) => (a.kind === "session" ? a.session.email ?? a.session.label : "loopback"),
+    });
+    const handle = (req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => {
+      const url = new URL(req.url ?? "/", "http://localhost");
+      const authResult = resolveRequestAuth(req, {
+        sessions,
+        cookieName: "omb_session",
+        streamPath: "/api/stream",
+        url,
+        loopbackTrust: "service",
+      });
+      if (!authResult.auth) {
+        json(res, authResult.status, { error: authResult.error });
+        return Promise.resolve();
+      }
+      return route({ req, res, url, path: url.pathname, method: req.method!, auth: authResult.auth, json, readBody })
+        .then((out) => { if (out === PASS) json(res, 404, { error: "pass" }); });
+    };
+    revokeServer = createServer((req, res) => { void handle(req, res); });
+    revokeUpgrades.attach(revokeServer, handle);
+    await new Promise<void>((resolve) => revokeServer.listen(0, "127.0.0.1", resolve));
+    revokePort = (revokeServer.address() as { port: number }).port;
+    revokeBase = `http://127.0.0.1:${revokePort}`;
+  });
+
+  afterEach(async () => {
+    for (const close of closers) close();
+    for (const socket of revokeSockets) socket.terminate();
+    revokeUpgrades?.close();
+    if (revokeServer) await new Promise<void>((resolve) => revokeServer.close(() => resolve()));
+    removeTempDir(revokeRoot);
+  });
+
+  const openWs = async (url: string, options?: { origin?: string; headers?: Record<string, string> }) => {
+    const ws = new WebSocket(url, undefined, options);
+    revokeSockets.push(ws);
+    await new Promise<void>((resolve, reject) => {
+      ws.once("open", () => resolve());
+      ws.once("error", reject);
+    });
+    return ws;
+  };
+
+  it("revoking a real paired team member through SessionRegistry closes main and room-origin preview sockets immediately", async () => {
+    const adaPairing = sessions.openPairing({ scopes: ["client"], member: { email: "ada@example.test", role: "member" } });
+    const adaExchanged = sessions.exchange({ code: adaPairing.code, label: "ada-device", source: "127.0.0.1" });
+    expect(adaExchanged.ok).toBe(true);
+    if (!adaExchanged.ok) throw new Error("expected Ada pairing to succeed");
+    const adaToken = adaExchanged.token;
+
+    const gracePairing = sessions.openPairing({ scopes: ["client"], member: { email: "grace@example.test", role: "member" } });
+    const graceExchanged = sessions.exchange({ code: gracePairing.code, label: "grace-device", source: "127.0.0.1" });
+    expect(graceExchanged.ok).toBe(true);
+    if (!graceExchanged.ok) throw new Error("expected Grace pairing to succeed");
+    const graceToken = graceExchanged.token;
+
+    const joined = await fetch(`${revokeBase}/api/tasks/${revokeTaskId}/room/join`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${adaToken}`, "content-type": "application/json" },
+      body: "{}",
+    });
+    expect(joined.status).toBe(200);
+
+    expect((await fetch(`${revokeBase}/api/tasks/${revokeTaskId}/preview/`, {
+      headers: { authorization: `Bearer ${graceToken}` },
+    })).status).toBe(404);
+    expect((await fetch(`${revokeBase}/api/tasks/${revokeTaskId}/preview/session`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${graceToken}` },
+    })).status).toBe(404);
+    await expect(openWs(`ws://127.0.0.1:${revokePort}/api/tasks/${revokeTaskId}/preview/socket`, {
+      headers: { authorization: `Bearer ${graceToken}` },
+    })).rejects.toThrow();
+
+    const mainWs = await openWs(`ws://127.0.0.1:${revokePort}/api/tasks/${revokeTaskId}/preview/socket`, {
+      headers: { authorization: `Bearer ${adaToken}` },
+    });
+    expect(mainWs.readyState).toBe(WebSocket.OPEN);
+
+    const opened = await fetch(`${revokeBase}/api/tasks/${revokeTaskId}/preview/session`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${adaToken}` },
+    });
+    expect(opened.status).toBe(200);
+    const grant = await opened.json() as { origin: string; token: string };
+    expect(await (await fetch(`${grant.origin}/index.html?token=${grant.token}`)).text()).toBe("<h1>ok</h1>");
+
+    const roomWsOrigin = grant.origin.replace(/^http:/, "ws:");
+    await expect(openWs(`${roomWsOrigin}/?token=${grant.token}`, {
+      origin: "https://elsewhere.test",
+    })).rejects.toThrow();
+    const roomWs = await openWs(`${roomWsOrigin}/?token=${grant.token}`, {
+      origin: grant.origin,
+    });
+    expect(roomWs.readyState).toBe(WebSocket.OPEN);
+
+    const mainGone = closed(mainWs);
+    const roomGone = closed(roomWs);
+    expect(sessions.revokeMember("ada@example.test")).toBe(1);
+    await Promise.all([mainGone, roomGone]);
+
+    expect((await fetch(`${grant.origin}/index.html?token=${grant.token}`)).status).toBe(404);
+    expect((await fetch(`${revokeBase}/api/tasks/${revokeTaskId}/preview/`, {
+      headers: { authorization: `Bearer ${adaToken}` },
+    })).status).toBe(401);
+    expect((await fetch(`${revokeBase}/api/tasks/${revokeTaskId}/preview/session`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${adaToken}` },
+    })).status).toBe(401);
+    await expect(openWs(`${roomWsOrigin}/?token=${grant.token}`, {
+      origin: grant.origin,
+    })).rejects.toThrow();
   });
 });

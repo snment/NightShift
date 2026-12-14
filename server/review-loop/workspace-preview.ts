@@ -263,6 +263,13 @@ export class WorkspacePreview {
   }
 
   private async handleListenerUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer, roomId: string, wss: WebSocketServer): Promise<void> {
+    const listener = this.listeners.get(roomId);
+    const origin = req.headers.origin;
+    if (!listener || (typeof origin === "string" && origin !== `http://127.0.0.1:${listener.port}`)) {
+      socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+      socket.destroy();
+      return;
+    }
     const url = new URL(req.url ?? "/", "http://localhost");
     const valid = this.validate(url.searchParams.get("token") ?? undefined, roomId);
     if (!valid) {
