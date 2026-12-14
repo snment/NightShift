@@ -2,7 +2,23 @@
 
 ## Current repository handoff
 
-Handoff date: 2026-12-14. Approved commit `1214c48f6` is pushed to both phase branches; `main` is untouched. Local unpushed commits (`5684a9ec3`, `1b1d7e9ff`, `2ab5080ba`, `0aa4f2bfc`) plus this REL-19 / REL-20 foundation slice are local-only and not pushed.
+Handoff date: 2026-12-14. Approved commit `1214c48f6` is pushed to both phase branches; `main` is untouched. Local unpushed commits (`5684a9ec3`, `1b1d7e9ff`, `2ab5080ba`, `0aa4f2bfc`, `7f110ef74`) plus this collaborative-doc & host-wiring slice are local-only and not pushed.
+
+### Work session: 2026-12-14, REL-19 collaborative editing engine and host/revocation container wiring implemented
+
+Owner: Developer. Local, unpushed work on top of `7f110ef74`. **REL-19** and **REL-20** remain **In Progress** (`Production Release`: `2 / 26` Done — `REL-01`, `REL-08` Done; `REL-05`, `REL-07`, `REL-19`, `REL-20` In Progress; 20 open).
+
+Implemented & verified locally:
+- **`server/harness/collab-doc.ts`** — server-authoritative OT document sessions (`WorkspaceDocSession`, `WorkspaceDocRegistry`) using `@codemirror/state` (`ChangeSet`, `Text`): rebases concurrent human edits cleanly, transforms non-overlapping bot patches (`applyBotPatch`) over concurrent human edits, rejects overlapping bot edits with `409 Conflict` (`CollabConflict`) instead of silently overwriting, enforces strict worktree file/symlink containment (`resolveWorkspaceFile`), and writes atomic `O_CREAT|O_EXCL` temp + `fsync` + `rename` disk flushes (`flushToDisk`).
+- **`server/harness/workspace-container.ts`** — adds `defaultContainerRuntime()` / `defaultContainerRunner()` and narrows `DATA_DIR` containment so scoped single-task worktrees (`<dataDir>/worktrees/<slug>`) and single engine homes (`<dataDir>/engine-homes/<id>`) mount cleanly while `DATA_DIR` root, sibling worktrees, personal homes, and sockets remain blocked.
+- **`server/review-loop/host.ts` / `routes.ts` / `server/index.ts`** — `createNightShift` now instantiates `containers`, `docs`, and `takeover`, wires `revokeSession(sessionId)` (flushes open docs, fences rooms, stops/confirms workspace containers, revokes owner tokens, and audits `task.session-revoked`) and `reconcileContainersOnRestart()`, and hooks `takeover` + `revokeSession` into `createWorkTaskRoutes` in `server/index.ts` (0 net line change).
+- **Tests:** `server/harness/collab-doc.test.ts` (4 tests), `server/review-loop/workspace-host.test.ts` (2 tests), and `server/harness/workspace-container.live.test.ts` (runtime check + Docker inside-container boundary test gated by `describe.runIf(liveImage !== null)`; skipped while Docker Desktop daemon was not running).
+
+Remaining before REL-19 / REL-20 Done:
+- Live Docker run of `server/harness/workspace-container.live.test.ts` with Docker Desktop running (`docker info` exited 1 in this session).
+- `REL-19` room WebSocket transport + CodeMirror UI binding + terminal audit secret redaction (`REL-04`/`REL-19`), and bot-turn container execution dispatch (`REL-20`).
+
+Next concrete action: add room WebSocket collaborative editing / live-join transport (`REL-02`/`REL-19`) or run `workspace-container.live.test.ts` once Docker Desktop is running (or reply `APPROVE` to push accumulated local commits).
 
 ### Work session: 2026-12-14, REL-19 takeover and REL-20 workspace container isolation foundation implemented
 

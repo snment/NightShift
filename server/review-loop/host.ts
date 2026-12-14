@@ -5,7 +5,10 @@ import type { AdminActionRow } from "../admin-activity.ts";
 import { OwnedFile } from "../atomic.ts";
 import type { DecisionRow } from "../decision-log.ts";
 import type { MausColor, Message, OptionCardData } from "../store.ts";
-import { memoryAuditRow, taskAuditRow, wikiAuditRow } from "./audit.ts";
+import { WorkspaceDocRegistry } from "../harness/collab-doc.ts";
+import { defaultContainerRunner, defaultContainerRuntime, WorkspaceContainerManager } from "../harness/workspace-container.ts";
+import { memoryAuditRow, personActor, taskAuditRow, wikiAuditRow } from "./audit.ts";
+import { detectInterruptedWrite, WorkspaceTakeoverCoordinator } from "./takeover.ts";
 import { localGit, type TaskGit } from "./git.ts";
 import { LoopError, ReviewLoop, type RoutineResearch } from "./loop.ts";
 import { RESEARCH_DIR, researchGrant, type ResearchGrant } from "./research-allow.ts";
@@ -56,6 +59,8 @@ export interface NightShiftLoopDeps {
   git?: TaskGit;
   /** Supplied by createNightShift so the same registry backs the loop and the room routes. */
   rooms?: WorkspaceRoomStore;
+  containers?: WorkspaceContainerManager;
+  isAway?: (personId: string) => boolean;
   packetProvenance?(taskId: string, sources: readonly import("./research-packet.ts").PacketSource[]): string[];
   /** Why the Researcher cannot search under the current permission policy, or null when it can. */
   researchUnavailable?(botId: string): string | null;
@@ -135,6 +140,11 @@ export interface NightShift {
   loop: ReviewLoop;
   /** One workspace room per task worktree; used for membership and ownership by the task routes. */
   rooms: WorkspaceRoomStore;
+  containers: WorkspaceContainerManager;
+  takeover: WorkspaceTakeoverCoordinator;
+  docs: WorkspaceDocRegistry;
+  revokeSession(sessionId: string): Promise<{ roomsFenced: number; containersStopped: number; tokensRevoked: number; failed: string[] }>;
+  reconcileContainersOnRestart(): Promise<{ removed: string[]; fenced: string[]; recoveryPending: string[]; failed: string[] }>;
   memory: TeamMemory;
   /** Keeper's proposed docs/wiki/ pages, each saved only on a person's approval of its exact diff. */
   wiki: TeamWiki;
@@ -156,6 +166,30 @@ export interface NightShift {
 export function createNightShift(deps: NightShiftLoopDeps & { cwdOf(botId: string): string | undefined }): NightShift {
   const rooms = deps.rooms ?? new WorkspaceRoomStore(join(deps.dataDir, WORKSPACE_ROOMS_FILE));
   const loop = createNightShiftLoop({ ...deps, rooms });
+  const containers = deps.containers ?? new WorkspaceContainerManager({ runtime: defaultContainerRuntime(), runner: defaultContainerRunner() });
+  const docs = new WorkspaceDocRegistry();
+  const takeover = new WorkspaceTakeoverCoordinator({
+    rooms,
+    runtime: containers,
+    isAway: deps.isAway,
+    syncOwnership: (taskId, ownership) => loop.syncWorkspaceOwnership(taskId, ownership),
+    onFenced: (room) => { docs.flushRoom(room.id); },
+    onTakeover: (checkpoint) => {
+      deps.audit({
+        category: "task",
+        action: "task.takeover",
+        target: { kind: "task", id: checkpoint.task_id, name: checkpoint.room_id },
+        after: {
+          trigger: checkpoint.trigger,
+          previousOwner: checkpoint.previous_owner,
+          newOwner: checkpoint.new_owner,
+          previousEpoch: checkpoint.previous_epoch,
+          newEpoch: checkpoint.new_epoch,
+        },
+        actor: personActor(checkpoint.new_owner.kind === "human" ? checkpoint.new_owner.id : null),
+      });
+    },
+  });
   /** The task the loop hands this bot its turns on in this conversation. */
   const workTask = (botId: string, threadId: string) => loop.taskInThread(botId, threadId, deps.store.bot(botId)?.threadId);
   /** Where the loop hands this bot its turns: a conversation one of its tasks lives in, else its own chat while it holds none. */
@@ -217,6 +251,82 @@ export function createNightShift(deps: NightShiftLoopDeps & { cwdOf(botId: strin
   return {
     loop,
     rooms,
+    containers,
+    takeover,
+    docs,
+    async revokeSession(sessionId) {
+      let roomsFenced = 0;
+      let containersStopped = 0;
+      let tokensRevoked = 0;
+      const failed: string[] = [];
+      const revokedOwners = new Set<string>();
+      for (const room of rooms.list()) {
+        if (room.ownership.session_id !== sessionId) continue;
+        docs.flushRoom(room.id);
+        if (room.ownership.recovery_state.status === "recovery-pending" || !room.ownership.execution_owner) continue;
+        let fenced;
+        try {
+          fenced = rooms.fenceForTakeover(room.id);
+        } catch {
+          continue;
+        }
+        loop.syncWorkspaceOwnership(room.task_id, fenced.room.ownership);
+        roomsFenced += 1;
+        const stopRes = await containers.stopAndConfirm(room.task_id, fenced.previousEpoch);
+        if (stopRes.stopped) {
+          containersStopped += 1;
+          if (stopRes.tokenRevoked) tokensRevoked += 1;
+        } else {
+          const pending = rooms.markRecoveryPending(room.id, stopRes.reason, null);
+          loop.syncWorkspaceOwnership(room.task_id, pending.ownership);
+          failed.push(room.task_id);
+        }
+        if (fenced.previousOwner.kind === "human" && !revokedOwners.has(fenced.previousOwner.id)) {
+          revokedOwners.add(fenced.previousOwner.id);
+          const rev = await containers.revokeOwner(fenced.previousOwner.id);
+          containersStopped += rev.containers.length;
+          tokensRevoked += rev.tokensRevoked;
+          failed.push(...rev.failed);
+        }
+        deps.audit({
+          category: "task",
+          action: "task.session-revoked",
+          target: { kind: "task", id: room.task_id, name: room.id },
+          after: {
+            sessionId,
+            previousOwner: fenced.previousOwner,
+            previousEpoch: fenced.previousEpoch,
+            newEpoch: fenced.room.ownership.ownership_epoch,
+          },
+          actor: personActor(fenced.previousOwner.kind === "human" ? fenced.previousOwner.id : null),
+        });
+      }
+      return { roomsFenced, containersStopped, tokensRevoked, failed };
+    },
+    async reconcileContainersOnRestart() {
+      const activeEpochs = new Map(rooms.list().map((room) => [room.task_id, room.ownership.ownership_epoch]));
+      const res = await containers.reconcileOnRestart(activeEpochs);
+      const recoveryPending: string[] = [];
+      for (const taskId of res.fenced) {
+        const room = rooms.byTask(taskId);
+        if (!room) continue;
+        if (room.ownership.execution_owner && room.ownership.recovery_state.status !== "recovery-pending") {
+          try {
+            const fenced = rooms.fenceForTakeover(room.id);
+            loop.syncWorkspaceOwnership(taskId, fenced.room.ownership);
+          } catch {
+            // Leave room as-is if concurrently updated.
+          }
+        }
+        const writeCheck = detectInterruptedWrite(room.worktree_path);
+        if (!writeCheck.clean) {
+          const pending = rooms.markRecoveryPending(room.id, `interrupted-write: ${writeCheck.reason}`, null);
+          loop.syncWorkspaceOwnership(taskId, pending.ownership);
+          recoveryPending.push(taskId);
+        }
+      }
+      return { removed: res.removed, fenced: res.fenced, recoveryPending, failed: res.failed };
+    },
     memory,
     wiki,
     resolveCard: (threadId, requestId, behavior, person, refusal = null) =>

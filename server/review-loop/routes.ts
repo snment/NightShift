@@ -25,6 +25,8 @@ export interface WorkTaskRouteDeps {
   preview?: WorkspacePreview;
   /** Ordered 4-step takeover coordinator; routes fail closed (503) when absent. */
   takeover?: WorkspaceTakeoverCoordinator;
+  /** Fences execution and tears down workspace containers when a member session ends. */
+  revokeSession?(sessionId: string): Promise<unknown>;
   isLive?(sessionId: string): boolean;
   visible?(auth: RequestAuth, room: WorkspaceRoom): boolean;
   onRevoked?(listener: (sessionId: string) => void): void;
@@ -69,7 +71,7 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
   const preview = deps.preview ?? (deps.rooms ? new WorkspacePreview({ rooms: deps.rooms, isLive: deps.isLive, visible: deps.visible }) : undefined);
   const previewServer = deps.upgrades && preview ? new WebSocketServer({ noServer: true }) : undefined;
   deps.upgrades?.route((path) => PREVIEW_SOCKET.test(path));
-  deps.onRevoked?.((sessionId) => { preview?.closeForSession(sessionId); });
+  deps.onRevoked?.((sessionId) => { preview?.closeForSession(sessionId); void deps.revokeSession?.(sessionId)?.catch(() => undefined); });
   deps.onClose?.(() => { preview?.closeAll(); });
   const actorOf = (auth: RequestAuth, body: Record<string, unknown>, declining = false): LoopActor => {
     const bot = text(body.as_bot)?.trim();

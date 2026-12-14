@@ -4,6 +4,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import type { CommandRunner } from "../container-computer.ts";
 import { GUEST_UID } from "../container-isolation.ts";
 import { PIDS_LIMIT } from "../container-limits.ts";
+import { execFileInGroupAsync } from "../group-exec.ts";
 
 export const WORKSPACE_CONTAINER_LABEL = "com.nightshift.workspace";
 export const WORKSPACE_TASK_LABEL = "com.nightshift.task-id";
@@ -115,6 +116,14 @@ export function workspaceContainerName(taskId: string, epoch: number): string {
   return `nightshift-ws-${digest}`;
 }
 
+export function defaultContainerRuntime(): WorkspaceContainerRuntime {
+  return process.env.NIGHTSHIFT_CONTAINER_RUNTIME?.trim().toLowerCase() === "podman" ? "podman" : "docker";
+}
+
+export function defaultContainerRunner(): CommandRunner {
+  return (command, args, timeout) => execFileInGroupAsync(command, args, timeout ? { timeout } : {});
+}
+
 function normPath(value: string): string {
   const resolved = resolve(value);
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
@@ -134,6 +143,25 @@ function pathsOverlap(a: string, b: string): boolean {
     || (!relBA.startsWith("..") && !isAbsolute(relBA));
 }
 
+function strictlyUnderDir(parent: string, candidate: string): boolean {
+  const rel = relative(normPath(parent), normPath(candidate));
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+}
+
+function allowedScopedDataSubdir(
+  label: string,
+  candidate: string,
+  dataDir: string,
+): boolean {
+  if (label === "worktreePath" || label === "inspectWorktree") {
+    return strictlyUnderDir(join(dataDir, "worktrees"), candidate);
+  }
+  if (label === "engineHomePath" || label === "inspectEngineHome") {
+    return strictlyUnderDir(join(dataDir, "engine-homes"), candidate);
+  }
+  return false;
+}
+
 function assertSafeMountPath(
   label: string,
   candidate: string,
@@ -145,7 +173,7 @@ function assertSafeMountPath(
   if (!context.allowSocket && CONTAINER_SOCKET_RE.test(candidate.trim())) {
     throw new WorkspaceIsolationError(`${label} must not reference a container runtime socket`);
   }
-  if (!context.allowDataDir && pathsOverlap(candidate, context.dataDir)) {
+  if (!context.allowDataDir && pathsOverlap(candidate, context.dataDir) && !allowedScopedDataSubdir(label, candidate, context.dataDir)) {
     throw new WorkspaceIsolationError(`${label} must not overlap server DATA_DIR`);
   }
   if (samePath(candidate, context.hostHome)) {
@@ -263,7 +291,11 @@ export function verifyWorkspaceContainerInspect(
   for (const mount of inspect.Mounts ?? []) {
     if (!mount.Source) continue;
     if (CONTAINER_SOCKET_RE.test(mount.Source.trim())) violations.push("container must not mount container runtime socket");
-    if (pathsOverlap(mount.Source, context.dataDir)) violations.push("container must not mount server DATA_DIR");
+    if (pathsOverlap(mount.Source, context.dataDir)) {
+      const scopedWorktree = mount.Destination === WORKSPACE_CONTAINER_WORKTREE && allowedScopedDataSubdir("inspectWorktree", mount.Source, context.dataDir);
+      const scopedEngine = mount.Destination === WORKSPACE_CONTAINER_ENGINE_HOME && allowedScopedDataSubdir("inspectEngineHome", mount.Source, context.dataDir);
+      if (!scopedWorktree && !scopedEngine) violations.push("container must not mount server DATA_DIR");
+    }
   }
   return violations.length === 0 ? { ok: true } : { ok: false, violations };
 }
