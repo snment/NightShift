@@ -10,6 +10,7 @@ import { JOIN_MODES, type DiffAction, type JoinMode, type WorkspacePrincipal } f
 import { SERVICE_PERSON_REFUSAL, serviceCaller } from "./human-approval.ts";
 import { RoomError, type WorkspaceRoom, type WorkspaceRoomStore } from "./workspace-rooms.ts";
 import { WorkspacePreview } from "./workspace-preview.ts";
+import { TAKEOVER_TRIGGERS, type TakeoverTrigger, type WorkspaceTakeoverCoordinator } from "./takeover.ts";
 
 export interface WorkTaskRouteDeps {
   loop: ReviewLoop;
@@ -22,6 +23,8 @@ export interface WorkTaskRouteDeps {
   upgrades?: Upgrades;
   /** Overrides the preview service built from `rooms` in tests. */
   preview?: WorkspacePreview;
+  /** Ordered 4-step takeover coordinator; routes fail closed (503) when absent. */
+  takeover?: WorkspaceTakeoverCoordinator;
   isLive?(sessionId: string): boolean;
   visible?(auth: RequestAuth, room: WorkspaceRoom): boolean;
   onRevoked?(listener: (sessionId: string) => void): void;
@@ -44,6 +47,7 @@ const ROOM_MODE = /^\/api\/tasks\/([\w-]+)\/room\/mode$/;
 const ROOM_CLAIM = /^\/api\/tasks\/([\w-]+)\/room\/execution\/claim$/;
 const ROOM_HANDOFF = /^\/api\/tasks\/([\w-]+)\/room\/execution\/handoff$/;
 const ROOM_RELEASE = /^\/api\/tasks\/([\w-]+)\/room\/execution\/release$/;
+const ROOM_TAKEOVER = /^\/api\/tasks\/([\w-]+)\/room\/execution\/takeover$/;
 const ROOM_RECOVERY_CLEAR = /^\/api\/tasks\/([\w-]+)\/room\/recovery\/clear$/;
 const PREVIEW_OPEN = /^\/api\/tasks\/([\w-]+)\/preview\/session$/;
 const PREVIEW_SOCKET = /^\/api\/tasks\/([\w-]+)\/preview\/socket$/;
@@ -227,6 +231,38 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
           const body = (await readBody(req)) as Record<string, unknown>;
           const room = roomFor(roomPath[1]!);
           return json(res, 200, { room: synced(roomPath[1]!, deps.rooms.releaseExecution(room.id, roomPrincipal(auth, body), epochOf(body))) });
+        }
+        roomPath = ROOM_TAKEOVER.exec(path);
+        if (roomPath && method === "POST") {
+          if (!deps.takeover) return json(res, 503, { error: "workspace takeover runtime is not configured" });
+          const body = (await readBody(req)) as Record<string, unknown>;
+          const trigger = text(body.trigger);
+          if (!trigger || !TAKEOVER_TRIGGERS.includes(trigger as TakeoverTrigger)) {
+            return json(res, 400, { error: `trigger must be one of ${TAKEOVER_TRIGGERS.join(", ")}` });
+          }
+          const requester = roomPrincipal(auth, body);
+          const to = targetOf(body);
+          const expectedEpoch = epochOf(body);
+          const isTeamLead = auth.scopes.includes("admin");
+          const sessionId = auth.kind === "session" ? auth.session.id : null;
+          const snapshotRef = text(body.snapshot_ref) ?? null;
+          const result = await deps.takeover.executeTakeover({
+            taskId: roomPath[1]!,
+            trigger: trigger as TakeoverTrigger,
+            requester,
+            to,
+            expectedEpoch,
+            sessionId,
+            isTeamLead,
+            snapshotRef,
+          });
+          if (result.ok) return json(res, 200, { room: result.room, checkpoint: result.checkpoint });
+          return json(res, result.status, {
+            error: result.reason,
+            recovery_pending: true,
+            room: result.room,
+            ...(result.dirty_files ? { dirty_files: result.dirty_files } : {}),
+          });
         }
         roomPath = ROOM_RECOVERY_CLEAR.exec(path);
         if (roomPath && method === "POST") {

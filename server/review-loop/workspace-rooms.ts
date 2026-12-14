@@ -224,6 +224,49 @@ export class WorkspaceRoomStore {
     });
   }
 
+  /** Step 1 of ordered takeover: bumps epoch and clears execution_owner before any process teardown starts. */
+  fenceForTakeover(
+    roomId: string,
+    expectedEpoch?: number,
+  ): { previousOwner: WorkspacePrincipal; previousEpoch: number; room: WorkspaceRoom } {
+    const room = this.get(roomId);
+    if (!room) throw new RoomError(404, `no workspace room ${roomId}`);
+    requireExecutable(room);
+    requireEpoch(room, expectedEpoch);
+    const previousOwner = room.ownership.execution_owner;
+    if (!previousOwner) {
+      throw new RoomError(409, "workspace has no execution owner to take over; claim execution instead");
+    }
+    const previousEpoch = room.ownership.ownership_epoch;
+    const fenced = this.mutate(roomId, (next) => {
+      next.ownership.ownership_epoch += 1;
+      next.ownership.execution_owner = null;
+      next.ownership.session_id = null;
+      next.ownership.last_owner_activity_at = this.now();
+    });
+    return { previousOwner, previousEpoch, room: fenced };
+  }
+
+  /** Step 4 of ordered takeover: assigns the new execution owner at the already-fenced epoch. */
+  completeTakeover(
+    roomId: string,
+    to: WorkspacePrincipal,
+    options: { expected_epoch: number; session_id?: string | null },
+  ): WorkspaceRoom {
+    const room = this.get(roomId);
+    if (!room) throw new RoomError(404, `no workspace room ${roomId}`);
+    requireExecutable(room);
+    requireEpoch(room, options.expected_epoch);
+    if (room.ownership.execution_owner !== null) {
+      throw new RoomError(409, `execution owner already assigned to ${describe(room.ownership.execution_owner)}`);
+    }
+    return this.mutate(roomId, (next) => {
+      next.ownership.execution_owner = { ...to };
+      next.ownership.session_id = options.session_id ?? null;
+      next.ownership.last_owner_activity_at = this.now();
+    });
+  }
+
   /** Only the owner's activity extends the inactivity clock; watchers and editors must not keep it alive. */
   touch(roomId: string, principal: WorkspacePrincipal): WorkspaceRoom {
     const room = this.get(roomId);

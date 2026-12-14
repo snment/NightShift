@@ -2,7 +2,25 @@
 
 ## Current repository handoff
 
-Handoff date: 2026-12-14. Approved commit `1214c48f6` is pushed to both phase branches; `main` is untouched. Local unpushed commits (`5684a9ec3`, `1b1d7e9ff`, `2ab5080ba`) plus this REL-08 closure / OpenCode update are local-only and not pushed.
+Handoff date: 2026-12-14. Approved commit `1214c48f6` is pushed to both phase branches; `main` is untouched. Local unpushed commits (`5684a9ec3`, `1b1d7e9ff`, `2ab5080ba`, `0aa4f2bfc`) plus this REL-19 / REL-20 foundation slice are local-only and not pushed.
+
+### Work session: 2026-12-14, REL-19 takeover and REL-20 workspace container isolation foundation implemented
+
+Owner: Developer. Local, unpushed work on top of `0aa4f2bfc`. **REL-19** and **REL-20** move from Backlog to **In Progress** (`Production Release`: `2 / 26` Done — `REL-01`, `REL-08` Done; `REL-05`, `REL-07`, `REL-19`, `REL-20` In Progress; 20 open).
+
+Implemented & verified locally:
+- **`server/harness/workspace-container.ts`** — REL-20 container-per-workspace manager: deterministic `nightshift-ws-<sha256>` naming, fail-closed path & env checks (rejects `DATA_DIR`, host `$HOME` root, personal engine dirs, `docker.sock`, and `OMB_*`/`OPENMAUSBOT_*`/`DOCKER_*`/`PODMAN_*` env names), mandatory hardening (`--cap-drop=ALL`, `no-new-privileges:true`, `--read-only`, `--network=none`, `--pids-limit`, non-root `GUEST_UID`, isolated PID/IPC), `verifyWorkspaceContainerInspect()` post-run check that deletes violating containers, `stopAndConfirm()` with polling + `kill` fallback + timeout reporting, 256-bit harness-gate token validation/rotation, `revokeOwner()`, and `reconcileOnRestart()`.
+- **`server/review-loop/workspace-rooms.ts`** — adds atomic `fenceForTakeover()` (Step 1 epoch bump + clear owner before teardown) and `completeTakeover()` (Step 4 owner assignment at the fenced epoch).
+- **`server/review-loop/takeover.ts`** — REL-19 `WorkspaceTakeoverCoordinator` enforcing strict 4-step order (`fence -> stop & confirm -> rotate token -> inspect & checkpoint`) across all 5 triggers (`handoff`, `away`, `team-lead`, 1-hour `inactivity`, `human-reclaim`), plus `detectInterruptedWrite()` checking `.git/index.lock` (both directories and worktree `gitdir:` pointer files) and leftover `.omb-tmp-`/`.ns-tmp-` partial writes (moving dirty workspaces to `recovery-pending`).
+- **`server/review-loop/routes.ts`** — adds `POST /api/tasks/:id/room/execution/takeover` failing closed (`503`) when no runtime coordinator is supplied.
+- **Tests:** `server/harness/workspace-container.test.ts` (5 tests) and `server/review-loop/takeover.test.ts` (4 tests, including a real child-process writer killed + exit-confirmed with zero writes after takeover).
+
+Remaining before REL-19 / REL-20 Done:
+- Live Docker/Podman inside-container negative-proof shell boundary test suite (`REL-20` §5).
+- Production wiring of `WorkspaceContainerManager` and `WorkspaceTakeoverCoordinator` into `server/index.ts` + live member revocation killing workspace containers (`REL-20` §4.2).
+- `REL-19` simultaneous same-file collaborative editing buffer (`@codemirror/collab`) + mediated bot-write bridge + terminal audit secret redaction.
+
+Next concrete action: wire `WorkspaceContainerManager` / `WorkspaceTakeoverCoordinator` into host startup and run the live container boundary suite, or start `REL-19` collaborative editing / `REL-02` partner live-join (or reply `APPROVE` to push accumulated local commits).
 
 ### Work session: 2026-12-14, REL-08 closed with real SessionRegistry revocation and OpenCode added
 
@@ -678,7 +696,7 @@ What this changes:
 | Phase 1 — Review Loop | Completed | 2 / 2 done |
 | Phase 2 — Routines & Service Trust | Completed | 4 / 4 done |
 | Phase 3 — Live Search & Wiki | Active | 13 / 15 done, 1 blocked |
-| Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Active — planning / Milestone A implementation started | 2 / 26 done (REL-01, REL-08 Done; REL-05 and REL-07 In Progress; 22 open) — breakdown in its own section below |
+| Production Release — Multiplayer Harness & Swarm (one release, milestones inside) | Active — planning / Milestone A implementation started | 2 / 26 done (REL-01, REL-08 Done; REL-05, REL-07, REL-19, REL-20 In Progress; 20 open) — breakdown in its own section below |
 | Backlog pool (no sprint) | Pool | 21 tasks |
 
 Total tracked: 68 tasks (2 + 4 + 15 + 26 + 21).
@@ -878,8 +896,8 @@ Goal: the finish line stated at the top of this file — a production-ready harn
 | REL-16 | Swarm Coordinator: Antigravity `/swarm` pattern (implementation approach proposed, not pre-selected — see REL-17), with the resolved merge rule and failure/cancel/retry rules plus budget reservations and in-flight cancellation at the limit | Backlog | Critical | Unassigned | REL-12, REL-13, REL-17 | TBD |
 | REL-17 | Swarm-approach side-trial: evaluate candidate primitives (e.g. Paseo) against the Up.computer baseline (draft only, not authorised) | Backlog | Medium | Unassigned | REL-01 | TBD |
 | REL-18 | Multi-provider bot qualification (CORE — Codex, Claude, Antigravity, OpenCode): shared coding bots pass auth, tools, approvals, cancellation, concurrency, restart, and usage checks (Codex qualified; Claude, Antigravity & OpenCode pending) | Backlog | Critical | You + Developer | REL-07, REL-20 | TBD |
-| REL-19 | Session & task ownership: join modes, single-execution-owner rules, per-file editing ownership + version-checked saves, takeover that stops and confirms processes stopped | Backlog | Critical | Developer | REL-02, REL-04 | 5d |
-| REL-20 | Security isolation beyond worktrees: enforceable OS/container boundary (bot-box starting point), workspace/credential/process boundaries, boundary and revoked-access tests | Backlog | Critical | Unassigned | REL-05, REL-07 | TBD |
+| REL-19 | Session & task ownership: join modes, single-execution-owner rules, per-file editing ownership + version-checked saves, takeover that stops and confirms processes stopped | In Progress | Critical | Developer | REL-02, REL-04 | 5d |
+| REL-20 | Security isolation beyond worktrees: enforceable OS/container boundary (bot-box starting point), workspace/credential/process boundaries, boundary and revoked-access tests | In Progress | Critical | Developer | REL-05, REL-07 | 5d |
 | REL-21 | Production: deployment, upgrades, and rollback — documented, rehearsed, reversible | Backlog | Critical | Unassigned | REL-11–REL-20 | TBD |
 | REL-22 | Production: backups and tested restore — a restore is rehearsed, not just configured | Backlog | Critical | Unassigned | REL-21 | TBD |
 | REL-23 | Production: monitoring and audit records — health, usage, and decision logs observable in one place | Backlog | High | Unassigned | REL-21 | TBD |
