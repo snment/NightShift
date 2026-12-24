@@ -2,7 +2,25 @@
 
 ## Current repository handoff
 
-Handoff date: 2026-12-23. Approved commit `1214c48f6` is pushed to both phase branches; `main` is untouched. Local unpushed commits (`5684a9ec3` → `5baf4d5a0`) plus this room-transport slice are local-only and not pushed.
+Handoff date: 2026-12-23. Approved commit `d5c0930ab` is pushed to both phase branches; `main` is untouched.
+
+**Push receipt (local, uncommitted — not part of the approved diff):** the user approved the exact diff at `d5c0930ab`; it was fast-forward pushed to `origin/verify/codex-home-qualification` and `origin/nightshift/phase0` (`1214c48f6..d5c0930ab`). `git ls-remote` confirmed both at `d5c0930abd1948162584a54c265e4c375c4c1044`; `origin/main` remains `21acf05ca7d28a937e4b27558e2e7c7885018b43`. The pre-push hook again deferred lint and source guards to CI after Windows `ENOENT`; those guards were run locally and passed (see the session entry below). No merge to `main`, no deployment. This receipt stays uncommitted under the repo's exact-diff rule and accompanies the next substantive tracker change.
+
+### Work session: 2026-12-23, mediated bot-write bridge implemented
+
+Owner: Developer. Local, unpushed work on top of `d5c0930ab`. **REL-19** stays **In Progress** (`Production Release`: `2 / 26` Done — `REL-01`, `REL-08`; `REL-05`, `REL-07`, `REL-19`, `REL-20` In Progress; 20 open).
+
+Implemented & verified locally:
+- **`server/harness/collab-rooms.ts`** — `CollabRoomTransport.applyBotPatch(roomId, botId, relPath, baseVersion, replacements)` is the REL-19 §4.2 patch bridge: it opens the authoritative `WorkspaceDocSession`, applies the bot patch, broadcasts the accepted `ChangeSet` to connected editors (author `{ kind: "bot" }`), flushes the merged content to disk, and returns a `409 Conflict` (with `CollabConflict`) when a bot patch overlaps concurrent human edits instead of silently overwriting them.
+- **`server/review-loop/routes.ts`** — `POST /api/tasks/:id/room/doc/patch` (bot-only: `as_bot` from a loopback shell; a signed-in person is refused `403`) routes bot file edits through the bridge.
+- **`server/request-auth.ts`** — the patch route is added to `SERVICE_ALLOW` so a bot's shell on a shared server can reach the bridge, mirroring the existing review-loop `transition`/`approve-diff` entries.
+- **Tests:** `server/harness/collab-rooms.test.ts` (now 6 tests) and `server/review-loop/collab-route.test.ts` (now 3 tests) cover: non-overlapping bot patch applied + broadcast + flushed to disk, overlapping bot patch returned `409 Conflict` with the human edit preserved, and the HTTP bridge refusing a signed-in person.
+
+Checks actually run (all green): `pnpm exec vitest run server/harness/ server/review-loop/ server/request-auth.test.ts scripts/testing/index-route-ratchet.test.ts` (32 files, 415 tests, 10 skipped); `pnpm exec vitest run scripts/testing/file-size-ratchet.test.ts src/locales/vocabulary.test.ts scripts/testing/verification-docs.test.ts scripts/ci-scope.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts` (219 passed, 1 skipped); `pnpm typecheck`; `pnpm lint`. Evidence: [collab-rooms.ts](server/harness/collab-rooms.ts), [collab-rooms.test.ts](server/harness/collab-rooms.test.ts), [collab-route.test.ts](server/review-loop/collab-route.test.ts).
+
+Remaining before REL-19 / REL-02 Done: CodeMirror client binding in `src/`, terminal audit secret redaction (`REL-04`), intercepting a bot's actual file-edit tool to route through this bridge (the bridge surface exists; the tool-level interception and the native container overlay/merge path for shell writes are still open), and bot-turn container execution dispatch (`REL-20`). `REL-02` partner live-join still needs the invite/join flow.
+
+Next concrete action: the CodeMirror client binding (or tool-level interception of bot file edits), then terminal audit secret redaction; or run the live Docker container boundary suite once Docker Desktop is running.
 
 ### Work session: 2026-12-23, room WebSocket collaborative-editing / live-join transport implemented
 
@@ -18,7 +36,7 @@ Remaining before REL-19 / REL-02 Done:
 - CodeMirror UI binding to this transport in `src/` (frontend editor), terminal audit secret redaction (`REL-04`), the mediated bot-write bridge (`applyBotPatch` wired to a bot-turn container write path), and bot-turn container execution dispatch (`REL-20`).
 - `REL-02` partner live-join still needs the invite/join flow on top of this transport (the room socket is the editing/presence substrate, not the full join flow).
 
-Next concrete action: wire the mediated bot-write bridge (server-side `applyBotPatch` on the room docs) and/or the CodeMirror client binding, or run the live Docker container boundary suite once Docker Desktop is running (or reply `APPROVE` to push accumulated local commits).
+Next concrete action (superseded by the 2026-12-23 bot-write bridge session above): the mediated bot-write bridge is now implemented; remaining work is the CodeMirror client binding and terminal audit redaction.
 
 ### Work session: 2026-12-14, REL-19 collaborative editing engine and host/revocation container wiring implemented
 

@@ -146,4 +146,25 @@ describe("room collab WebSocket route (REL-02 / REL-19)", () => {
     auth = session("ada@example.test");
     await expect(connect("https://elsewhere.test")).rejects.toThrow();
   });
+
+  it("mediates a bot's file write through the patch bridge", async () => {
+    auth = { kind: "loopback", scopes: ["admin", "client"] };
+    const res = await fetch(`http://127.0.0.1:${port()}/api/tasks/${taskId}/room/doc/patch`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ as_bot: "b", relPath: "notes.txt", baseVersion: 0, replacements: [{ from: 0, to: 5, insert: "bot-wrote" }] }),
+    });
+    expect(res.status).toBe(200);
+    expect(readFileSync(join(worktree, "notes.txt"), "utf8")).toBe("bot-wrote\n");
+    expect(((await res.json()) as Record<string, unknown>)).toMatchObject({ ok: true, version: 1 });
+
+    // A signed-in person cannot write through the bot bridge.
+    auth = session("ada@example.test");
+    const denied = await fetch(`http://127.0.0.1:${port()}/api/tasks/${taskId}/room/doc/patch`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ relPath: "notes.txt", baseVersion: 1, replacements: [{ from: 0, to: 0, insert: "x" }] }),
+    });
+    expect(denied.status).toBe(403);
+  });
 });

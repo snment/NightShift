@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { WebSocketServer } from "ws";
 
 import { CollabRoomTransport } from "../harness/collab-rooms.ts";
-import type { WorkspaceDocRegistry } from "../harness/collab-doc.ts";
+import type { CollabReplacement, WorkspaceDocRegistry } from "../harness/collab-doc.ts";
 import { isSameOrigin, type RequestAuth } from "../request-auth.ts";
 import type { Upgrades } from "../routes/upgrades.ts";
 import { PASS, type RouteHandler } from "../routes/table.ts";
@@ -59,6 +59,7 @@ const ROOM_RELEASE = /^\/api\/tasks\/([\w-]+)\/room\/execution\/release$/;
 const ROOM_TAKEOVER = /^\/api\/tasks\/([\w-]+)\/room\/execution\/takeover$/;
 const ROOM_RECOVERY_CLEAR = /^\/api\/tasks\/([\w-]+)\/room\/recovery\/clear$/;
 const ROOM_COLLAB = /^\/api\/tasks\/([\w-]+)\/room\/collab$/;
+const ROOM_DOC_PATCH = /^\/api\/tasks\/([\w-]+)\/room\/doc\/patch$/;
 const PREVIEW_OPEN = /^\/api\/tasks\/([\w-]+)\/preview\/session$/;
 const PREVIEW_SOCKET = /^\/api\/tasks\/([\w-]+)\/preview\/socket$/;
 const PREVIEW_FILE = /^\/api\/tasks\/([\w-]+)\/preview\/(.*)$/;
@@ -312,6 +313,24 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
           });
           res.detachSocket(pending.socket);
           return;
+        }
+        roomPath = ROOM_DOC_PATCH.exec(path);
+        if (roomPath && method === "POST") {
+          if (!collabRooms) return json(res, 404, { error: "collaborative editing is not enabled" });
+          const body = (await readBody(req)) as Record<string, unknown>;
+          const principal = roomPrincipal(auth, body);
+          if (principal.kind !== "bot") return json(res, 403, { error: "only a bot writes through the patch bridge" });
+          const room = roomFor(roomPath[1]!);
+          const relPath = text(body.relPath) ?? "";
+          const baseVersion = Number.isInteger(body.baseVersion) ? (body.baseVersion as number) : -1;
+          const replacements = Array.isArray(body.replacements) ? (body.replacements as CollabReplacement[]) : [];
+          const result = collabRooms.applyBotPatch(room.id, principal.id, relPath, baseVersion, replacements);
+          if (result.ok) return json(res, 200, { ok: true, version: result.version });
+          return json(res, result.status, {
+            error: result.error,
+            currentVersion: result.currentVersion,
+            ...(result.conflict ? { conflict: result.conflict } : {}),
+          });
         }
       }
       let previewPath = PREVIEW_OPEN.exec(path);

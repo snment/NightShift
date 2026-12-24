@@ -2,7 +2,7 @@ import { ChangeSet } from "@codemirror/state";
 
 import type { WorkspacePrincipal } from "../review-loop/model.ts";
 import type { WorkspaceRoom, WorkspaceRoomStore } from "../review-loop/workspace-rooms.ts";
-import { WorkspaceDocRegistry } from "./collab-doc.ts";
+import { WorkspaceDocRegistry, type CollabConflict, type CollabReplacement } from "./collab-doc.ts";
 
 /** A minimal socket surface so tests can use an in-memory stand-in instead of a real WebSocket. */
 export interface CollabSocket {
@@ -151,11 +151,35 @@ export class CollabRoomTransport {
     }
   }
 
-  closeForSession(sessionId: string): number {
-    return this.closeWhere((member) => member.member.sessionId === sessionId);
+  /** Mediated bot write (REL-19 §4.2): applies a bot patch against the authoritative doc and broadcasts to editors. */
+  applyBotPatch(
+    roomId: string,
+    botId: string,
+    relPath: string,
+    baseVersion: number,
+    replacements: CollabReplacement[],
+  ): { ok: true; version: number } | { ok: false; status: number; error: string; conflict?: CollabConflict; currentVersion: number } {
+    const room = this.deps.rooms.get(roomId);
+    if (!room) return { ok: false, status: 404, error: "no such workspace room", currentVersion: 0 };
+    if (room.ownership.recovery_state.status === "recovery-pending") {
+      return { ok: false, status: 409, error: "workspace is recovery-pending", currentVersion: 0 };
+    }
+    let doc;
+    try {
+      doc = this.deps.docs.open(room.id, room.worktree_path, relPath);
+    } catch (error) {
+      return { ok: false, status: 400, error: error instanceof Error ? error.message : String(error), currentVersion: 0 };
+    }
+    const result = doc.applyBotPatch({ botId, baseVersion, replacements });
+    if (!result.ok) return result;
+    this.broadcastUpdate(room.id, doc.relPath, result.version, result.appliedChanges, { kind: "bot", id: botId }, `bot:${botId}`);
+    doc.flushToDisk();
+    return { ok: true, version: result.version };
   }
 
-  closeForPrincipal(principal: WorkspacePrincipal): number {
+  closeForSession(sessionId: string): number {
+    return this.closeWhere((member) => member.member.sessionId === sessionId);
+  }  closeForPrincipal(principal: WorkspacePrincipal): number {
     return this.closeWhere((member) => samePrincipal(member.member.principal, principal));
   }
 

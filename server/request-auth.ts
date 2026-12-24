@@ -56,6 +56,8 @@ export const SERVICE_ALLOW: ReadonlyArray<{ methods: readonly string[]; path: Re
   // A review-loop bot's own step (as_bot) and a decline of a MEMORY.md, wiki or diff approval: see review-loop/routes.ts.
   { methods: ["POST"], path: /^\/api\/tasks\/[\w-]+\/transition$/ },
   { methods: ["POST"], path: /^\/api\/tasks\/[\w-]+\/approve-diff$/ },
+  // A bot's mediated file write through the collab patch bridge (review-loop/routes.ts): see REL-19 §4.2.
+  { methods: ["POST"], path: /^\/api\/tasks\/[\w-]+\/room\/doc\/patch$/ },
   { methods: ["POST"], path: /^\/api\/team-memory\/proposals$/ },
   { methods: ["POST"], path: /^\/api\/team-memory\/proposals\/[\w-]+\/decide$/ },
   { methods: ["POST"], path: /^\/api\/team-wiki\/proposals$/ },

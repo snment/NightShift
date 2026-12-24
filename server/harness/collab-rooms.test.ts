@@ -175,4 +175,30 @@ describe("CollabRoomTransport (REL-02 / REL-19 room WebSocket)", () => {
     expect(bob.closed).toBe(true);
     expect(transport.size(roomId)).toBe(0);
   });
+
+  it("mediates bot patches: applies non-overlapping edits and refuses overlaps", () => {
+    rooms.join(roomId, human("ada@example.test"), "edit");
+    const ada = new FakeSocket();
+    transport.attach(rooms.get(roomId)!, ada, { clientId: "c-ada", principal: human("ada@example.test"), sessionId: "s-ada", joinMode: "edit" });
+    transport.handleMessage(roomId, "c-ada", JSON.stringify({ type: "open", relPath: "src/app.ts" }));
+
+    // Bot rewrites "world" on line 2 at baseVersion 0 with no human edits yet.
+    const worldStart = "hello\n".length;
+    const applied = transport.applyBotPatch(roomId, "b", "src/app.ts", 0, [{ from: worldStart, to: worldStart + 5, insert: "earth" }]);
+    expect(applied).toEqual({ ok: true, version: 1 });
+    expect(readFileSync(join(worktree, "src", "app.ts"), "utf8")).toBe("hello\nearth\n");
+    expect(ada.byType("update")[0]).toMatchObject({ version: 1, author: { kind: "bot", id: "b" } });
+
+    // A human edits line 1 at the now-current version 1.
+    const len = "hello\nearth\n".length;
+    transport.handleMessage(roomId, "c-ada", JSON.stringify({
+      type: "update", relPath: "src/app.ts", baseVersion: 1,
+      changes: ChangeSet.of({ from: 0, to: 5, insert: "hi" }, len).toJSON(),
+    }));
+
+    // A bot patch touching line 1 (now owned by the human edit) conflicts instead of overwriting.
+    const overlap = transport.applyBotPatch(roomId, "b", "src/app.ts", 1, [{ from: 0, to: 5, insert: "xx" }]);
+    expect(overlap).toMatchObject({ ok: false, status: 409 });
+    expect(docs.get(roomId, "src/app.ts")?.text).toBe("hi\nearth\n");
+  });
 });
