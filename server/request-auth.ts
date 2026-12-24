@@ -506,6 +506,7 @@ export const CLIENT_ALLOW: ReadonlyArray<{ methods: readonly string[]; path: Reg
   { methods: ["POST"], path: /^\/api\/slack\/team\/messages(?:\/[0-9a-f-]{36}\/stop)?$/ },
   // Workspace-room viewing and joining: the room handler rechecks membership on every request; execution and recovery stay admin.
   { methods: ["GET"], path: /^\/api\/tasks\/[\w-]+\/room$/ },
+  { methods: ["GET"], path: /^\/api\/tasks\/[\w-]+\/room\/collab$/ },
   { methods: ["GET"], path: /^\/api\/tasks\/[\w-]+\/preview\// },
   { methods: ["POST"], path: /^\/api\/tasks\/[\w-]+\/room\/(?:join|leave)$/ },
   { methods: ["POST"], path: /^\/api\/tasks\/[\w-]+\/preview\/session$/ },

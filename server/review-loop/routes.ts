@@ -1,5 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { WebSocketServer } from "ws";
 
+import { CollabRoomTransport } from "../harness/collab-rooms.ts";
+import type { WorkspaceDocRegistry } from "../harness/collab-doc.ts";
 import { isSameOrigin, type RequestAuth } from "../request-auth.ts";
 import type { Upgrades } from "../routes/upgrades.ts";
 import { PASS, type RouteHandler } from "../routes/table.ts";
@@ -23,6 +26,10 @@ export interface WorkTaskRouteDeps {
   upgrades?: Upgrades;
   /** Overrides the preview service built from `rooms` in tests. */
   preview?: WorkspacePreview;
+  /** The collaborative document registry (from the host); backs the room collab socket. */
+  docs?: WorkspaceDocRegistry;
+  /** Overrides the collab transport built from `docs` in tests. */
+  collabRooms?: CollabRoomTransport;
   /** Ordered 4-step takeover coordinator; routes fail closed (503) when absent. */
   takeover?: WorkspaceTakeoverCoordinator;
   /** Fences execution and tears down workspace containers when a member session ends. */
@@ -51,6 +58,7 @@ const ROOM_HANDOFF = /^\/api\/tasks\/([\w-]+)\/room\/execution\/handoff$/;
 const ROOM_RELEASE = /^\/api\/tasks\/([\w-]+)\/room\/execution\/release$/;
 const ROOM_TAKEOVER = /^\/api\/tasks\/([\w-]+)\/room\/execution\/takeover$/;
 const ROOM_RECOVERY_CLEAR = /^\/api\/tasks\/([\w-]+)\/room\/recovery\/clear$/;
+const ROOM_COLLAB = /^\/api\/tasks\/([\w-]+)\/room\/collab$/;
 const PREVIEW_OPEN = /^\/api\/tasks\/([\w-]+)\/preview\/session$/;
 const PREVIEW_SOCKET = /^\/api\/tasks\/([\w-]+)\/preview\/socket$/;
 const PREVIEW_FILE = /^\/api\/tasks\/([\w-]+)\/preview\/(.*)$/;
@@ -70,9 +78,12 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
   const { loop } = deps;
   const preview = deps.preview ?? (deps.rooms ? new WorkspacePreview({ rooms: deps.rooms, isLive: deps.isLive, visible: deps.visible }) : undefined);
   const previewServer = deps.upgrades && preview ? new WebSocketServer({ noServer: true }) : undefined;
+  const collabRooms = deps.collabRooms ?? (deps.docs && deps.rooms ? new CollabRoomTransport({ rooms: deps.rooms, docs: deps.docs }) : undefined);
+  const collabServer = deps.upgrades && collabRooms ? new WebSocketServer({ noServer: true }) : undefined;
   deps.upgrades?.route((path) => PREVIEW_SOCKET.test(path));
-  deps.onRevoked?.((sessionId) => { preview?.closeForSession(sessionId); void deps.revokeSession?.(sessionId)?.catch(() => undefined); });
-  deps.onClose?.(() => { preview?.closeAll(); });
+  deps.upgrades?.route((path) => ROOM_COLLAB.test(path));
+  deps.onRevoked?.((sessionId) => { preview?.closeForSession(sessionId); collabRooms?.closeForSession(sessionId); void deps.revokeSession?.(sessionId)?.catch(() => undefined); });
+  deps.onClose?.(() => { preview?.closeAll(); collabRooms?.closeAll(); });
   const actorOf = (auth: RequestAuth, body: Record<string, unknown>, declining = false): LoopActor => {
     const bot = text(body.as_bot)?.trim();
     if (bot) {
@@ -118,6 +129,9 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
       throw new RoomError(400, "to must be { kind: 'human' | 'bot', id }");
     }
     return { kind: to.kind, id: to.id.trim() };
+  };
+  const joinModeOf = (room: WorkspaceRoom, principal: WorkspacePrincipal): JoinMode => {
+    return room.members.find((one) => one.principal.kind === principal.kind && one.principal.id === principal.id)?.join_mode ?? "watch";
   };
   return async ({ req, res, path, method, auth, json, readBody }) => {
     const memoryPath = path === "/api/team-memory/proposals" || path.startsWith("/api/team-memory/proposals/");
@@ -205,6 +219,7 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
           const principal = roomPrincipal(auth, body);
           const left = deps.rooms.leave(room.id, principal);
           preview?.closeForRoom(room.id, principal.id);
+          collabRooms?.closeForRoom(room.id, principal);
           return json(res, 200, { room: left });
         }
         roomPath = ROOM_MODE.exec(path);
@@ -271,6 +286,32 @@ export function createWorkTaskRoutes(deps: WorkTaskRouteDeps): RouteHandler {
           if (auth.kind !== "session") throw new RoomError(403, "only a signed-in person can clear recovery-pending");
           const room = roomFor(roomPath[1]!);
           return json(res, 200, { room: synced(roomPath[1]!, deps.rooms.clearRecovery(room.id)) });
+        }
+        roomPath = ROOM_COLLAB.exec(path);
+        if (roomPath && method === "GET") {
+          if (!collabRooms || !collabServer) return json(res, 404, { error: "collaborative editing is not enabled" });
+          const pending = deps.upgrades?.pending(req);
+          if (!pending) return json(res, 426, { error: "WebSocket upgrade required" });
+          if (!isSameOrigin(req)) return json(res, 403, { error: "forbidden: cross-origin request" });
+          if (auth.kind !== "session") return json(res, 403, { error: "a signed-in person is required" });
+          const id = auth.session.email ?? auth.session.label;
+          if (!id) return json(res, 403, { error: "the session has no person identity" });
+          const room = roomFor(roomPath[1]!);
+          const principal: WorkspacePrincipal = { kind: "human", id };
+          if (!deps.rooms.isMember(room.id, principal)) return json(res, 404, { error: "no such workspace room" });
+          if (room.ownership.recovery_state.status === "recovery-pending") return json(res, 409, { error: "workspace is recovery-pending" });
+          if (pending.socket.destroyed) return;
+          pending.release();
+          collabServer.handleUpgrade(req, pending.socket, pending.head, (ws) => {
+            collabRooms.attach(room, ws, {
+              clientId: `c-${randomUUID()}`,
+              principal,
+              sessionId: auth.session.id,
+              joinMode: joinModeOf(room, principal),
+            });
+          });
+          res.detachSocket(pending.socket);
+          return;
         }
       }
       let previewPath = PREVIEW_OPEN.exec(path);

@@ -2,7 +2,23 @@
 
 ## Current repository handoff
 
-Handoff date: 2026-12-14. Approved commit `1214c48f6` is pushed to both phase branches; `main` is untouched. Local unpushed commits (`5684a9ec3`, `1b1d7e9ff`, `2ab5080ba`, `0aa4f2bfc`, `7f110ef74`) plus this collaborative-doc & host-wiring slice are local-only and not pushed.
+Handoff date: 2026-12-23. Approved commit `1214c48f6` is pushed to both phase branches; `main` is untouched. Local unpushed commits (`5684a9ec3` → `5baf4d5a0`) plus this room-transport slice are local-only and not pushed.
+
+### Work session: 2026-12-23, room WebSocket collaborative-editing / live-join transport implemented
+
+Owner: Developer. Local, unpushed work on top of `5baf4d5a0`. **REL-19** stays **In Progress** (`Production Release`: `2 / 26` Done — `REL-01`, `REL-08`; `REL-05`, `REL-07`, `REL-19`, `REL-20` In Progress; 20 open).
+
+Implemented & verified locally:
+- **`server/harness/collab-rooms.ts`** — `CollabRoomTransport` exposes the `WorkspaceDocRegistry` OT engine over a room WebSocket (`GET /api/tasks/:id/room/collab`). Protocol: server sends `hello` (join mode + `canEdit`) and `presence` on join/leave; clients `open` a doc (→ `snapshot`), `update` (→ `ack` with rebased `ChangeSet` to the sender, `update` broadcast to peers), `flush`, `resolveConflict`, `ping`/`pong`. `ChangeSet` crosses the wire via `toJSON`/`fromJSON`. Edit permission follows the REL-19 join-mode matrix (`edit` members and the execution owner may edit; `watch` members read-only). Sockets are closed by session/principal/room via `closeForSession`/`closeForPrincipal`/`closeForRoom`/`closeAll`, wired into `onRevoked`, `onClose`, and room `leave`.
+- **`server/review-loop/routes.ts`** — adds the `ROOM_COLLAB` WebSocket route (same-origin check, session + membership + recovery-pending gating, then upgrade and attach), constructs the default transport from `docs` + `rooms`, and drops collab sockets on member leave.
+- **`server/review-loop/host.ts` / `server/index.ts` / `server/request-auth.ts`** — `docs` already lives on `NightShift`; the route factory now receives `docs` (0 net line change in `index.ts`), and `client`-scope sessions may reach the collab route.
+- **Tests:** `server/harness/collab-rooms.test.ts` (5 tests: hello/presence, open/ack/broadcast, watch-only refusal, two-editor convergence, flush, socket closing) and `server/review-loop/collab-route.test.ts` (2 tests: end-to-end live-join editing between two WebSocket clients, plus non-member and cross-origin refusal).
+
+Remaining before REL-19 / REL-02 Done:
+- CodeMirror UI binding to this transport in `src/` (frontend editor), terminal audit secret redaction (`REL-04`), the mediated bot-write bridge (`applyBotPatch` wired to a bot-turn container write path), and bot-turn container execution dispatch (`REL-20`).
+- `REL-02` partner live-join still needs the invite/join flow on top of this transport (the room socket is the editing/presence substrate, not the full join flow).
+
+Next concrete action: wire the mediated bot-write bridge (server-side `applyBotPatch` on the room docs) and/or the CodeMirror client binding, or run the live Docker container boundary suite once Docker Desktop is running (or reply `APPROVE` to push accumulated local commits).
 
 ### Work session: 2026-12-14, REL-19 collaborative editing engine and host/revocation container wiring implemented
 
